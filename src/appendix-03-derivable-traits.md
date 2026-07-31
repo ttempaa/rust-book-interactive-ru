@@ -1,179 +1,88 @@
-## Appendix C: Derivable Traits
+## Приложение В: Выводимые типажи
 
-In various places in the book, we’ve discussed the `derive` attribute, which
-you can apply to a struct or enum definition. The `derive` attribute generates
-code that will implement a trait with its own default implementation on the
-type you’ve annotated with the `derive` syntax.
+Во многих частях книги мы обсуждали атрибут `derive`, который вы можете применить к объявлению структуры или перечисления. Атрибут `derive` генерирует код, реализующий типаж со стандартной реализацией по умолчанию для типа, который вы пометили с помощью синтаксиса `derive`.
 
-In this appendix, we provide a reference of all the traits in the standard
-library that you can use with `derive`. Each section covers:
+В этом приложении мы приводим справочную информацию обо всех типажах из стандартной библиотеки, которые можно использовать с `derive`. Каждый раздел охватывает:
 
-- What operators and methods deriving this trait will enable
-- What the implementation of the trait provided by `derive` does
-- What implementing the trait signifies about the type
-- The conditions in which you’re allowed or not allowed to implement the trait
-- Examples of operations that require the trait
+- Какие операторы и методы становятся доступны благодаря выводу этого типажа
+- Что делает реализация типажа, предоставленная `derive`
+- Что реализация типажа означает для типа
+- Условия, при которых разрешено или запрещено реализовывать типаж
+- Примеры операций, требующих этот типаж
 
-If you want different behavior from that provided by the `derive` attribute,
-consult the [standard library documentation](../std/index.html)<!-- ignore -->
-for each trait for details on how to manually implement them.
+Если вам нужно поведение, отличное от предоставляемого атрибутом `derive`, обратитесь к [документации стандартной библиотеки](../std/index.html)<!-- ignore --> для каждого типажа, чтобы узнать, как реализовать их вручную.
 
-The traits listed here are the only ones defined by the standard library that
-can be implemented on your types using `derive`. Other traits defined in the
-standard library don’t have sensible default behavior, so it’s up to you to
-implement them in the way that makes sense for what you’re trying to accomplish.
+Перечисленные здесь типажи — единственные, определённые стандартной библиотекой, которые могут быть реализованы для ваших типов с помощью `derive`. Другие типажи, определённые в стандартной библиотеке, не имеют разумного поведения по умолчанию, поэтому вам решать, как реализовать их наиболее подходящим для ваших целей образом.
 
-An example of a trait that can’t be derived is `Display`, which handles
-formatting for end users. You should always consider the appropriate way to
-display a type to an end user. What parts of the type should an end user be
-allowed to see? What parts would they find relevant? What format of the data
-would be most relevant to them? The Rust compiler doesn’t have this insight, so
-it can’t provide appropriate default behavior for you.
+Пример типажа, который нельзя вывести — `Display`, отвечающий за форматирование для конечных пользователей. Вы всегда должны сами выбирать подходящий способ отображения типа конечному пользователю. Какие части типа должны быть видны конечному пользователю? Какие части будут для них полезны? Какой формат данных будет наиболее уместен? У компилятора Rust нет такого понимания, поэтому он не может предоставить подходящее поведение по умолчанию.
 
-The list of derivable traits provided in this appendix is not comprehensive:
-Libraries can implement `derive` for their own traits, making the list of
-traits you can use `derive` with truly open ended. Implementing `derive`
-involves using a procedural macro, which is covered in the [“Custom `derive`
-Macros”][custom-derive-macros]<!-- ignore --> section in Chapter 20.
+Список выводимых типажей, приведённый в этом приложении, не является исчерпывающим: библиотеки могут реализовывать `derive` для своих собственных типажей, делая список типажей, которые можно использовать с `derive`, поистине открытым. Реализация `derive` включает использование процедурных макросов, что рассматривается в разделе [«Пользовательские макросы `derive`»][custom-derive-macros] главы 20.
 
-### `Debug` for Programmer Output
+### `Debug` для вывода программистом
 
-The `Debug` trait enables debug formatting in format strings, which you
-indicate by adding `:?` within `{}` placeholders.
+Типаж `Debug` включает отладочное форматирование в строках формата, которое указывается добавлением `:?` внутри заполнителей `{}`.
 
-The `Debug` trait allows you to print instances of a type for debugging
-purposes, so you and other programmers using your type can inspect an instance
-at a particular point in a program’s execution.
+Типаж `Debug` позволяет выводить экземпляры типа для целей отладки, чтобы вы и другие программисты, использующие ваш тип, могли проверить экземпляр в определённой точке выполнения программы.
 
-The `Debug` trait is required, for example, in the use of the `assert_eq!`
-macro. This macro prints the values of instances given as arguments if the
-equality assertion fails so that programmers can see why the two instances
-weren’t equal.
+Типаж `Debug` требуется, например, при использовании макроса `assert_eq!`. Этот макрос выводит значения экземпляров, переданных в качестве аргументов, если проверка равенства не проходит, чтобы программисты могли понять, почему два экземпляра не были равны.
 
-### `PartialEq` and `Eq` for Equality Comparisons
+### `PartialEq` и `Eq` для сравнения на равенство
 
-The `PartialEq` trait allows you to compare instances of a type to check for
-equality and enables use of the `==` and `!=` operators.
+Типаж `PartialEq` позволяет сравнивать экземпляры типа на равенство и даёт возможность использовать операторы `==` и `!=`.
 
-Deriving `PartialEq` implements the `eq` method. When `PartialEq` is derived on
-structs, two instances are equal only if _all_ fields are equal, and the
-instances are not equal if _any_ fields are not equal. When derived on enums,
-each variant is equal to itself and not equal to the other variants.
+При выводе `PartialEq` реализуется метод `eq`. Когда `PartialEq` выводится для структур, два экземпляра равны только если _все_ поля равны, и экземпляры не равны, если _какие-либо_ поля не равны. При выводе для перечислений каждый вариант равен самому себе и не равен другим вариантам.
 
-The `PartialEq` trait is required, for example, with the use of the
-`assert_eq!` macro, which needs to be able to compare two instances of a type
-for equality.
+Типаж `PartialEq` требуется, например, при использовании макроса `assert_eq!`, которому необходимо сравнивать два экземпляра типа на равенство.
 
-The `Eq` trait has no methods. Its purpose is to signal that for every value of
-the annotated type, the value is equal to itself. The `Eq` trait can only be
-applied to types that also implement `PartialEq`, although not all types that
-implement `PartialEq` can implement `Eq`. One example of this is floating-point
-number types: The implementation of floating-point numbers states that two
-instances of the not-a-number (`NaN`) value are not equal to each other.
+Типаж `Eq` не имеет методов. Его назначение — сигнализировать, что каждое значение аннотированного типа равно самому себе. Типаж `Eq` может быть применён только к типам, которые также реализуют `PartialEq`, хотя не все типы, реализующие `PartialEq`, могут реализовывать `Eq`. Примером могут служить типы с плавающей запятой: реализация чисел с плавающей запятой утверждает, что два экземпляра со значением не-число (`NaN`) не равны друг другу.
 
-An example of when `Eq` is required is for keys in a `HashMap<K, V>` so that
-the `HashMap<K, V>` can tell whether two keys are the same.
+Пример, когда требуется `Eq` — использование в качестве ключей в `HashMap<K, V>`, чтобы `HashMap<K, V>` мог определить, являются ли два ключа одинаковыми.
 
-### `PartialOrd` and `Ord` for Ordering Comparisons
+### `PartialOrd` и `Ord` для сравнения порядка
 
-The `PartialOrd` trait allows you to compare instances of a type for sorting
-purposes. A type that implements `PartialOrd` can be used with the `<`, `>`,
-`<=`, and `>=` operators. You can only apply the `PartialOrd` trait to types
-that also implement `PartialEq`.
+Типаж `PartialOrd` позволяет сравнивать экземпляры типа для целей сортировки. Тип, реализующий `PartialOrd`, можно использовать с операторами `<`, `>`, `<=` и `>=`. Типаж `PartialOrd` можно применять только к типам, которые также реализуют `PartialEq`.
 
-Deriving `PartialOrd` implements the `partial_cmp` method, which returns an
-`Option<Ordering>` that will be `None` when the values given don’t produce an
-ordering. An example of a value that doesn’t produce an ordering, even though
-most values of that type can be compared, is the `NaN` floating point value.
-Calling `partial_cmp` with any floating-point number and the `NaN`
-floating-point value will return `None`.
+При выводе `PartialOrd` реализуется метод `partial_cmp`, который возвращает `Option<Ordering>`, который будет `None`, когда переданные значения не образуют порядок. Пример значения, которое не образует порядок, хотя большинство значений этого типа можно сравнивать — это значение с плавающей запятой `NaN`. Вызов `partial_cmp` с любым числом с плавающей запятой и `NaN` вернёт `None`.
 
-When derived on structs, `PartialOrd` compares two instances by comparing the
-value in each field in the order in which the fields appear in the struct
-definition. When derived on enums, variants of the enum declared earlier in the
-enum definition are considered less than the variants listed later.
+При выводе для структур `PartialOrd` сравнивает два экземпляра, сравнивая значения каждого поля в порядке их объявления в определении структуры. При выводе для перечислений варианты, объявленные ранее в определении перечисления, считаются меньшими, чем варианты, объявленные позже.
 
-The `PartialOrd` trait is required, for example, for the `gen_range` method
-from the `rand` crate that generates a random value in the range specified by a
-range expression.
+Типаж `PartialOrd` требуется, например, для метода `gen_range` из крейта `rand`, который генерирует случайное значение в диапазоне, заданном выражением диапазона.
 
-The `Ord` trait allows you to know that for any two values of the annotated
-type, a valid ordering will exist. The `Ord` trait implements the `cmp` method,
-which returns an `Ordering` rather than an `Option<Ordering>` because a valid
-ordering will always be possible. You can only apply the `Ord` trait to types
-that also implement `PartialOrd` and `Eq` (and `Eq` requires `PartialEq`). When
-derived on structs and enums, `cmp` behaves the same way as the derived
-implementation for `partial_cmp` does with `PartialOrd`.
+Типаж `Ord` позволяет знать, что для любых двух значений аннотированного типа существует корректный порядок. Типаж `Ord` реализует метод `cmp`, который возвращает `Ordering`, а не `Option<Ordering>`, потому что корректный порядок всегда возможен. Типаж `Ord` можно применять только к типам, которые также реализуют `PartialOrd` и `Eq` (а `Eq` требует `PartialEq`). При выводе для структур и перечислений `cmp` ведёт себя так же, как и вывод `partial_cmp` для `PartialOrd`.
 
-An example of when `Ord` is required is when storing values in a `BTreeSet<T>`,
-a data structure that stores data based on the sort order of the values.
+Пример, когда требуется `Ord` — хранение значений в `BTreeSet<T>`, структуре данных, которая хранит данные на основе порядка сортировки значений.
 
-### `Clone` and `Copy` for Duplicating Values
+### `Clone` и `Copy` для дублирования значений
 
-The `Clone` trait allows you to explicitly create a deep copy of a value, and
-the duplication process might involve running arbitrary code and copying heap
-data.
+Типаж `Clone` позволяет явно создать глубокую копию значения, и процесс дублирования может включать выполнение произвольного кода и копирование данных из кучи.
 
-Deriving `Clone` implements the `clone` method, which when implemented for the
-whole type, calls `clone` on each of the parts of the type. This means all the
-fields or values in the type must also implement `Clone` to derive `Clone`.
+При выводе `Clone` реализуется метод `clone`, который при реализации для всего типа вызывает `clone` для каждой части типа. Это означает, что все поля или значения в типе также должны реализовывать `Clone`, чтобы можно было вывести `Clone`.
 
-An example of when `Clone` is required is when calling the `to_vec` method on a
-slice. The slice doesn’t own the type instances it contains, but the vector
-returned from `to_vec` will need to own its instances, so `to_vec` calls
-`clone` on each item. Thus, the type stored in the slice must implement `Clone`.
+Пример, когда требуется `Clone` — вызов метода `to_vec` для среза. Срез не владеет экземплярами типа, которые он содержит, но вектор, возвращаемый из `to_vec`, должен владеть своими экземплярами, поэтому `to_vec` вызывает `clone` для каждого элемента. Таким образом, тип, хранящийся в срезе, должен реализовывать `Clone`.
 
-The `Copy` trait allows you to duplicate a value by only copying bits stored on
-the stack; no arbitrary code is necessary.
+Типаж `Copy` позволяет дублировать значение, просто копируя биты, хранящиеся в стеке; никакой произвольный код не требуется.
 
-The `Copy` trait doesn’t define any methods to prevent programmers from
-overloading those methods and violating the assumption that no arbitrary code
-is being run. That way, all programmers can assume that copying a value will be
-very fast.
+Типаж `Copy` не определяет никаких методов, чтобы предотвратить перегрузку этих методов программистами и нарушение предположения о том, что никакой произвольный код не выполняется. Таким образом, все программисты могут предполагать, что копирование значения будет очень быстрым.
 
-You can derive `Copy` on any type whose parts all implement `Copy`. A type that
-implements `Copy` must also implement `Clone` because a type that implements
-`Copy` has a trivial implementation of `Clone` that performs the same task as
-`Copy`.
+Вы можете вывести `Copy` для любого типа, все части которого реализуют `Copy`. Тип, реализующий `Copy`, также должен реализовывать `Clone`, потому что тип, реализующий `Copy`, имеет тривиальную реализацию `Clone`, которая выполняет ту же задачу, что и `Copy`.
 
-The `Copy` trait is rarely required; types that implement `Copy` have
-optimizations available, meaning you don’t have to call `clone`, which makes
-the code more concise.
+Типаж `Copy` требуется редко; типы, реализующие `Copy`, получают доступные оптимизации, что означает, что вам не нужно вызывать `clone`, что делает код более кратким.
 
-Everything possible with `Copy` you can also accomplish with `Clone`, but the
-code might be slower or have to use `clone` in places.
+Всё, что можно сделать с `Copy`, можно сделать и с `Clone`, но код может быть медленнее или требовать использования `clone` в некоторых местах.
 
-### `Hash` for Mapping a Value to a Value of Fixed Size
+### `Hash` для преобразования значения в значение фиксированного размера
 
-The `Hash` trait allows you to take an instance of a type of arbitrary size and
-map that instance to a value of fixed size using a hash function. Deriving
-`Hash` implements the `hash` method. The derived implementation of the `hash`
-method combines the result of calling `hash` on each of the parts of the type,
-meaning all fields or values must also implement `Hash` to derive `Hash`.
+Типаж `Hash` позволяет взять экземпляр типа произвольного размера и преобразовать его в значение фиксированного размера с помощью хеш-функции. При выводе `Hash` реализуется метод `hash`. Реализация метода `hash`, полученная через `derive`, объединяет результат вызова `hash` для каждой части типа, то есть все поля или значения также должны реализовывать `Hash`, чтобы можно было вывести `Hash`.
 
-An example of when `Hash` is required is in storing keys in a `HashMap<K, V>`
-to store data efficiently.
+Пример, когда требуется `Hash` — хранение ключей в `HashMap<K, V>` для эффективного хранения данных.
 
-### `Default` for Default Values
+### `Default` для значений по умолчанию
 
-The `Default` trait allows you to create a default value for a type. Deriving
-`Default` implements the `default` function. The derived implementation of the
-`default` function calls the `default` function on each part of the type,
-meaning all fields or values in the type must also implement `Default` to
-derive `Default`.
+Типаж `Default` позволяет создать значение по умолчанию для типа. При выводе `Default` реализуется функция `default`. Реализация функции `default`, полученная через `derive`, вызывает функцию `default` для каждой части типа, то есть все поля или значения в типе также должны реализовывать `Default`, чтобы можно было вывести `Default`.
 
-The `Default::default` function is commonly used in combination with the struct
-update syntax discussed in the [“Creating Instances from Other Instances with
-Struct Update
-Syntax”][creating-instances-from-other-instances-with-struct-update-syntax]<!--
-ignore --> section in Chapter 5. You can customize a few fields of a struct and
-then set and use a default value for the rest of the fields by using
-`..Default::default()`.
+Функция `Default::default` часто используется в сочетании с синтаксисом обновления структуры, рассмотренным в разделе [«Создание экземпляров из других экземпляров с помощью синтаксиса обновления структуры»][creating-instances-from-other-instances-with-struct-update-syntax] главы 5. Вы можете настроить несколько полей структуры, а для остальных полей установить значение по умолчанию с помощью `..Default::default()`.
 
-The `Default` trait is required when you use the method `unwrap_or_default` on
-`Option<T>` instances, for example. If the `Option<T>` is `None`, the method
-`unwrap_or_default` will return the result of `Default::default` for the type
-`T` stored in the `Option<T>`.
+Типаж `Default` требуется, например, при использовании метода `unwrap_or_default` для экземпляров `Option<T>`. Если `Option<T>` равен `None`, метод `unwrap_or_default` вернёт результат `Default::default` для типа `T`, хранящегося в `Option<T>`.
 
 [creating-instances-from-other-instances-with-struct-update-syntax]: ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax
 [stack-only-data-copy]: ch04-01-what-is-ownership.html#stack-only-data-copy

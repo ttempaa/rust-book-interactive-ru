@@ -1,4 +1,4 @@
 fn main() {
-    // I'm feeling lucky today
+    // Сегодня мне везёт
     let lucky_number = 7;
 }

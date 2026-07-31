@@ -1,85 +1,44 @@
-## Macros
+## Макросы
 
-We’ve used macros like `println!` throughout this book, but we haven’t fully
-explored what a macro is and how it works. The term _macro_ refers to a family
-of features in Rust—declarative macros with `macro_rules!` and three kinds of
-procedural macros:
+Мы использовали макросы, такие как `println!`, на протяжении всей этой книги, но мы ещё не полностью изучили, что такое макрос и как он работает. Термин _макрос_ относится к семейству возможностей в Rust: декларативные макросы с помощью `macro_rules!` и три вида процедурных макросов:
 
-- Custom `#[derive]` macros that specify code added with the `derive` attribute
-  used on structs and enums
-- Attribute-like macros that define custom attributes usable on any item
-- Function-like macros that look like function calls but operate on the tokens
-  specified as their argument
+- Пользовательские макросы `#[derive]`, которые указывают код, добавляемый с помощью атрибута `derive`, используемого для структур и перечислений
+- Атрибутоподобные макросы, которые определяют пользовательские атрибуты, применимые к любому элементу
+- Функциоподобные макросы, которые выглядят как вызовы функций, но работают с токенами, указанными в качестве их аргумента
 
-We’ll talk about each of these in turn, but first, let’s look at why we even
-need macros when we already have functions.
+Мы поговорим о каждом из них по очереди, но сначала давайте рассмотрим, зачем вообще нужны макросы, если у нас уже есть функции.
 
-### The Difference Between Macros and Functions
+### Разница между макросами и функциями
 
-Fundamentally, macros are a way of writing code that writes other code, which
-is known as _metaprogramming_. In Appendix C, we discuss the `derive`
-attribute, which generates an implementation of various traits for you. We’ve
-also used the `println!` and `vec!` macros throughout the book. All of these
-macros _expand_ to produce more code than the code you’ve written manually.
+По сути, макросы — это способ написания кода, который пишет другой код, что известно как _метапрограммирование_. В приложении C мы обсуждаем атрибут `derive`, который генерирует реализацию различных типажей за вас. Мы также использовали макросы `println!` и `vec!` на протяжении всей книги. Все эти макросы _раскрываются_, создавая больше кода, чем вы написали вручную.
 
-Metaprogramming is useful for reducing the amount of code you have to write and
-maintain, which is also one of the roles of functions. However, macros have
-some additional powers that functions don’t have.
+Метапрограммирование полезно для уменьшения объёма кода, который вам нужно писать и поддерживать, что также является одной из ролей функций. Однако макросы имеют некоторые дополнительные возможности, которых нет у функций.
 
-A function signature must declare the number and type of parameters the
-function has. Macros, on the other hand, can take a variable number of
-parameters: We can call `println!("hello")` with one argument or
-`println!("hello {}", name)` with two arguments. Also, macros are expanded
-before the compiler interprets the meaning of the code, so a macro can, for
-example, implement a trait on a given type. A function can’t, because it gets
-called at runtime and a trait needs to be implemented at compile time.
+Сигнатура функции должна объявлять количество и тип параметров, которые есть у функции. Макросы, с другой стороны, могут принимать переменное количество параметров: мы можем вызвать `println!("hello")` с одним аргументом или `println!("hello {}", name)` с двумя аргументами. Кроме того, макросы раскрываются до того, как компилятор интерпретирует значение кода, поэтому макрос может, например, реализовать типаж для данного типа. Функция не может, потому что она вызывается во время выполнения, а типаж должен быть реализован во время компиляции.
 
-The downside to implementing a macro instead of a function is that macro
-definitions are more complex than function definitions because you’re writing
-Rust code that writes Rust code. Due to this indirection, macro definitions are
-generally more difficult to read, understand, and maintain than function
-definitions.
+Обратной стороной реализации макроса вместо функции является то, что определения макросов более сложны, чем определения функций, потому что вы пишете код Rust, который пишет код Rust. Из-за этой косвенности определения макросов обычно труднее читать, понимать и поддерживать, чем определения функций.
 
-Another important difference between macros and functions is that you must
-define macros or bring them into scope _before_ you call them in a file, as
-opposed to functions you can define anywhere and call anywhere.
+Ещё одно важное различие между макросами и функциями заключается в том, что вы должны определить макросы или добавить их в область видимости _до_ того, как вызовете их в файле, в отличие от функций, которые вы можете определить где угодно и вызывать где угодно.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="declarative-macros-with-macro_rules-for-general-metaprogramming"></a>
 
-### Declarative Macros for General Metaprogramming
+### Декларативные макросы для общего метапрограммирования
 
-The most widely used form of macros in Rust is the _declarative macro_. These
-are also sometimes referred to as “macros by example,” “`macro_rules!` macros,”
-or just plain “macros.” At their core, declarative macros allow you to write
-something similar to a Rust `match` expression. As discussed in Chapter 6,
-`match` expressions are control structures that take an expression, compare the
-resultant value of the expression to patterns, and then run the code associated
-with the matching pattern. Macros also compare a value to patterns that are
-associated with particular code: In this situation, the value is the literal
-Rust source code passed to the macro; the patterns are compared with the
-structure of that source code; and the code associated with each pattern, when
-matched, replaces the code passed to the macro. This all happens during
-compilation.
+Наиболее широко используемой формой макросов в Rust является _декларативный макрос_. Их также иногда называют "макросами по примеру", "макросами `macro_rules!`" или просто "макросами". По своей сути декларативные макросы позволяют вам писать нечто похожее на выражение `match` в Rust. Как обсуждалось в главе 6, выражения `match` — это управляющие конструкции, которые принимают выражение, сравнивают результирующее значение выражения с шаблонами и затем выполняют код, связанный с совпавшим шаблоном. Макросы также сравнивают значение с шаблонами, связанными с определённым кодом: в этой ситуации значением является буквальный исходный код Rust, переданный макросу; шаблоны сравниваются со структурой этого исходного кода; и код, связанный с каждым шаблоном, при совпадении заменяет код, переданный макросу. Всё это происходит во время компиляции.
 
-To define a macro, you use the `macro_rules!` construct. Let’s explore how to
-use `macro_rules!` by looking at how the `vec!` macro is defined. Chapter 8
-covered how we can use the `vec!` macro to create a new vector with particular
-values. For example, the following macro creates a new vector containing three
-integers:
+Для определения макроса используется конструкция `macro_rules!`. Давайте рассмотрим, как использовать `macro_rules!`, глядя на то, как определён макрос `vec!`. В главе 8 рассказывалось, как мы можем использовать макрос `vec!` для создания нового вектора с определёнными значениями. Например, следующий макрос создаёт новый вектор, содержащий три целых числа:
 
 ```rust
 let v: Vec<u32> = vec![1, 2, 3];
 ```
 
-We could also use the `vec!` macro to make a vector of two integers or a vector
-of five string slices. We wouldn’t be able to use a function to do the same
-because we wouldn’t know the number or type of values up front.
+Мы также могли бы использовать макрос `vec!` для создания вектора из двух целых чисел или вектора из пяти строковых срезов. Мы не смогли бы использовать функцию для того же самого, потому что мы бы не знали количество или тип значений заранее.
 
-Listing 20-35 shows a slightly simplified definition of the `vec!` macro.
+В листинге 20-35 показано несколько упрощённое определение макроса `vec!`.
 
-<Listing number="20-35" file-name="src/lib.rs" caption="A simplified version of the `vec!` macro definition">
+<Listing number="20-35" file-name="src/lib.rs" caption="Упрощённая версия определения макроса `vec!`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-35/src/lib.rs}}
@@ -87,54 +46,23 @@ Listing 20-35 shows a slightly simplified definition of the `vec!` macro.
 
 </Listing>
 
-> Note: The actual definition of the `vec!` macro in the standard library
-> includes code to pre-allocate the correct amount of memory up front. That code
-> is an optimization that we don’t include here, to make the example simpler.
+> Примечание: фактическое определение макроса `vec!` в стандартной библиотеке включает код для предварительного выделения правильного объёма памяти. Этот код является оптимизацией, которую мы здесь не включаем, чтобы сделать пример проще.
 
-The `#[macro_export]` annotation indicates that this macro should be made
-available whenever the crate in which the macro is defined is brought into
-scope. Without this annotation, the macro can’t be brought into scope.
+Аннотация `#[macro_export]` указывает, что этот макрос должен быть доступен всякий раз, когда крейт, в котором определён макрос, добавляется в область видимости. Без этой аннотации макрос не может быть добавлен в область видимости.
 
-We then start the macro definition with `macro_rules!` and the name of the
-macro we’re defining _without_ the exclamation mark. The name, in this case
-`vec`, is followed by curly brackets denoting the body of the macro definition.
+Затем мы начинаем определение макроса с `macro_rules!` и имени макроса, который мы определяем _без_ восклицательного знака. Имя, в данном случае `vec`, после которого следуют фигурные скобки, обозначающие тело определения макроса.
 
-The structure in the `vec!` body is similar to the structure of a `match`
-expression. Here we have one arm with the pattern `( $( $x:expr ),* )`,
-followed by `=>` and the block of code associated with this pattern. If the
-pattern matches, the associated block of code will be emitted. Given that this
-is the only pattern in this macro, there is only one valid way to match; any
-other pattern will result in an error. More complex macros will have more than
-one arm.
+Структура в теле `vec!` похожа на структуру выражения `match`. Здесь у нас есть одна ветвь с шаблоном `( $( $x:expr ),* )`, за которым следует `=>` и блок кода, связанный с этим шаблоном. Если шаблон совпадает, соответствующий блок кода будет сгенерирован. Учитывая, что это единственный шаблон в этом макросе, есть только один допустимый способ сопоставления; любой другой шаблон приведёт к ошибке. Более сложные макросы будут иметь более одной ветви.
 
-Valid pattern syntax in macro definitions is different from the pattern syntax
-covered in Chapter 19 because macro patterns are matched against Rust code
-structure rather than values. Let’s walk through what the pattern pieces in
-Listing 20-29 mean; for the full macro pattern syntax, see the [Rust
-Reference][ref].
+Допустимый синтаксис шаблонов в определениях макросов отличается от синтаксиса шаблонов, рассмотренного в главе 19, потому что шаблоны макросов сопоставляются со структурой кода Rust, а не со значениями. Давайте разберём, что означают части шаблона в листинге 20-35; полный синтаксис шаблонов макросов можно найти в [Справочнике Rust][ref].
 
-First, we use a set of parentheses to encompass the whole pattern. We use a
-dollar sign (`$`) to declare a variable in the macro system that will contain
-the Rust code matching the pattern. The dollar sign makes it clear this is a
-macro variable as opposed to a regular Rust variable. Next comes a set of
-parentheses that captures values that match the pattern within the parentheses
-for use in the replacement code. Within `$()` is `$x:expr`, which matches any
-Rust expression and gives the expression the name `$x`.
+Во-первых, мы используем набор скобок, чтобы охватить весь шаблон. Мы используем знак доллара (`$`), чтобы объявить переменную в системе макросов, которая будет содержать код Rust, соответствующий шаблону. Знак доллара показывает, что это макропеременная, а не обычная переменная Rust. Затем идёт набор скобок, который захватывает значения, соответствующие шаблону внутри скобок, для использования в коде замены. Внутри `$()` находится `$x:expr`, которое соответствует любому выражению Rust и даёт выражению имя `$x`.
 
-The comma following `$()` indicates that a literal comma separator character
-must appear between each instance of the code that matches the code in `$()`.
-The `*` specifies that the pattern matches zero or more of whatever precedes
-the `*`.
+Запятая, следующая за `$()`, указывает, что между экземплярами кода, соответствующего коду в `$()`, должен стоять буквальный символ-разделитель запятая. Звёздочка `*` указывает, что шаблон соответствует нулю или более раз тому, что предшествует `*`.
 
-When we call this macro with `vec![1, 2, 3];`, the `$x` pattern matches three
-times with the three expressions `1`, `2`, and `3`.
+Когда мы вызываем этот макрос с `vec![1, 2, 3];`, шаблон `$x` совпадает три раза с тремя выражениями `1`, `2` и `3`.
 
-Now let’s look at the pattern in the body of the code associated with this arm:
-`temp_vec.push()` within `$()*` is generated for each part that matches `$()`
-in the pattern zero or more times depending on how many times the pattern
-matches. The `$x` is replaced with each expression matched. When we call this
-macro with `vec![1, 2, 3];`, the code generated that replaces this macro call
-will be the following:
+Теперь давайте посмотрим на шаблон в теле кода, связанного с этой ветвью: `temp_vec.push()` внутри `$()*` генерируется для каждой части, совпадающей с `$()` в шаблоне, ноль или более раз в зависимости от того, сколько раз шаблон совпадает. `$x` заменяется каждым совпавшим выражением. Когда мы вызываем этот макрос с `vec![1, 2, 3];`, код, сгенерированный для замены этого вызова макроса, будет следующим:
 
 ```rust,ignore
 {
@@ -146,29 +74,17 @@ will be the following:
 }
 ```
 
-We’ve defined a macro that can take any number of arguments of any type and can
-generate code to create a vector containing the specified elements.
+Мы определили макрос, который может принимать любое количество аргументов любого типа и генерировать код для создания вектора, содержащего указанные элементы.
 
-To learn more about how to write macros, consult the online documentation or
-other resources, such as [“The Little Book of Rust Macros”][tlborm] started by
-Daniel Keep and continued by Lukas Wirth.
+Чтобы узнать больше о том, как писать макросы, обратитесь к онлайн-документации или другим ресурсам, таким как ["The Little Book of Rust Macros"][tlborm], начатая Дэниелом Кипом и продолженная Лукасом Виртом.
 
-### Procedural Macros for Generating Code from Attributes
+### Процедурные макросы для генерации кода из атрибутов
 
-The second form of macros is the procedural macro, which acts more like a
-function (and is a type of procedure). _Procedural macros_ accept some code as
-an input, operate on that code, and produce some code as an output rather than
-matching against patterns and replacing the code with other code as declarative
-macros do. The three kinds of procedural macros are custom `derive`,
-attribute-like, and function-like, and all work in a similar fashion.
+Вторая форма макросов — это процедурный макрос, который действует больше как функция (и является типом процедуры). _Процедурные макросы_ принимают некоторый код в качестве входных данных, работают с этим кодом и выдают некоторый код в качестве выходных данных, вместо сопоставления с шаблонами и замены кода другим кодом, как это делают декларативные макросы. Существует три вида процедурных макросов: пользовательские `derive`, атрибутоподобные и функциоподобные, и все они работают аналогичным образом.
 
-When creating procedural macros, the definitions must reside in their own crate
-with a special crate type. This is for complex technical reasons that we hope
-to eliminate in the future. In Listing 20-36, we show how to define a
-procedural macro, where `some_attribute` is a placeholder for using a specific
-macro variety.
+При создании процедурных макросов определения должны находиться в собственном крейте с особым типом крейта. Это связано со сложными техническими причинами, которые мы надеемся устранить в будущем. В листинге 20-36 показано, как определить процедурный макрос, где `some_attribute` является заполнителем для использования конкретной разновидности макроса.
 
-<Listing number="20-36" file-name="src/lib.rs" caption="An example of defining a procedural macro">
+<Listing number="20-36" file-name="src/lib.rs" caption="Пример определения процедурного макроса">
 
 ```rust,ignore
 use proc_macro::TokenStream;
@@ -180,36 +96,19 @@ pub fn some_name(input: TokenStream) -> TokenStream {
 
 </Listing>
 
-The function that defines a procedural macro takes a `TokenStream` as an input
-and produces a `TokenStream` as an output. The `TokenStream` type is defined by
-the `proc_macro` crate that is included with Rust and represents a sequence of
-tokens. This is the core of the macro: The source code that the macro is
-operating on makes up the input `TokenStream`, and the code the macro produces
-is the output `TokenStream`. The function also has an attribute attached to it
-that specifies which kind of procedural macro we’re creating. We can have
-multiple kinds of procedural macros in the same crate.
+Функция, определяющая процедурный макрос, принимает `TokenStream` в качестве входных данных и возвращает `TokenStream` в качестве выходных данных. Тип `TokenStream` определён крейтом `proc_macro`, входящим в состав Rust, и представляет собой последовательность токенов. Это ядро макроса: исходный код, с которым работает макрос, составляет входной `TokenStream`, а код, который создаёт макрос, является выходным `TokenStream`. К функции также прикреплён атрибут, указывающий, какой вид процедурного макроса мы создаём. У нас может быть несколько видов процедурных макросов в одном крейте.
 
-Let’s look at the different kinds of procedural macros. We’ll start with a
-custom `derive` macro and then explain the small dissimilarities that make the
-other forms different.
+Давайте рассмотрим различные виды процедурных макросов. Мы начнём с пользовательского `derive` макроса, а затем объясним небольшие различия, которые делают другие формы отличными.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="how-to-write-a-custom-derive-macro"></a>
 
-### Custom `derive` Macros
+### Пользовательские макросы `derive`
 
-Let’s create a crate named `hello_macro` that defines a trait named
-`HelloMacro` with one associated function named `hello_macro`. Rather than
-making our users implement the `HelloMacro` trait for each of their types,
-we’ll provide a procedural macro so that users can annotate their type with
-`#[derive(HelloMacro)]` to get a default implementation of the `hello_macro`
-function. The default implementation will print `Hello, Macro! My name is
-TypeName!` where `TypeName` is the name of the type on which this trait has
-been defined. In other words, we’ll write a crate that enables another
-programmer to write code like Listing 20-37 using our crate.
+Давайте создадим крейт с именем `hello_macro`, который определяет типаж с именем `HelloMacro` с одной ассоциированной функцией с именем `hello_macro`. Вместо того чтобы заставлять наших пользователей реализовывать типаж `HelloMacro` для каждого из их типов, мы предоставим процедурный макрос, чтобы пользователи могли аннотировать свой тип с помощью `#[derive(HelloMacro)]` и получить реализацию по умолчанию функции `hello_macro`. Реализация по умолчанию напечатает `Hello, Macro! My name is TypeName!`, где `TypeName` — это имя типа, для которого был определён этот типаж. Другими словами, мы напишем крейт, который позволит другому программисту писать код, как в листинге 20-37, используя наш крейт.
 
-<Listing number="20-37" file-name="src/main.rs" caption="The code a user of our crate will be able to write when using our procedural macro">
+<Listing number="20-37" file-name="src/main.rs" caption="Код, который сможет писать пользователь нашего крейта при использовании нашего процедурного макроса">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-37/src/main.rs}}
@@ -217,17 +116,15 @@ programmer to write code like Listing 20-37 using our crate.
 
 </Listing>
 
-This code will print `Hello, Macro! My name is Pancakes!` when we’re done. The
-first step is to make a new library crate, like this:
+Этот код напечатает `Hello, Macro! My name is Pancakes!`, когда мы закончим. Первый шаг — создать новый библиотечный крейт, например, так:
 
 ```console
 $ cargo new hello_macro --lib
 ```
 
-Next, in Listing 20-38, we’ll define the `HelloMacro` trait and its associated
-function.
+Далее, в листинге 20-38 мы определим типаж `HelloMacro` и его ассоциированную функцию.
 
-<Listing file-name="src/lib.rs" number="20-38" caption="A simple trait that we will use with the `derive` macro">
+<Listing file-name="src/lib.rs" number="20-38" caption="Простой типаж, который мы будем использовать с `derive` макросом">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-38/hello_macro/src/lib.rs}}
@@ -235,10 +132,9 @@ function.
 
 </Listing>
 
-We have a trait and its function. At this point, our crate user could implement
-the trait to achieve the desired functionality, as in Listing 20-39.
+У нас есть типаж и его функция. На этом этапе пользователь нашего крейта может реализовать типаж для достижения желаемой функциональности, как в листинге 20-39.
 
-<Listing number="20-39" file-name="src/main.rs" caption="How it would look if users wrote a manual implementation of the `HelloMacro` trait">
+<Listing number="20-39" file-name="src/main.rs" caption="Как это выглядело бы, если бы пользователи написали реализацию типажа `HelloMacro` вручную">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-39/pancakes/src/main.rs}}
@@ -246,41 +142,19 @@ the trait to achieve the desired functionality, as in Listing 20-39.
 
 </Listing>
 
-However, they would need to write the implementation block for each type they
-wanted to use with `hello_macro`; we want to spare them from having to do this
-work.
+Однако им пришлось бы писать блок реализации для каждого типа, который они хотели бы использовать с `hello_macro`; мы хотим избавить их от необходимости делать эту работу.
 
-Additionally, we can’t yet provide the `hello_macro` function with default
-implementation that will print the name of the type the trait is implemented
-on: Rust doesn’t have reflection capabilities, so it can’t look up the type’s
-name at runtime. We need a macro to generate code at compile time.
+Кроме того, мы пока не можем предоставить функцию `hello_macro` с реализацией по умолчанию, которая будет печатать имя типа, для которого реализован типаж: у Rust нет возможностей рефлексии, поэтому он не может узнать имя типа во время выполнения. Нам нужен макрос для генерации кода во время компиляции.
 
-The next step is to define the procedural macro. At the time of this writing,
-procedural macros need to be in their own crate. Eventually, this restriction
-might be lifted. The convention for structuring crates and macro crates is as
-follows: For a crate named `foo`, a custom `derive` procedural macro crate is
-called `foo_derive`. Let’s start a new crate called `hello_macro_derive` inside
-our `hello_macro` project:
+Следующий шаг — определить процедурный макрос. На момент написания этой статьи процедурные макросы должны находиться в собственном крейте. Возможно, в будущем это ограничение будет снято. Соглашение о структурировании крейтов и крейтов макросов выглядит следующим образом: для крейта с именем `foo` крейт пользовательского `derive` процедурного макроса называется `foo_derive`. Давайте создадим новый крейт с именем `hello_macro_derive` внутри нашего проекта `hello_macro`:
 
 ```console
 $ cargo new hello_macro_derive --lib
 ```
 
-Our two crates are tightly related, so we create the procedural macro crate
-within the directory of our `hello_macro` crate. If we change the trait
-definition in `hello_macro`, we’ll have to change the implementation of the
-procedural macro in `hello_macro_derive` as well. The two crates will need to
-be published separately, and programmers using these crates will need to add
-both as dependencies and bring them both into scope. We could instead have the
-`hello_macro` crate use `hello_macro_derive` as a dependency and re-export the
-procedural macro code. However, the way we’ve structured the project makes it
-possible for programmers to use `hello_macro` even if they don’t want the
-`derive` functionality.
+Наши два крейта тесно связаны, поэтому мы создаём крейт процедурного макроса в каталоге нашего крейта `hello_macro`. Если мы изменим определение типажа в `hello_macro`, нам придётся также изменить реализацию процедурного макроса в `hello_macro_derive`. Два крейта нужно будет публиковать отдельно, и программисты, использующие эти крейты, должны будут добавить их оба как зависимости и добавить их в область видимости. Вместо этого мы могли бы сделать так, чтобы крейт `hello_macro` использовал `hello_macro_derive` как зависимость и реэкспортировал код процедурного макроса. Однако то, как мы структурировали проект, позволяет программистам использовать `hello_macro`, даже если они не хотят функциональность `derive`.
 
-We need to declare the `hello_macro_derive` crate as a procedural macro crate.
-We’ll also need functionality from the `syn` and `quote` crates, as you’ll see
-in a moment, so we need to add them as dependencies. Add the following to the
-_Cargo.toml_ file for `hello_macro_derive`:
+Нам нужно объявить крейт `hello_macro_derive` как крейт процедурного макроса. Нам также понадобится функциональность из крейтов `syn` и `quote`, как вы увидите через мгновение, поэтому мы должны добавить их как зависимости. Добавьте следующее в файл _Cargo.toml_ для `hello_macro_derive`:
 
 <Listing file-name="hello_macro_derive/Cargo.toml">
 
@@ -290,11 +164,9 @@ _Cargo.toml_ file for `hello_macro_derive`:
 
 </Listing>
 
-To start defining the procedural macro, place the code in Listing 20-40 into
-your _src/lib.rs_ file for the `hello_macro_derive` crate. Note that this code
-won’t compile until we add a definition for the `impl_hello_macro` function.
+Чтобы начать определение процедурного макроса, поместите код из листинга 20-40 в ваш файл _src/lib.rs_ для крейта `hello_macro_derive`. Обратите внимание, что этот код не скомпилируется, пока мы не добавим определение для функции `impl_hello_macro`.
 
-<Listing number="20-40" file-name="hello_macro_derive/src/lib.rs" caption="Code that most procedural macro crates will require in order to process Rust code">
+<Listing number="20-40" file-name="hello_macro_derive/src/lib.rs" caption="Код, который потребуется в большинстве крейтов процедурных макросов для обработки кода Rust">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-40/hello_macro/hello_macro_derive/src/lib.rs}}
@@ -302,41 +174,17 @@ won’t compile until we add a definition for the `impl_hello_macro` function.
 
 </Listing>
 
-Notice that we’ve split the code into the `hello_macro_derive` function, which
-is responsible for parsing the `TokenStream`, and the `impl_hello_macro`
-function, which is responsible for transforming the syntax tree: This makes
-writing a procedural macro more convenient. The code in the outer function
-(`hello_macro_derive` in this case) will be the same for almost every
-procedural macro crate you see or create. The code you specify in the body of
-the inner function (`impl_hello_macro` in this case) will be different
-depending on your procedural macro’s purpose.
+Обратите внимание, что мы разделили код на функцию `hello_macro_derive`, которая отвечает за синтаксический анализ `TokenStream`, и функцию `impl_hello_macro`, которая отвечает за преобразование синтаксического дерева: это делает написание процедурного макроса более удобным. Код во внешней функции (`hello_macro_derive` в данном случае) будет одинаковым для почти любого крейта процедурного макроса, который вы увидите или создадите. Код, который вы указываете в теле внутренней функции (`impl_hello_macro` в данном случае), будет отличаться в зависимости от цели вашего процедурного макроса.
 
-We’ve introduced three new crates: `proc_macro`, [`syn`][syn]<!-- ignore -->,
-and [`quote`][quote]<!-- ignore -->. The `proc_macro` crate comes with Rust,
-so we didn’t need to add that to the dependencies in _Cargo.toml_. The
-`proc_macro` crate is the compiler’s API that allows us to read and manipulate
-Rust code from our code.
+Мы представили три новых крейта: `proc_macro`, [`syn`][syn]<!-- ignore --> и [`quote`][quote]<!-- ignore -->. Крейт `proc_macro` входит в состав Rust, поэтому нам не нужно было добавлять его в зависимости в _Cargo.toml_. Крейт `proc_macro` — это API компилятора, который позволяет нам читать и манипулировать кодом Rust из нашего кода.
 
-The `syn` crate parses Rust code from a string into a data structure that we
-can perform operations on. The `quote` crate turns `syn` data structures back
-into Rust code. These crates make it much simpler to parse any sort of Rust
-code we might want to handle: Writing a full parser for Rust code is no simple
-task.
+Крейт `syn` разбирает код Rust из строки в структуру данных, над которой мы можем выполнять операции. Крейт `quote` превращает структуры данных `syn` обратно в код Rust. Эти крейты делают гораздо более простым разбор любого кода Rust, который мы, возможно, захотим обработать: написание полного парсера для кода Rust — непростая задача.
 
-The `hello_macro_derive` function will be called when a user of our library
-specifies `#[derive(HelloMacro)]` on a type. This is possible because we’ve
-annotated the `hello_macro_derive` function here with `proc_macro_derive` and
-specified the name `HelloMacro`, which matches our trait name; this is the
-convention most procedural macros follow.
+Функция `hello_macro_derive` будет вызвана, когда пользователь нашей библиотеки укажет `#[derive(HelloMacro)]` для типа. Это возможно, потому что мы аннотировали функцию `hello_macro_derive` здесь с помощью `proc_macro_derive` и указали имя `HelloMacro`, которое соответствует имени нашего типажа; это соглашение, которому следует большинство процедурных макросов.
 
-The `hello_macro_derive` function first converts the `input` from a
-`TokenStream` to a data structure that we can then interpret and perform
-operations on. This is where `syn` comes into play. The `parse` function in
-`syn` takes a `TokenStream` and returns a `DeriveInput` struct representing the
-parsed Rust code. Listing 20-41 shows the relevant parts of the `DeriveInput`
-struct we get from parsing the `struct Pancakes;` string.
+Функция `hello_macro_derive` сначала преобразует `input` из `TokenStream` в структуру данных, которую мы затем можем интерпретировать и выполнять над ней операции. Здесь в игру вступает `syn`. Функция `parse` из `syn` принимает `TokenStream` и возвращает структуру `DeriveInput`, представляющую разобранный код Rust. В листинге 20-41 показаны соответствующие части структуры `DeriveInput`, которые мы получаем при разборе строки `struct Pancakes;`.
 
-<Listing number="20-41" caption="The `DeriveInput` instance we get when parsing the code that has the macro’s attribute in Listing 20-37">
+<Listing number="20-41" caption="Экземпляр `DeriveInput`, который мы получаем при разборе кода с атрибутом макроса из листинга 20-37">
 
 ```rust,ignore
 DeriveInput {
@@ -360,31 +208,15 @@ DeriveInput {
 
 </Listing>
 
-The fields of this struct show that the Rust code we’ve parsed is a unit struct
-with the `ident` (_identifier_, meaning the name) of `Pancakes`. There are more
-fields on this struct for describing all sorts of Rust code; check the [`syn`
-documentation for `DeriveInput`][syn-docs] for more information.
+Поля этой структуры показывают, что разобранный нами код Rust — это структура-единица с `ident` (идентификатором, означающим имя) `Pancakes`. В этой структуре есть больше полей для описания всех видов кода Rust; обратитесь к [документации `syn` по `DeriveInput`][syn-docs] для получения дополнительной информации.
 
-Soon we’ll define the `impl_hello_macro` function, which is where we’ll build
-the new Rust code we want to include. But before we do, note that the output
-for our `derive` macro is also a `TokenStream`. The returned `TokenStream` is
-added to the code that our crate users write, so when they compile their crate,
-they’ll get the extra functionality that we provide in the modified
-`TokenStream`.
+Вскоре мы определим функцию `impl_hello_macro`, в которой построим новый код Rust, который хотим включить. Но прежде чем мы это сделаем, обратите внимание, что вывод для нашего `derive` макроса также является `TokenStream`. Возвращаемый `TokenStream` добавляется к коду, который пишут пользователи нашего крейта, поэтому, когда они компилируют свой крейт, они получат дополнительную функциональность, которую мы предоставляем в изменённом `TokenStream`.
 
-You might have noticed that we’re calling `unwrap` to cause the
-`hello_macro_derive` function to panic if the call to the `syn::parse` function
-fails here. It’s necessary for our procedural macro to panic on errors because
-`proc_macro_derive` functions must return `TokenStream` rather than `Result` to
-conform to the procedural macro API. We’ve simplified this example by using
-`unwrap`; in production code, you should provide more specific error messages
-about what went wrong by using `panic!` or `expect`.
+Возможно, вы заметили, что мы вызываем `unwrap`, чтобы вызвать панику в функции `hello_macro_derive`, если вызов функции `syn::parse` здесь завершается неудачей. Это необходимо для того, чтобы наш процедурный макрос паниковал при ошибках, потому что функции `proc_macro_derive` должны возвращать `TokenStream`, а не `Result`, чтобы соответствовать API процедурного макроса. Мы упростили этот пример, используя `unwrap`; в рабочем коде вы должны предоставлять более конкретные сообщения об ошибках о том, что пошло не так, используя `panic!` или `expect`.
 
-Now that we have the code to turn the annotated Rust code from a `TokenStream`
-into a `DeriveInput` instance, let’s generate the code that implements the
-`HelloMacro` trait on the annotated type, as shown in Listing 20-42.
+Теперь, когда у нас есть код для преобразования аннотированного кода Rust из `TokenStream` в экземпляр `DeriveInput`, давайте сгенерируем код, реализующий типаж `HelloMacro` для аннотированного типа, как показано в листинге 20-42.
 
-<Listing number="20-42" file-name="hello_macro_derive/src/lib.rs" caption="Implementing the `HelloMacro` trait using the parsed Rust code">
+<Listing number="20-42" file-name="hello_macro_derive/src/lib.rs" caption="Реализация типажа `HelloMacro` с использованием разобранного кода Rust">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-42/hello_macro/hello_macro_derive/src/lib.rs:here}}
@@ -392,136 +224,70 @@ into a `DeriveInput` instance, let’s generate the code that implements the
 
 </Listing>
 
-We get an `Ident` struct instance containing the name (identifier) of the
-annotated type using `ast.ident`. The struct in Listing 20-41 shows that when
-we run the `impl_hello_macro` function on the code in Listing 20-37, the
-`ident` we get will have the `ident` field with a value of `"Pancakes"`. Thus,
-the `name` variable in Listing 20-42 will contain an `Ident` struct instance
-that, when printed, will be the string `"Pancakes"`, the name of the struct in
-Listing 20-37.
+Мы получаем экземпляр структуры `Ident`, содержащий имя (идентификатор) аннотированного типа, с помощью `ast.ident`. Структура в листинге 20-41 показывает, что когда мы запускаем функцию `impl_hello_macro` для кода из листинга 20-37, полученный `ident` будет иметь поле `ident` со значением `"Pancakes"`. Таким образом, переменная `name` в листинге 20-42 будет содержать экземпляр структуры `Ident`, который при печати даст строку `"Pancakes"` — имя структуры из листинга 20-37.
 
-The `quote!` macro lets us define the Rust code that we want to return. The
-compiler expects something different from the direct result of the `quote!`
-macro’s execution, so we need to convert it to a `TokenStream`. We do this by
-calling the `into` method, which consumes this intermediate representation and
-returns a value of the required `TokenStream` type.
+Макрос `quote!` позволяет нам определить код Rust, который мы хотим вернуть. Компилятор ожидает что-то отличное от прямого результата выполнения макроса `quote!`, поэтому нам нужно преобразовать его в `TokenStream`. Мы делаем это, вызывая метод `into`, который потребляет это промежуточное представление и возвращает значение требуемого типа `TokenStream`.
 
-The `quote!` macro also provides some very cool templating mechanics: We can
-enter `#name`, and `quote!` will replace it with the value in the variable
-`name`. You can even do some repetition similar to the way regular macros work.
-Check out [the `quote` crate’s docs][quote-docs] for a thorough introduction.
+Макрос `quote!` также предоставляет очень удобные механики шаблонов: мы можем ввести `#name`, и `quote!` заменит его значением переменной `name`. Вы даже можете выполнять некоторые повторения, подобно тому, как работают обычные макросы. Ознакомьтесь с [документацией крейта `quote`][quote-docs] для подробного введения.
 
-We want our procedural macro to generate an implementation of our `HelloMacro`
-trait for the type the user annotated, which we can get by using `#name`. The
-trait implementation has the one function `hello_macro`, whose body contains the
-functionality we want to provide: printing `Hello, Macro! My name is` and then
-the name of the annotated type.
+Мы хотим, чтобы наш процедурный макрос генерировал реализацию нашего типажа `HelloMacro` для типа, который аннотировал пользователь, что мы можем получить, используя `#name`. Реализация типажа содержит одну функцию `hello_macro`, тело которой содержит функциональность, которую мы хотим предоставить: печать `Hello, Macro! My name is` и затем имени аннотированного типа.
 
-The `stringify!` macro used here is built into Rust. It takes a Rust
-expression, such as `1 + 2`, and at compile time turns the expression into a
-string literal, such as `"1 + 2"`. This is different from `format!` or
-`println!`, which are macros that evaluate the expression and then turn the
-result into a `String`. There is a possibility that the `#name` input might be
-an expression to print literally, so we use `stringify!`. Using `stringify!`
-also saves an allocation by converting `#name` to a string literal at compile
-time.
+Используемый здесь макрос `stringify!` встроен в Rust. Он принимает выражение Rust, например `1 + 2`, и во время компиляции превращает выражение в строковый литерал, например `"1 + 2"`. Это отличается от `format!` или `println!`, которые являются макросами, вычисляющими выражение и затем превращающими результат в `String`. Существует вероятность, что входные данные `#name` могут быть выражением для буквальной печати, поэтому мы используем `stringify!`. Использование `stringify!` также экономит выделение памяти, преобразуя `#name` в строковый литерал во время компиляции.
 
-At this point, `cargo build` should complete successfully in both `hello_macro`
-and `hello_macro_derive`. Let’s hook up these crates to the code in Listing
-20-37 to see the procedural macro in action! Create a new binary project in
-your _projects_ directory using `cargo new pancakes`. We need to add
-`hello_macro` and `hello_macro_derive` as dependencies in the `pancakes`
-crate’s _Cargo.toml_. If you’re publishing your versions of `hello_macro` and
-`hello_macro_derive` to [crates.io](https://crates.io/)<!-- ignore -->, they
-would be regular dependencies; if not, you can specify them as `path`
-dependencies as follows:
+На этом этапе `cargo build` должен успешно завершиться как для `hello_macro`, так и для `hello_macro_derive`. Давайте подключим эти крейты к коду из листинга 20-37, чтобы увидеть процедурный макрос в действии! Создайте новый бинарный проект в вашем каталоге _projects_ с помощью `cargo new pancakes`. Нам нужно добавить `hello_macro` и `hello_macro_derive` как зависимости в файл _Cargo.toml_ крейта `pancakes`. Если вы публикуете свои версии `hello_macro` и `hello_macro_derive` на [crates.io](https://crates.io/)<!-- ignore -->, они будут обычными зависимостями; если нет, вы можете указать их как `path` зависимости следующим образом:
 
 ```toml
 {{#include ../listings/ch20-advanced-features/no-listing-21-pancakes/pancakes/Cargo.toml:6:8}}
 ```
 
-Put the code in Listing 20-37 into _src/main.rs_, and run `cargo run`: It
-should print `Hello, Macro! My name is Pancakes!`. The implementation of the
-`HelloMacro` trait from the procedural macro was included without the
-`pancakes` crate needing to implement it; the `#[derive(HelloMacro)]` added the
-trait implementation.
+Поместите код из листинга 20-37 в _src/main.rs_ и запустите `cargo run`: он должен напечатать `Hello, Macro! My name is Pancakes!`. Реализация типажа `HelloMacro` из процедурного макроса была включена без необходимости реализации его крейтом `pancakes`; `#[derive(HelloMacro)]` добавил реализацию типажа.
 
-Next, let’s explore how the other kinds of procedural macros differ from custom
-`derive` macros.
+Далее давайте рассмотрим, чем другие виды процедурных макросов отличаются от пользовательских `derive` макросов.
 
-### Attribute-Like Macros
+### Атрибутоподобные макросы
 
-Attribute-like macros are similar to custom `derive` macros, but instead of
-generating code for the `derive` attribute, they allow you to create new
-attributes. They’re also more flexible: `derive` only works for structs and
-enums; attributes can be applied to other items as well, such as functions.
-Here’s an example of using an attribute-like macro. Say you have an attribute
-named `route` that annotates functions when using a web application framework:
+Атрибутоподобные макросы похожи на пользовательские `derive` макросы, но вместо генерации кода для атрибута `derive` они позволяют вам создавать новые атрибуты. Они также более гибкие: `derive` работает только для структур и перечислений; атрибуты могут применяться и к другим элементам, таким как функции. Вот пример использования атрибутоподобного макроса. Предположим, у вас есть атрибут с именем `route`, который аннотирует функции при использовании фреймворка веб-приложений:
 
 ```rust,ignore
 #[route(GET, "/")]
 fn index() {
 ```
 
-This `#[route]` attribute would be defined by the framework as a procedural
-macro. The signature of the macro definition function would look like this:
+Атрибут `#[route]` был бы определён фреймворком как процедурный макрос. Сигнатура функции определения макроса выглядела бы так:
 
 ```rust,ignore
 #[proc_macro_attribute]
 pub fn route(attr: TokenStream, item: TokenStream) -> TokenStream {
 ```
 
-Here, we have two parameters of type `TokenStream`. The first is for the
-contents of the attribute: the `GET, "/"` part. The second is the body of the
-item the attribute is attached to: in this case, `fn index() {}` and the rest
-of the function’s body.
+Здесь у нас есть два параметра типа `TokenStream`. Первый — для содержимого атрибута: часть `GET, "/"`. Второй — тело элемента, к которому прикреплён атрибут: в данном случае `fn index() {}` и остальная часть тела функции.
 
-Other than that, attribute-like macros work the same way as custom `derive`
-macros: You create a crate with the `proc-macro` crate type and implement a
-function that generates the code you want!
+В остальном атрибутоподобные макросы работают так же, как пользовательские `derive` макросы: вы создаёте крейт с типом `proc-macro` и реализуете функцию, генерирующую нужный код!
 
-### Function-Like Macros
+### Функциоподобные макросы
 
-Function-like macros define macros that look like function calls. Similarly to
-`macro_rules!` macros, they’re more flexible than functions; for example, they
-can take an unknown number of arguments. However, `macro_rules!` macros can
-only be defined using the match-like syntax we discussed in the [“Declarative
-Macros for General Metaprogramming”][decl]<!-- ignore --> section earlier.
-Function-like macros take a `TokenStream` parameter, and their definition
-manipulates that `TokenStream` using Rust code as the other two types of
-procedural macros do. An example of a function-like macro is an `sql!` macro
-that might be called like so:
+Функциоподобные макросы определяют макросы, которые выглядят как вызовы функций. Как и макросы `macro_rules!`, они более гибкие, чем функции; например, они могут принимать неизвестное количество аргументов. Однако макросы `macro_rules!` могут быть определены только с использованием синтаксиса, подобного `match`, который мы обсуждали ранее в разделе ["Декларативные макросы для общего метапрограммирования"][decl]<!-- ignore -->. Функциоподобные макросы принимают параметр `TokenStream`, и их определение манипулирует этим `TokenStream` с помощью кода Rust, как и два других типа процедурных макросов. Примером функциоподобного макроса является макрос `sql!`, который может вызываться так:
 
 ```rust,ignore
 let sql = sql!(SELECT * FROM posts WHERE id=1);
 ```
 
-This macro would parse the SQL statement inside it and check that it’s
-syntactically correct, which is much more complex processing than a
-`macro_rules!` macro can do. The `sql!` macro would be defined like this:
+Этот макрос разобрал бы оператор SQL внутри него и проверил бы его синтаксическую корректность, что является гораздо более сложной обработкой, чем может сделать макрос `macro_rules!`. Макрос `sql!` был бы определён так:
 
 ```rust,ignore
 #[proc_macro]
 pub fn sql(input: TokenStream) -> TokenStream {
 ```
 
-This definition is similar to the custom `derive` macro’s signature: We receive
-the tokens that are inside the parentheses and return the code we wanted to
-generate.
+Это определение похоже на сигнатуру пользовательского `derive` макроса: мы получаем токены, находящиеся внутри скобок, и возвращаем код, который хотим сгенерировать.
 
 {{#quiz ../quizzes/ch19-06-macros.toml}}
 
-## Summary
+## Итоги
 
-Whew! Now you have some Rust features in your toolbox that you likely won’t use
-often, but you’ll know they’re available in very particular circumstances.
-We’ve introduced several complex topics so that when you encounter them in
-error message suggestions or in other people’s code, you’ll be able to
-recognize these concepts and syntax. Use this chapter as a reference to guide
-you to solutions.
+Фух! Теперь у вас в арсенале есть некоторые возможности Rust, которые вы, вероятно, не будете часто использовать, но вы будете знать, что они доступны в особых обстоятельствах. Мы представили несколько сложных тем, чтобы, когда вы столкнётесь с ними в сообщениях об ошибках или в чужом коде, вы могли распознать эти концепции и синтаксис. Используйте эту главу как справочник, который поможет вам найти решения.
 
-Next, we’ll put everything we’ve discussed throughout the book into practice
-and do one more project!
+Далее мы применим на практике всё, что обсуждали на протяжении всей книги, и сделаем ещё один проект!
 
 [ref]: https://doc.rust-lang.org/reference/macros-by-example.html
 [tlborm]: https://veykril.github.io/tlborm/

@@ -1,14 +1,14 @@
-# Design Trade-offs
+# Проектные компромиссы
 
-This section is about **design trade-offs** in Rust. To be an effective Rust engineer, it's not enough just to know how Rust works. You have to decide which of Rust's many tools are appropriate for a given job. In this section, we will give you a sequence of quizzes about your understanding of design trade-offs in Rust.  After each quiz, we will explain in-depth our rationale for each question.
+Этот раздел посвящён **проектным компромиссам** в Rust. Чтобы быть эффективным инженером Rust, недостаточно просто знать, как работает Rust. Вы должны решить, какие из множества инструментов Rust подходят для конкретной задачи. В этом разделе мы дадим вам серию викторин о вашем понимании проектных компромиссов в Rust. После каждой викторины мы подробно объясним наше обоснование каждого вопроса.
 
-Here's an example of what a question will look like. It will start out by describing a software case study with a space of designs:
+Вот пример того, как будет выглядеть вопрос. Он начнётся с описания программного кейса с пространством дизайнов:
 
-> **Context:** You are designing an application with a global configuration, e.g. containing command-line flags.
+> **Контекст:** Вы проектируете приложение с глобальной конфигурацией, например, содержащей флаги командной строки.
 >
-> **Functionality:** The application needs to pass immutable references to this configuration throughout the application.
+> **Функциональность:** Приложению нужно передавать неизменяемые ссылки на эту конфигурацию по всему приложению.
 >
-> **Designs:** Below are several proposed designs to implement the functionality.
+> **Дизайны:** Ниже представлены несколько предложенных дизайнов для реализации функциональности.
 >
 > ```rust,ignore
 > use std::rc::Rc;
@@ -28,30 +28,26 @@ Here's an example of what a question will look like. It will start out by descri
 > // Option 3: use an atomic reference-counted pointer
 > struct ConfigRef(Arc<Config>);
 > ```
+ 
+Имея только контекст и ключевую функциональность, все три дизайна являются потенциальными кандидатами. Нам нужно больше информации о целях системы, чтобы решить, какие из них имеют наибольший смысл. Поэтому мы даём новое требование:
 
-Given just the context and key functionality, all three designs are potential candidates. 
-We need more information about the system goals to decide which ones make the most sense.
-Hence, we give a new requirement:
-
-> Select each design option that satisfies the following requirement:
+> Выберите каждый вариант дизайна, который удовлетворяет следующему требованию:
 >
-> **Requirement:** The configuration reference must be shareable between multiple threads.
+> **Требование:** Ссылка на конфигурацию должна быть доступна для совместного использования между несколькими потоками.
 >
-> **Answer:**
+> **Ответ:**
 >
 > <input type="checkbox" checked disabled> Option 1 <br>
 > <input type="checkbox" disabled> Option 2 <br>
 > <input type="checkbox" checked disabled> Option 3 <br>
 
-In formal terms, this means that `ConfigRef` implements [`Send`] and [`Sync`]. 
-Assuming `Config: Send + Sync`, then both `&Config` and `Arc<Config>` satisfy this requirement,
-but [`Rc`] does not (because non-atomic reference-counted pointers are not thread-safe). So Option 2 does not satisfy the requirement, while Option 3 does.
+Формально это означает, что `ConfigRef` реализует типажи [`Send`] и [`Sync`]. Предполагая `Config: Send + Sync`, и `&Config`, и `Arc<Config>` удовлетворяют этому требованию, но [`Rc`] — нет (потому что неатомарные указатели с подсчётом ссылок не являются потокобезопасными). Таким образом, Option 2 не удовлетворяет требованию, а Option 3 удовлетворяет.
 
-We might also be tempted to conclude that Option 1 does not satisfy the requirement because functions like [`thread::spawn`] require that all data moved into a thread can only contain references with a `'static` lifetime. However, that does not rule out Option 1 for two reasons:
-1.  The `Config` could be stored as a global static variable (e.g., using [`OnceLock`]), so one could construct `&'static Config` references.
-2. Not all concurrency mechanisms require `'static` lifetimes, such as [`thread::scope`]. 
+Мы могли бы также поддаться искушению заключить, что Option 1 не удовлетворяет требованию, потому что такие функции, как [`thread::spawn`], требуют, чтобы все данные, перемещаемые в поток, могли содержать только ссылки с временем жизни `'static`. Однако это не исключает Option 1 по двум причинам:
+1. `Config` может быть сохранён как глобальная статическая переменная (например, с помощью [`OnceLock`]), так что можно создать ссылки `&'static Config`.
+2. Не все механизмы конкурентности требуют времени жизни `'static`, например, [`thread::scope`].
 
-Therefore the requirement as-stated only rules out non-[`Send`] types, and we consider Options 1 and 3 to be the correct answers.
+Поэтому сформулированное требование исключает только не-[`Send`] типы, и мы считаем Options 1 и 3 правильными ответами.
 
 [`thread::spawn`]: https://doc.rust-lang.org/std/thread/fn.spawn.html
 [`Send`]: https://doc.rust-lang.org/std/marker/trait.Send.html
@@ -62,14 +58,14 @@ Therefore the requirement as-stated only rules out non-[`Send`] types, and we co
 
 <hr>
 
-Now you try with the questions below! Each section contains a quiz focused on a single scenario. Complete the quiz, and make sure to read the answer context after each quiz.
+Теперь попробуйте сами с вопросами ниже! Каждый раздел содержит викторину, сфокусированную на одном сценарии. Пройдите викторину и обязательно прочитайте контекст ответа после каждой викторины.
  <!-- These questions are both experimental and opinionated &mdash; please leave us feedback via the bug button 🐞 if you disagree with our answers. -->
 
-Along with each quiz, we have also provided links to popular Rust crates that served as inspiration for the quiz.
+Вместе с каждой викториной мы также предоставили ссылки на популярные крейты Rust, которые послужили вдохновением для викторины.
 
-## References
+## Ссылки (References)
 
-*Inspiration:* [Bevy assets], [Petgraph node indices], [Cargo units]
+*Вдохновение:* [Bevy assets], [Petgraph node indices], [Cargo units]
 
 {{#quiz ../quizzes/ch17-05-design-challenge-references.toml}}
 
@@ -78,18 +74,18 @@ Along with each quiz, we have also provided links to popular Rust crates that se
 [Petgraph node indices]: https://docs.rs/petgraph/0.6.4/petgraph/graph/struct.NodeIndex.html
 [Cargo units]: https://docs.rs/cargo/0.73.1/cargo/core/compiler/struct.Unit.html
 
-## Trait Trees
+## Деревья типажей (Trait Trees)
 
-*Inspiration:* [Yew components], [Druid widgets]
+*Вдохновение:* [Yew components], [Druid widgets]
 
 {{#quiz ../quizzes/ch17-05-design-challenge-trait-trees.toml}}
 
 [Yew components]: https://docs.rs/yew/0.20.0/yew/html/trait.Component.html
 [Druid widgets]: https://docs.rs/druid/0.8.3/druid/trait.Widget.html
 
-## Dispatch
+## Диспетчеризация (Dispatch)
 
-*Inspiration:* [Bevy systems], [Diesel queries], [Axum handlers]
+*Вдохновение:* [Bevy systems], [Diesel queries], [Axum handlers]
 
 {{#quiz ../quizzes/ch17-05-design-challenge-dispatch.toml}}
 
@@ -97,9 +93,9 @@ Along with each quiz, we have also provided links to popular Rust crates that se
 [Diesel queries]: https://docs.diesel.rs/2.1.x/diesel/query_dsl/trait.BelongingToDsl.html
 [Axum handlers]: https://docs.rs/axum/0.6.20/axum/handler/trait.Handler.html
 
-## Intermediates
+## Промежуточные (Intermediates)
 
-*Inspiration:* [Serde] and [miniserde]
+*Вдохновение:* [Serde] и [miniserde]
 
 {{#quiz ../quizzes/ch17-05-design-challenge-intermediates.toml}}
 

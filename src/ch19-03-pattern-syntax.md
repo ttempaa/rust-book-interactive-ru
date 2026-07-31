@@ -1,35 +1,22 @@
-## Pattern Syntax
+## Синтаксис шаблонов
 
-In this section, we gather all the syntax that is valid in patterns and discuss
-why and when you might want to use each one.
+В этом разделе мы рассмотрим все виды допустимого синтаксиса в шаблонах и расскажем, когда и для чего вам может понадобиться каждый из них.
 
-### Matching Literals
+### Сопоставление с литералом
 
-As you saw in Chapter 6, you can match patterns against literals directly. The
-following code gives some examples:
+Как мы уже видели в Главе 6, можно сопоставлять шаблоны с литералами напрямую. В следующем коде есть несколько примеров:
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/no-listing-01-literals/src/main.rs:here}}
 ```
 
-This code prints `one` because the value in `x` is `1`. This syntax is useful
-when you want your code to take an action if it gets a particular concrete
-value.
+Этот код печатает `one`, потому что значение в `x` равно 1. Данный синтаксис полезен, когда вы хотите, чтобы ваш код предпринял действие, если он получает конкретное значение.
 
-### Matching Named Variables
+### Сопоставление именованных переменных
 
-Named variables are irrefutable patterns that match any value, and we’ve used
-them many times in this book. However, there is a complication when you use
-named variables in `match`, `if let`, or `while let` expressions. Because each
-of these kinds of expressions starts a new scope, variables declared as part of
-a pattern inside these expressions will shadow those with the same name outside
-the constructs, as is the case with all variables. In Listing 19-11, we declare
-a variable named `x` with the value `Some(5)` and a variable `y` with the value
-`10`. We then create a `match` expression on the value `x`. Look at the
-patterns in the match arms and `println!` at the end, and try to figure out
-what the code will print before running this code or reading further.
+Именованные переменные — это неопровержимые (irrefutable) шаблоны, которые соответствуют любому значению, и мы использовали их много раз в книге. Однако при использовании именованных переменных в выражениях `match`, `if let` или `while let` возникает сложность. Поскольку каждый из этих видов выражений начинает новую область видимости, переменные, объявленные как часть шаблона внутри этих выражений, будут затенять переменные с тем же именем вне конструкций, как и в случае со всеми переменными. В Листинге 19-11 мы объявляем переменную с именем `x` со значением `Some(5)` и переменную `y` со значением `10`. Затем мы создаём выражение `match` для значения `x`. Посмотрите на шаблоны в ветках `match` и `println!` в конце и попытайтесь выяснить, какой код будет напечатан, прежде чем запускать его или читать дальше.
 
-<Listing number="19-11" file-name="src/main.rs" caption="A `match` expression with an arm that introduces a new variable which shadows an existing variable `y`">
+<Listing number="19-11" file-name="src/main.rs" caption="Выражение `match` с веткой, которая вводит затенённую переменную `y`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-11/src/main.rs:here}}
@@ -37,96 +24,63 @@ what the code will print before running this code or reading further.
 
 </Listing>
 
-Let’s walk through what happens when the `match` expression runs. The pattern
-in the first match arm doesn’t match the defined value of `x`, so the code
-continues.
+Давайте рассмотрим, что происходит, когда выполняется выражение `match`. Шаблон в первой ветке не соответствует определённому значению `x`, поэтому выполнение продолжается.
 
-The pattern in the second match arm introduces a new variable named `y` that
-will match any value inside a `Some` value. Because we’re in a new scope inside
-the `match` expression, this is a new `y` variable, not the `y` we declared at
-the beginning with the value `10`. This new `y` binding will match any value
-inside a `Some`, which is what we have in `x`. Therefore, this new `y` binds to
-the inner value of the `Some` in `x`. That value is `5`, so the expression for
-that arm executes and prints `Matched, y = 5`.
+Шаблон во второй ветке вводит новую переменную с именем `y`, которая будет соответствовать любому значению внутри `Some`. Поскольку мы находимся в новой области видимости внутри выражения `match`, это новая переменная `y`, а не `y`, которую мы объявили в начале со значением 10. Эта новая привязка `y` будет соответствовать любому значению из `Some`, которое находится в `x`. Следовательно, эта новая `y` связывается с внутренним значением `Some` из переменной `x`. Этим значением является `5`, поэтому выражение для этой ветки выполняется и печатает `Matched, y = 5`.
 
-If `x` had been a `None` value instead of `Some(5)`, the patterns in the first
-two arms wouldn’t have matched, so the value would have matched to the
-underscore. We didn’t introduce the `x` variable in the pattern of the
-underscore arm, so the `x` in the expression is still the outer `x` that hasn’t
-been shadowed. In this hypothetical case, the `match` would print `Default case,
-x = None`.
+Если бы `x` было значением `None` вместо `Some(5)`, то шаблоны в первых двух ветках не совпали бы, поэтому значение соответствовало бы подчёркиванию. Мы не ввели переменную `x` в шаблоне ветки со знаком подчёркивания, поэтому `x` в выражении всё ещё является внешней переменной `x`, которая не была затенена. В этом гипотетическом случае `match` вывел бы `Default case, x = None`.
 
-When the `match` expression is done, its scope ends, and so does the scope of
-the inner `y`. The last `println!` produces `at the end: x = Some(5), y = 10`.
+Когда выражение `match` завершается, заканчивается его область видимости, а также область действия внутренней переменной `y`. Последний `println!` печатает `at the end: x = Some(5), y = 10`.
 
-To create a `match` expression that compares the values of the outer `x` and
-`y`, rather than introducing a new variable that shadows the existing `y`
-variable, we would need to use a match guard conditional instead. We’ll talk
-about match guards later in the [“Adding Conditionals with Match
-Guards”](#adding-conditionals-with-match-guards)<!-- ignore --> section.
+Чтобы создать выражение `match`, которое сравнивает значения внешних `x` и `y`, вместо введения новой переменной, затеняющей существующую `y`, нужно использовать условие в сопоставлении шаблона (match guard). Мы поговорим про условия в сопоставлении шаблона позже в разделе [«Дополнительные условия в сопоставлении шаблона»](#adding-conditionals-with-match-guards)<!-- ignore -->.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="multiple-patterns"></a>
 
-### Matching Multiple Patterns
+### Группа шаблонов
 
-In `match` expressions, you can match multiple patterns using the `|` syntax,
-which is the pattern _or_ operator. For example, in the following code, we match
-the value of `x` against the match arms, the first of which has an _or_ option,
-meaning if the value of `x` matches either of the values in that arm, that
-arm’s code will run:
+В выражениях `match` можно сравнивать сразу с несколькими шаблонами, используя синтаксис `|`, который является оператором _или_ для шаблонов. Например, в следующем примере мы сопоставляем значение `x` с ветками `match`, первая из которых содержит оператор _или_, так что если значение `x` совпадёт с любым из значений в этой ветке, то будет выполнен её код:
 
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/no-listing-02-multiple-patterns/src/main.rs:here}}
 ```
 
-This code prints `one or two`.
+Будет напечатано `one or two`.
 
-### Matching Ranges of Values with `..=`
+### Сопоставление диапазонов с помощью `..=`
 
-The `..=` syntax allows us to match to an inclusive range of values. In the
-following code, when a pattern matches any of the values within the given
-range, that arm will execute:
+Синтаксис `..=` позволяет выполнять сравнение с диапазоном значений. В следующем коде, когда в шаблоне найдётся совпадение с любым из значений заданного диапазона, будет выполнена эта ветка:
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/no-listing-03-ranges/src/main.rs:here}}
 ```
 
-If `x` is `1`, `2`, `3`, `4`, or `5`, the first arm will match. This syntax is
-more convenient for multiple match values than using the `|` operator to
-express the same idea; if we were to use `|`, we would have to specify `1 | 2 |
-3 | 4 | 5`. Specifying a range is much shorter, especially if we want to match,
-say, any number between 1 and 1,000!
+Если `x` равен 1, 2, 3, 4 или 5, то совпадение будет достигнуто в первой ветке. Этот синтаксис более удобен при указании нескольких значений для сравнения, чем использование оператора `|` для выражения той же идеи; если бы мы решили использовать `|`, нам пришлось бы написать `1 | 2 | 3 | 4 | 5`. Указание диапазона намного короче, особенно если мы хотим сопоставить, скажем, любое число от 1 до 1 000!
 
-The compiler checks that the range isn’t empty at compile time, and because the
-only types for which Rust can tell if a range is empty or not are `char` and
-numeric values, ranges are only allowed with numeric or `char` values.
+Компилятор проверяет, что диапазон не является пустым во время компиляции, и поскольку единственными типами, для которых Rust может определить, пуст диапазон или нет, являются `char` и числовые значения, диапазоны допускаются только с числовыми или `char` значениями.
 
-Here is an example using ranges of `char` values:
+Вот пример использования диапазонов значений `char`:
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/no-listing-04-ranges-of-char/src/main.rs:here}}
 ```
 
-Rust can tell that `'c'` is within the first pattern’s range and prints `early
-ASCII letter`.
+Rust может определить, что `'c'` находится в диапазоне первого шаблона, и напечатать `early ASCII letter`.
 
-### Destructuring to Break Apart Values
+### Деструктуризация для получения значений
 
-We can also use patterns to destructure structs, enums, and tuples to use
-different parts of these values. Let’s walk through each value.
+Мы также можем использовать шаблоны для деструктуризации структур, перечислений и кортежей, чтобы использовать разные части этих значений. Давайте пройдёмся по каждому варианту.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="destructuring-structs"></a>
 
-#### Structs
+#### Структуры
 
-Listing 19-12 shows a `Point` struct with two fields, `x` and `y`, that we can
-break apart using a pattern with a `let` statement.
+В Листинге 19-12 показана структура `Point` с двумя полями `x` и `y`, которые мы можем разделить, используя шаблон с инструкцией `let`.
 
-<Listing number="19-12" file-name="src/main.rs" caption="Destructuring a struct’s fields into separate variables">
+<Listing number="19-12" file-name="src/main.rs" caption="Разбиение полей структуры на отдельные переменные">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-12/src/main.rs}}
@@ -134,19 +88,9 @@ break apart using a pattern with a `let` statement.
 
 </Listing>
 
-This code creates the variables `a` and `b` that match the values of the `x`
-and `y` fields of the `p` struct. This example shows that the names of the
-variables in the pattern don’t have to match the field names of the struct.
-However, it’s common to match the variable names to the field names to make it
-easier to remember which variables came from which fields. Because of this
-common usage, and because writing `let Point { x: x, y: y } = p;` contains a
-lot of duplication, Rust has a shorthand for patterns that match struct fields:
-You only need to list the name of the struct field, and the variables created
-from the pattern will have the same names. Listing 19-13 behaves in the same
-way as the code in Listing 19-12, but the variables created in the `let`
-pattern are `x` and `y` instead of `a` and `b`.
+Этот код создаёт переменные `a` и `b`, которые сопоставляются значениям полей `x` и `y` структуры `p`. Этот пример показывает, что имена переменных в шаблоне не обязательно должны совпадать с именами полей структуры. Однако обычно имена переменных сопоставляются с именами полей, чтобы было легче запомнить, какие переменные взяты из каких полей. Из-за этой распространённой практики, а также из-за того, что запись `let Point { x: x, y: y } = p;` содержит много дублирования, в Rust есть сокращение для шаблонов, соответствующих полям структуры: вам нужно только указать имя поля структуры, и тогда переменные, созданные из шаблона, будут иметь те же имена. Листинг 19-13 ведёт себя так же, как код в Листинге 19-12, но переменные, созданные в шаблоне `let`, называются `x` и `y` вместо `a` и `b`.
 
-<Listing number="19-13" file-name="src/main.rs" caption="Destructuring struct fields using struct field shorthand">
+<Listing number="19-13" file-name="src/main.rs" caption="Деструктуризация полей структуры с использованием сокращённой записи">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-13/src/main.rs}}
@@ -154,20 +98,13 @@ pattern are `x` and `y` instead of `a` and `b`.
 
 </Listing>
 
-This code creates the variables `x` and `y` that match the `x` and `y` fields
-of the `p` variable. The outcome is that the variables `x` and `y` contain the
-values from the `p` struct.
+Этот код создаёт переменные `x` и `y`, которые соответствуют полям `x` и `y` из переменной `p`. В результате переменные `x` и `y` содержат значения из структуры `p`.
 
-We can also destructure with literal values as part of the struct pattern
-rather than creating variables for all the fields. Doing so allows us to test
-some of the fields for particular values while creating variables to
-destructure the other fields.
+Мы также можем деструктурировать, используя литеральные значения как часть шаблона структуры, вместо создания переменных для всех полей. Это даёт возможность проверять некоторые поля на соответствие конкретным значениям, одновременно создавая переменные для деструктуризации других полей.
 
-In Listing 19-14, we have a `match` expression that separates `Point` values
-into three cases: points that lie directly on the `x` axis (which is true when
-`y = 0`), on the `y` axis (`x = 0`), or on neither axis.
+В Листинге 19-14 показано выражение `match`, которое разделяет значения `Point` на три случая: точки, которые лежат непосредственно на оси `x` (что верно, когда `y = 0`), на оси `y` (`x = 0`) или ни то, ни другое.
 
-<Listing number="19-14" file-name="src/main.rs" caption="Destructuring and matching literal values in one pattern">
+<Listing number="19-14" file-name="src/main.rs" caption="Деструктуризация и сопоставление с литералами в одном шаблоне">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-14/src/main.rs:here}}
@@ -175,35 +112,23 @@ into three cases: points that lie directly on the `x` axis (which is true when
 
 </Listing>
 
-The first arm will match any point that lies on the `x` axis by specifying that
-the `y` field matches if its value matches the literal `0`. The pattern still
-creates an `x` variable that we can use in the code for this arm.
+Первая ветка будет соответствовать любой точке, лежащей на оси `x`, если значение поля `y` соответствует литералу `0`. Шаблон по-прежнему создаёт переменную `x`, которую мы сможем использовать в коде этой ветки.
 
-Similarly, the second arm matches any point on the `y` axis by specifying that
-the `x` field matches if its value is `0` and creates a variable `y` for the
-value of the `y` field. The third arm doesn’t specify any literals, so it
-matches any other `Point` and creates variables for both the `x` and `y` fields.
+Аналогично, вторая ветка совпадёт с любой точкой на оси `y`, если значение поля `x` равно `0`, и создаёт переменную `y` для значения поля `y`. Третья ветка не содержит никаких литералов, поэтому она соответствует любому другому `Point` и создаёт переменные как для поля `x`, так и для поля `y`.
 
-In this example, the value `p` matches the second arm by virtue of `x`
-containing a `0`, so this code will print `On the y axis at 7`.
+В этом примере значение `p` совпадает по второй ветке, так как `x` содержит 0, поэтому этот код напечатает `On the y axis at 7`.
 
-Remember that a `match` expression stops checking arms once it has found the
-first matching pattern, so even though `Point { x: 0, y: 0 }` is on the `x` axis
-and the `y` axis, this code would only print `On the x axis at 0`.
+Помните, что выражение `match` перестаёт проверять ветки, как только находит первый совпадающий шаблон, поэтому, даже если `Point { x: 0, y: 0 }` находится на оси `x` и на оси `y`, этот код напечатает только `On the x axis at 0`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="destructuring-enums"></a>
 
-#### Enums
+#### Перечисления
 
-We’ve destructured enums in this book (for example, Listing 6-5 in Chapter 6),
-but we haven’t yet explicitly discussed that the pattern to destructure an enum
-corresponds to the way the data stored within the enum is defined. As an
-example, in Listing 19-15, we use the `Message` enum from Listing 6-2 and write
-a `match` with patterns that will destructure each inner value.
+Мы уже деструктурировали перечисления в этой книге (например, Листинг 6-5 в Главе 6), но мы ещё не обсуждали явно, что шаблон для деструктуризации перечисления соответствует способу объявления данных, хранящихся в перечислении. В качестве примера, в Листинге 19-15 мы используем перечисление `Message` из Листинга 6-2 и пишем `match` с шаблонами, которые будут деструктурировать каждое внутреннее значение.
 
-<Listing number="19-15" file-name="src/main.rs" caption="Destructuring enum variants that hold different kinds of values">
+<Listing number="19-15" file-name="src/main.rs" caption="Деструктуризация вариантов перечисления, содержащих разные виды значений">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-15/src/main.rs}}
@@ -211,37 +136,23 @@ a `match` with patterns that will destructure each inner value.
 
 </Listing>
 
-This code will print `Change color to red 0, green 160, and blue 255`. Try
-changing the value of `msg` to see the code from the other arms run.
+Этот код напечатает `Change the color to red 0, green 160, and blue 255`. Попробуйте изменить значение `msg`, чтобы увидеть выполнение кода из других веток.
 
-For enum variants without any data, like `Message::Quit`, we can’t destructure
-the value any further. We can only match on the literal `Message::Quit` value,
-and no variables are in that pattern.
+Для вариантов перечисления без каких-либо данных, вроде `Message::Quit`, мы не можем деструктурировать значение дальше. Мы можем сопоставить только буквальное значение `Message::Quit`, и в этом шаблоне нет переменных.
 
-For struct-like enum variants, such as `Message::Move`, we can use a pattern
-similar to the pattern we specify to match structs. After the variant name, we
-place curly brackets and then list the fields with variables so that we break
-apart the pieces to use in the code for this arm. Here we use the shorthand
-form as we did in Listing 19-13.
+Для вариантов перечисления, похожих на структуры, таких как `Message::Move`, мы можем использовать шаблон, подобный тому, который мы указываем для сопоставления структур. После имени варианта мы помещаем фигурные скобки и затем перечисляем поля с переменными, чтобы разбить части для использования в коде этой ветки. Здесь мы используем сокращённую форму, как в Листинге 19-13.
 
-For tuple-like enum variants, like `Message::Write` that holds a tuple with one
-element and `Message::ChangeColor` that holds a tuple with three elements, the
-pattern is similar to the pattern we specify to match tuples. The number of
-variables in the pattern must match the number of elements in the variant we’re
-matching.
+Для вариантов перечисления, подобных кортежу, вроде `Message::Write`, который содержит кортеж с одним элементом, и `Message::ChangeColor`, который содержит кортеж с тремя элементами, шаблон аналогичен тому, который мы указываем для сопоставления кортежей. Количество переменных в шаблоне должно соответствовать количеству элементов в варианте, который мы сопоставляем.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="destructuring-nested-structs-and-enums"></a>
 
-#### Nested Structs and Enums
+#### Вложенные структуры и перечисления
 
-So far, our examples have all been matching structs or enums one level deep,
-but matching can work on nested items too! For example, we can refactor the
-code in Listing 19-15 to support RGB and HSV colors in the `ChangeColor`
-message, as shown in Listing 19-16.
+До сих пор все наши примеры сопоставляли структуры или перечисления на один уровень глубины, но сопоставление может работать и с вложенными элементами! Например, мы можем реорганизовать код из Листинга 19-15 для поддержки цветов RGB и HSV в сообщении `ChangeColor`, как показано в Листинге 19-16.
 
-<Listing number="19-16" caption="Matching on nested enums">
+<Listing number="19-16" caption="Сопоставление со вложенными перечислениями">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-16/src/main.rs}}
@@ -249,55 +160,37 @@ message, as shown in Listing 19-16.
 
 </Listing>
 
-The pattern of the first arm in the `match` expression matches a
-`Message::ChangeColor` enum variant that contains a `Color::Rgb` variant; then,
-the pattern binds to the three inner `i32` values. The pattern of the second
-arm also matches a `Message::ChangeColor` enum variant, but the inner enum
-matches `Color::Hsv` instead. We can specify these complex conditions in one
-`match` expression, even though two enums are involved.
+Шаблон первой ветки в выражении `match` соответствует варианту перечисления `Message::ChangeColor`, который содержит вариант `Color::Rgb`; затем шаблон привязывается к трём внутренним значениям `i32`. Шаблон второй ветки также соответствует варианту перечисления `Message::ChangeColor`, но внутреннее перечисление соответствует варианту `Color::Hsv`. Мы можем указать эти сложные условия в одном выражении `match`, даже если задействованы два перечисления.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="destructuring-structs-and-tuples"></a>
 
-#### Structs and Tuples
+#### Структуры и кортежи
 
-We can mix, match, and nest destructuring patterns in even more complex ways.
-The following example shows a complicated destructure where we nest structs and
-tuples inside a tuple and destructure all the primitive values out:
+Можно смешивать, сопоставлять и вкладывать шаблоны деструктуризации ещё более сложными способами. В следующем примере показана сложная деструктуризация, где мы вкладываем структуры и кортежи внутрь кортежа и деструктурируем из него все примитивные значения:
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/no-listing-05-destructuring-structs-and-tuples/src/main.rs:here}}
 ```
 
-This code lets us break complex types into their component parts so that we can
-use the values we’re interested in separately.
+Этот код позволяет нам разбивать сложные типы на составные части, чтобы мы могли использовать интересующие нас значения по отдельности.
 
-Destructuring with patterns is a convenient way to use pieces of values, such
-as the value from each field in a struct, separately from each other.
+Деструктуризация с помощью шаблонов — это удобный способ использования частей значений, таких как значение из каждого поля в структуре, отдельно друг от друга.
 
-### Ignoring Values in a Pattern
+### Игнорирование значений в шаблоне
 
-You’ve seen that it’s sometimes useful to ignore values in a pattern, such as
-in the last arm of a `match`, to get a catch-all that doesn’t actually do
-anything but does account for all remaining possible values. There are a few
-ways to ignore entire values or parts of values in a pattern: using the `_`
-pattern (which you’ve seen), using the `_` pattern within another pattern,
-using a name that starts with an underscore, or using `..` to ignore remaining
-parts of a value. Let’s explore how and why to use each of these patterns.
+Вы видели, что иногда полезно игнорировать значения в шаблоне, например в последней ветке `match`, чтобы получить универсальную ветку, которая на самом деле ничего не делает, но учитывает все оставшиеся возможные значения. Есть несколько способов игнорировать целые значения или части значений в шаблоне: используя шаблон `_` (который вы видели), используя шаблон `_` внутри другого шаблона, используя имя, начинающееся с подчёркивания, либо используя `..`, чтобы игнорировать оставшиеся части значения. Давайте рассмотрим, как и зачем использовать каждый из этих шаблонов.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-an-entire-value-with-_"></a>
 
-#### An Entire Value with `_`
+#### Игнорирование всего значения с помощью `_`
 
-We’ve used the underscore as a wildcard pattern that will match any value but
-not bind to the value. This is especially useful as the last arm in a `match`
-expression, but we can also use it in any pattern, including function
-parameters, as shown in Listing 19-17.
+Мы использовали подчёркивание (`_`) в качестве шаблона подстановочного знака (wildcard), который будет сопоставляться с любым значением, но не будет привязываться к нему. Это особенно удобно в последней ветке выражения `match`, но мы также можем использовать его в любом шаблоне, в том числе в параметрах функции, как показано в Листинге 19-17.
 
-<Listing number="19-17" file-name="src/main.rs" caption="Using `_` in a function signature">
+<Listing number="19-17" file-name="src/main.rs" caption="Использование `_` в сигнатуре функции">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-17/src/main.rs}}
@@ -305,31 +198,19 @@ parameters, as shown in Listing 19-17.
 
 </Listing>
 
-This code will completely ignore the value `3` passed as the first argument,
-and will print `This code only uses the y parameter: 4`.
+Этот код полностью игнорирует значение `3`, переданное в качестве первого аргумента, и выведет на печать `This code only uses the y parameter: 4`.
 
-In most cases when you no longer need a particular function parameter, you
-would change the signature so that it doesn’t include the unused parameter.
-Ignoring a function parameter can be especially useful in cases when, for
-example, you’re implementing a trait when you need a certain type signature but
-the function body in your implementation doesn’t need one of the parameters.
-You then avoid getting a compiler warning about unused function parameters, as
-you would if you used a name instead.
+В большинстве случаев, когда вам больше не нужен какой-то из параметров функции, вы можете изменить её сигнатуру, убрав неиспользуемый параметр. Игнорирование параметра функции может быть особенно полезно в случаях, когда, например, вы реализуете типаж, для которого нужна определённая сигнатура, но тело функции в вашей реализации не нуждается в одном из параметров. Тогда вы избегаете предупреждения компилятора о неиспользуемых параметрах функции, которое вы бы получили, если бы использовали имя.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-parts-of-a-value-with-a-nested-_"></a>
 
-#### Parts of a Value with a Nested `_`
+#### Игнорирование частей значения с помощью вложенного `_`
 
-We can also use `_` inside another pattern to ignore just part of a value, for
-example, when we want to test for only part of a value but have no use for the
-other parts in the corresponding code we want to run. Listing 19-18 shows code
-responsible for managing a setting’s value. The business requirements are that
-the user should not be allowed to overwrite an existing customization of a
-setting but can unset the setting and give it a value if it is currently unset.
+Мы также можем использовать `_` внутри другого шаблона, чтобы игнорировать только часть значения, например, когда мы хотим проверить только часть значения, но другие части не нужны в соответствующем коде. В Листинге 19-18 показан код, ответственный за управление значением настройки. Согласно бизнес-требованиям, пользователь не может перезаписать существующую настройку, но может сбросить настройку и задать ей значение, если в данный момент она не установлена.
 
-<Listing number="19-18" caption="Using an underscore within patterns that match `Some` variants when we don’t need to use the value inside the `Some`">
+<Listing number="19-18" caption="Использование подчёркивания в шаблонах, соответствующих вариантам `Some`, когда нам не нужно использовать значение внутри `Some`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-18/src/main.rs:here}}
@@ -337,22 +218,13 @@ setting but can unset the setting and give it a value if it is currently unset.
 
 </Listing>
 
-This code will print `Can't overwrite an existing customized value` and then
-`setting is Some(5)`. In the first match arm, we don’t need to match on or use
-the values inside either `Some` variant, but we do need to test for the case
-when `setting_value` and `new_setting_value` are the `Some` variant. In that
-case, we print the reason for not changing `setting_value`, and it doesn’t get
-changed.
+Этот код напечатает `Can't overwrite an existing customized value`, а затем `setting is Some(5)`. В первой ветке нам не нужно сопоставлять или использовать значения внутри вариантов `Some`, но нам нужно проверить случай, когда `setting_value` и `new_setting_value` являются вариантом `Some`. В этом случае мы печатаем причину, почему не меняем `setting_value`, и оно не меняется.
 
-In all other cases (if either `setting_value` or `new_setting_value` is `None`)
-expressed by the `_` pattern in the second arm, we want to allow
-`setting_value` to be set to `new_setting_value`.
+Во всех других случаях (если либо `setting_value`, либо `new_setting_value` является `None`), выраженных шаблоном `_` во второй ветке, мы хотим позволить установить `setting_value` равным `new_setting_value`.
 
-We can also use underscores in multiple places within one pattern to ignore
-particular values. Listing 19-19 shows an example of ignoring the second and
-fourth values in a tuple of five items.
+Мы также можем использовать подчёркивание в нескольких местах в одном шаблоне, чтобы игнорировать конкретные значения. Листинг 19-19 показывает пример игнорирования второго и четвёртого значений в кортеже из пяти элементов.
 
-<Listing number="19-19" caption="Ignoring multiple parts of a tuple">
+<Listing number="19-19" caption="Игнорирование нескольких частей кортежа">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-19/src/main.rs:here}}
@@ -360,24 +232,17 @@ fourth values in a tuple of five items.
 
 </Listing>
 
-This code will print `Some numbers: 2, 8, 32`, and the values `4` and `16` will
-be ignored.
+Этот код напечатает `Some numbers: 2, 8, 32`, а значения 4 и 16 будут проигнорированы.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-an-unused-variable-by-starting-its-name-with-_"></a>
 
-#### An Unused Variable by Starting Its Name with `_`
+#### Неиспользуемая переменная, имя которой начинается с `_`
 
-If you create a variable but don’t use it anywhere, Rust will usually issue a
-warning because an unused variable could be a bug. However, sometimes it’s
-useful to be able to create a variable you won’t use yet, such as when you’re
-prototyping or just starting a project. In this situation, you can tell Rust
-not to warn you about the unused variable by starting the name of the variable
-with an underscore. In Listing 19-20, we create two unused variables, but when
-we compile this code, we should only get a warning about one of them.
+Если вы создаёте переменную, но нигде её не используете, Rust обычно выдаёт предупреждение, потому что неиспользуемая переменная может быть ошибкой. Однако иногда полезно создать переменную, которую вы пока не будете использовать, например, когда вы создаёте прототип или только начинаете проект. В этой ситуации вы можете сказать Rust не предупреждать вас о неиспользуемой переменной, начав имя переменной с подчёркивания. В Листинге 19-20 мы создаём две неиспользуемые переменные, но при компиляции этого кода мы должны получить предупреждение только об одной из них.
 
-<Listing number="19-20" file-name="src/main.rs" caption="Starting a variable name with an underscore to avoid getting unused variable warnings">
+<Listing number="19-20" file-name="src/main.rs" caption="Начинаем имя переменной с подчёркивания, чтобы избежать предупреждений о неиспользуемых переменных">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-20/src/main.rs}}
@@ -385,15 +250,11 @@ we compile this code, we should only get a warning about one of them.
 
 </Listing>
 
-Here, we get a warning about not using the variable `y`, but we don’t get a
-warning about not using `_x`.
+Здесь мы получаем предупреждение о том, что не используем переменную `y`, но мы не получаем предупреждения о неиспользовании переменной `_x`.
 
-Note that there is a subtle difference between using only `_` and using a name
-that starts with an underscore. The syntax `_x` still binds the value to the
-variable, whereas `_` doesn’t bind at all. To show a case where this
-distinction matters, Listing 19-21 will provide us with an error.
+Обратите внимание, что есть небольшая разница между использованием только `_` и использованием имени, начинающегося с подчёркивания. Синтаксис `_x` по-прежнему привязывает значение к переменной, тогда как `_` не привязывает ничего. Чтобы показать случай, когда это различие имеет значение, Листинг 19-21 выдаст нам ошибку.
 
-<Listing number="19-21" caption="An unused variable starting with an underscore still binds the value, which might take ownership of the value.">
+<Listing number="19-21" caption="Неиспользуемая переменная, начинающаяся с подчёркивания, по-прежнему привязывает значение, что может привести к смене владельца значения">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-21/src/main.rs:here}}
@@ -401,12 +262,9 @@ distinction matters, Listing 19-21 will provide us with an error.
 
 </Listing>
 
-We’ll receive an error because the `s` value will still be moved into `_s`,
-which prevents us from using `s` again. However, using the underscore by itself
-doesn’t ever bind to the value. Listing 19-22 will compile without any errors
-because `s` doesn’t get moved into `_`.
+Мы получим ошибку, поскольку значение `s` всё равно будет перемещено в `_s`, что не позволит нам снова использовать `s`. Однако использование подчёркивания самого по себе никогда не приводит к привязке значения. Листинг 19-22 скомпилируется без ошибок, поскольку `s` не перемещается в `_`.
 
-<Listing number="19-22" caption="Using an underscore does not bind the value.">
+<Listing number="19-22" caption="Использование подчёркивания не привязывает значение">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-22/src/main.rs:here}}
@@ -414,21 +272,15 @@ because `s` doesn’t get moved into `_`.
 
 </Listing>
 
-This code works just fine because we never bind `s` to anything; it isn’t moved.
+Этот код работает нормально, потому что мы никогда не привязываем `s` к чему-либо; оно не перемещается.
 
 <a id="ignoring-remaining-parts-of-a-value-with-"></a>
 
-#### Remaining Parts of a Value with `..`
+#### Игнорирование оставшихся частей значения с помощью `..`
 
-With values that have many parts, we can use the `..` syntax to use specific
-parts and ignore the rest, avoiding the need to list underscores for each
-ignored value. The `..` pattern ignores any parts of a value that we haven’t
-explicitly matched in the rest of the pattern. In Listing 19-23, we have a
-`Point` struct that holds a coordinate in three-dimensional space. In the
-`match` expression, we want to operate only on the `x` coordinate and ignore
-the values in the `y` and `z` fields.
+Со значениями, которые имеют много частей, мы можем использовать синтаксис `..`, чтобы использовать только некоторые части и игнорировать остальные, избегая необходимости перечислять подчёркивания для каждого игнорируемого значения. Шаблон `..` игнорирует любые части значения, которые мы явно не сопоставили в остальной части шаблона. В Листинге 19-23 у нас есть структура `Point`, которая содержит координату в трёхмерном пространстве. В выражении `match` мы хотим работать только с координатой `x` и игнорировать значения полей `y` и `z`.
 
-<Listing number="19-23" caption="Ignoring all fields of a `Point` except for `x` by using `..`">
+<Listing number="19-23" caption="Игнорирование всех полей структуры `Point` кроме поля `x` с помощью `..`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-23/src/main.rs:here}}
@@ -436,15 +288,11 @@ the values in the `y` and `z` fields.
 
 </Listing>
 
-We list the `x` value and then just include the `..` pattern. This is quicker
-than having to list `y: _` and `z: _`, particularly when we’re working with
-structs that have lots of fields in situations where only one or two fields are
-relevant.
+Мы перечисляем значение `x` и затем просто включаем шаблон `..`. Это быстрее, чем перечислять `y: _` и `z: _`, особенно когда мы работаем со структурами, которые имеют много полей, в ситуациях, когда только одно или два поля представляют интерес.
 
-The syntax `..` will expand to as many values as it needs to be. Listing 19-24
-shows how to use `..` with a tuple.
+Синтаксис `..` раскроется до необходимого количества значений. Листинг 19-24 показывает, как использовать `..` с кортежем.
 
-<Listing number="19-24" file-name="src/main.rs" caption="Matching only the first and last values in a tuple and ignoring all other values">
+<Listing number="19-24" file-name="src/main.rs" caption="Сопоставление только первого и последнего значений в кортеже и игнорирование всех остальных значений">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-24/src/main.rs}}
@@ -452,15 +300,11 @@ shows how to use `..` with a tuple.
 
 </Listing>
 
-In this code, the first and last values are matched with `first` and `last`.
-The `..` will match and ignore everything in the middle.
+В этом коде первое и последнее значения сопоставляются с `first` и `last`. Конструкция `..` будет соответствовать и игнорировать всё, что находится между ними.
 
-However, using `..` must be unambiguous. If it is unclear which values are
-intended for matching and which should be ignored, Rust will give us an error.
-Listing 19-25 shows an example of using `..` ambiguously, so it will not
-compile.
+Однако использование `..` должно быть однозначным. Если неясно, какие значения предназначены для сопоставления, а какие следует игнорировать, Rust выдаст ошибку. Листинг 19-25 показывает пример неоднозначного использования `..`, поэтому он не будет компилироваться.
 
-<Listing number="19-25" file-name="src/main.rs" caption="An attempt to use `..` in an ambiguous way">
+<Listing number="19-25" file-name="src/main.rs" caption="Попытка использовать `..` неоднозначным способом">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-25/src/main.rs}}
@@ -468,37 +312,25 @@ compile.
 
 </Listing>
 
-When we compile this example, we get this error:
+При компиляции этого примера мы получаем следующую ошибку:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-25/output.txt}}
 ```
 
-It’s impossible for Rust to determine how many values in the tuple to ignore
-before matching a value with `second` and then how many further values to
-ignore thereafter. This code could mean that we want to ignore `2`, bind
-`second` to `4`, and then ignore `8`, `16`, and `32`; or that we want to ignore
-`2` and `4`, bind `second` to `8`, and then ignore `16` and `32`; and so forth.
-The variable name `second` doesn’t mean anything special to Rust, so we get a
-compiler error because using `..` in two places like this is ambiguous.
+Rust не может определить, сколько значений в кортеже нужно игнорировать до сопоставления значения с `second`, и сколько следующих значений игнорировать после. Этот код может означать, что мы хотим игнорировать `2`, связать `second` с `4`, а затем игнорировать `8`, `16` и `32`; или что мы хотим игнорировать `2` и `4`, связать `second` с `8`, а затем игнорировать `16` и `32`; и так далее. Имя переменной `second` не означает ничего особенного для Rust, поэтому мы получаем ошибку компилятора, так как использование `..` в двух местах, подобное этому, является неоднозначным.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="extra-conditionals-with-match-guards"></a>
 
-### Adding Conditionals with Match Guards
+### Дополнительные условия в сопоставлении шаблона (Match Guards)
 
-A _match guard_ is an additional `if` condition, specified after the pattern in
-a `match` arm, that must also match for that arm to be chosen. Match guards are
-useful for expressing more complex ideas than a pattern alone allows. Note,
-however, that they are only available in `match` expressions, not `if let` or
-`while let` expressions.
+_Условие сопоставления_ (match guard) — это дополнительное условие `if`, указанное после шаблона в ветке `match`, которое также должно быть выполнено, чтобы эта ветка была выбрана. Условия сопоставления полезны для выражения более сложных идей, чем позволяет только шаблон. Обратите внимание, однако, что они доступны только в выражениях `match`, а не в `if let` или `while let`.
 
-The condition can use variables created in the pattern. Listing 19-26 shows a
-`match` where the first arm has the pattern `Some(x)` and also has a match
-guard of `if x % 2 == 0` (which will be `true` if the number is even).
+Условие может использовать переменные, созданные в шаблоне. В Листинге 19-26 показан `match`, в котором первая ветка имеет шаблон `Some(x)`, а также имеет условие сопоставления `if x % 2 == 0` (которое будет истинным, если число чётное).
 
-<Listing number="19-26" caption="Adding a match guard to a pattern">
+<Listing number="19-26" caption="Добавление условия сопоставления в шаблон">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-26/src/main.rs:here}}
@@ -506,29 +338,15 @@ guard of `if x % 2 == 0` (which will be `true` if the number is even).
 
 </Listing>
 
-This example will print `The number 4 is even`. When `num` is compared to the
-pattern in the first arm, it matches because `Some(4)` matches `Some(x)`. Then,
-the match guard checks whether the remainder of dividing `x` by 2 is equal to
-0, and because it is, the first arm is selected.
+В этом примере будет напечатано `The number 4 is even`. Когда `num` сравнивается с шаблоном в первой ветке, он совпадает, потому что `Some(4)` соответствует `Some(x)`. Затем условие сопоставления проверяет, равен ли 0 остаток от деления `x` на 2, и так как это так, выбирается первая ветка.
 
-If `num` had been `Some(5)` instead, the match guard in the first arm would
-have been `false` because the remainder of 5 divided by 2 is 1, which is not
-equal to 0. Rust would then go to the second arm, which would match because the
-second arm doesn’t have a match guard and therefore matches any `Some` variant.
+Если бы `num` вместо этого было `Some(5)`, условие сопоставления в первой ветке было бы `false`, потому что остаток от деления 5 на 2 равен 1, а не 0. Rust тогда перешёл бы ко второй ветке, которая совпадает, потому что вторая ветка не имеет условия сопоставления и, следовательно, соответствует любому варианту `Some`.
 
-There is no way to express the `if x % 2 == 0` condition within a pattern, so
-the match guard gives us the ability to express this logic. The downside of
-this additional expressiveness is that the compiler doesn’t try to check for
-exhaustiveness when match guard expressions are involved.
+Невозможно выразить условие `if x % 2 == 0` внутри шаблона, поэтому условие сопоставления даёт нам возможность выразить эту логику. Обратной стороной этой дополнительной выразительности является то, что компилятор не пытается проверять полноту (exhaustiveness), когда задействованы выражения с условием сопоставления.
 
-When discussing Listing 19-11, we mentioned that we could use match guards to
-solve our pattern-shadowing problem. Recall that we created a new variable
-inside the pattern in the `match` expression instead of using the variable
-outside the `match`. That new variable meant we couldn’t test against the value
-of the outer variable. Listing 19-27 shows how we can use a match guard to fix
-this problem.
+При обсуждении Листинга 19-11 мы упомянули, что можно использовать условия сопоставления для решения проблемы затенения в шаблонах. Напомним, что мы создали новую переменную внутри шаблона в выражении `match` вместо использования переменной вне `match`. Эта новая переменная означала, что мы не могли проверить значение внешней переменной. В Листинге 19-27 показано, как использовать условие сопоставления для решения этой проблемы.
 
-<Listing number="19-27" file-name="src/main.rs" caption="Using a match guard to test for equality with an outer variable">
+<Listing number="19-27" file-name="src/main.rs" caption="Использование условия сопоставления для проверки на равенство с внешней переменной">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-27/src/main.rs}}
@@ -536,26 +354,13 @@ this problem.
 
 </Listing>
 
-This code will now print `Default case, x = Some(5)`. The pattern in the second
-match arm doesn’t introduce a new variable `y` that would shadow the outer `y`,
-meaning we can use the outer `y` in the match guard. Instead of specifying the
-pattern as `Some(y)`, which would have shadowed the outer `y`, we specify
-`Some(n)`. This creates a new variable `n` that doesn’t shadow anything because
-there is no `n` variable outside the `match`.
+Теперь этот код напечатает `Default case, x = Some(5)`. Шаблон во второй ветке не вводит новую переменную `y`, которая затеняла бы внешнюю `y`, а это значит, что мы можем использовать внешнюю `y` в условии сопоставления. Вместо указания шаблона `Some(y)`, который затенял бы внешнюю `y`, мы указываем `Some(n)`. Это создаёт новую переменную `n`, которая ничего не затеняет, потому что переменной `n` нет вне `match`.
 
-The match guard `if n == y` is not a pattern and therefore doesn’t introduce new
-variables. This `y` _is_ the outer `y` rather than a new `y` shadowing it, and
-we can look for a value that has the same value as the outer `y` by comparing
-`n` to `y`.
+Условие сопоставления `if n == y` не является шаблоном и, следовательно, не вводит новые переменные. Этот `y` _и есть_ внешний `y`, а не новый `y`, затеняющий его, и мы можем найти значение, которое совпадает с внешним `y`, сравнивая `n` и `y`.
 
-You can also use the _or_ operator `|` in a match guard to specify multiple
-patterns; the match guard condition will apply to all the patterns. Listing
-19-28 shows the precedence when combining a pattern that uses `|` with a match
-guard. The important part of this example is that the `if y` match guard
-applies to `4`, `5`, _and_ `6`, even though it might look like `if y` only
-applies to `6`.
+Вы также можете использовать оператор _или_ `|` в условии сопоставления, чтобы указать несколько шаблонов; условие сопоставления будет применяться ко всем шаблонам. В Листинге 19-28 показан приоритет при комбинировании шаблона, использующего `|`, с условием сопоставления. Важной частью этого примера является то, что условие сопоставления `if y` применяется к `4`, `5` _и_ `6`, хотя может показаться, что `if y` применяется только к `6`.
 
-<Listing number="19-28" caption="Combining multiple patterns with a match guard">
+<Listing number="19-28" caption="Комбинирование нескольких шаблонов с условием сопоставления">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-28/src/main.rs:here}}
@@ -563,43 +368,29 @@ applies to `6`.
 
 </Listing>
 
-The match condition states that the arm only matches if the value of `x` is
-equal to `4`, `5`, or `6` _and_ if `y` is `true`. When this code runs, the
-pattern of the first arm matches because `x` is `4`, but the match guard `if y`
-is `false`, so the first arm is not chosen. The code moves on to the second
-arm, which does match, and this program prints `no`. The reason is that the
-`if` condition applies to the whole pattern `4 | 5 | 6`, not just to the last
-value `6`. In other words, the precedence of a match guard in relation to a
-pattern behaves like this:
+Условие сопоставления гласит, что ветка совпадает, только если значение `x` равно `4`, `5` или `6` _и_ если `y` равно `true`. Когда этот код выполняется, шаблон первой ветки совпадает, потому что `x` равно `4`, но условие сопоставления `if y` равно `false`, поэтому первая ветка не выбрана. Код переходит ко второй ветке, которая совпадает, и эта программа печатает `no`. Причина в том, что условие `if` применяется ко всему шаблону `4 | 5 | 6`, а не только к последнему значению `6`. Другими словами, приоритет условия сопоставления по отношению к шаблону ведёт себя так:
 
 ```text
 (4 | 5 | 6) if y => ...
 ```
 
-rather than this:
+а не так:
 
 ```text
 4 | 5 | (6 if y) => ...
 ```
 
-After running the code, the precedence behavior is evident: If the match guard
-were applied only to the final value in the list of values specified using the
-`|` operator, the arm would have matched, and the program would have printed
-`yes`.
+После запуска кода приоритет становится очевидным: если бы условие сопоставления применялось только к последнему значению в списке, указанном с помощью оператора `|`, то ветка бы совпала и программа напечатала бы `yes`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="-bindings"></a>
 
-### Using `@` Bindings
+### Связывание через `@`
 
-The _at_ operator `@` lets us create a variable that holds a value at the same
-time we’re testing that value for a pattern match. In Listing 19-29, we want to
-test that a `Message::Hello` `id` field is within the range `3..=7`. We also
-want to bind the value to the variable `id` so that we can use it in the code
-associated with the arm.
+Оператор _at_ (`@`) позволяет создать переменную, которая содержит значение, одновременно с проверкой этого значения на соответствие шаблону. В Листинге 19-29 мы хотим проверить, что поле `id` варианта `Message::Hello` находится в диапазоне `3..=7`. Мы также хотим привязать значение к переменной `id_variable`, чтобы использовать его в коде, связанном с этой веткой. Мы могли бы назвать эту переменную `id`, как и поле, но для этого примера мы будем использовать другое имя.
 
-<Listing number="19-29" caption="Using `@` to bind to a value in a pattern while also testing it">
+<Listing number="19-29" caption="Использование `@` для привязывания значения в шаблоне с одновременной его проверкой">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-29/src/main.rs:here}}
@@ -607,35 +398,18 @@ associated with the arm.
 
 </Listing>
 
-This example will print `Found an id in range: 5`. By specifying `id @` before
-the range `3..=7`, we’re capturing whatever value matched the range in a
-variable named `id` while also testing that the value matched the range pattern.
+В этом примере будет напечатано `Found an id in range: 5`. Указывая `id_variable @` перед диапазоном `3..=7`, мы захватываем любое значение, соответствующее диапазону, в переменную с именем `id_variable`, одновременно проверяя, что значение соответствует шаблону диапазона.
 
-In the second arm, where we only have a range specified in the pattern, the code
-associated with the arm doesn’t have a variable that contains the actual value
-of the `id` field. The `id` field’s value could have been 10, 11, or 12, but
-the code that goes with that pattern doesn’t know which it is. The pattern code
-isn’t able to use the value from the `id` field because we haven’t saved the
-`id` value in a variable.
+Во второй ветке, где в шаблоне указан только диапазон, код этой ветки не имеет переменной, содержащей фактическое значение поля `id`. Значение поля `id` могло бы быть 10, 11 или 12, но код, соответствующий этому шаблону, не знает, какое именно. Код шаблона не может использовать значение из поля `id`, потому что мы не сохранили значение `id` в переменной.
 
-In the last arm, where we’ve specified a variable without a range, we do have
-the value available to use in the arm’s code in a variable named `id`. The
-reason is that we’ve used the struct field shorthand syntax. But we haven’t
-applied any test to the value in the `id` field in this arm, as we did with the
-first two arms: Any value would match this pattern.
+В последней ветке, где мы указали переменную без диапазона, у нас есть значение, доступное для использования в коде ветки, в переменной с именем `id`. Причина в том, что мы использовали сокращённый синтаксис полей структуры. Но мы не применяли никакой проверки к значению поля `id` в этой ветке, как мы делали в первых двух ветках: любое значение будет соответствовать этому шаблону.
 
-Using `@` lets us test a value and save it in a variable within one pattern.
+Использование `@` позволяет проверять значение и сохранять его в переменной в пределах одного шаблона.
 
 {{#quiz ../quizzes/ch18-03-pattern-syntax.toml}}
 
-## Summary
+## Итоги
 
-Rust’s patterns are very useful in distinguishing between different kinds of
-data. When used in `match` expressions, Rust ensures that your patterns cover
-every possible value, or your program won’t compile. Patterns in `let`
-statements and function parameters make those constructs more useful, enabling
-the destructuring of values into smaller parts and assigning those parts to
-variables. We can create simple or complex patterns to suit our needs.
+Шаблоны Rust очень полезны для различения разных видов данных. При использовании в выражениях `match` Rust гарантирует, что ваши шаблоны покрывают все возможные значения, иначе ваша программа не скомпилируется. Шаблоны в инструкциях `let` и параметрах функций делают эти конструкции более полезными, позволяя деструктурировать значения на более мелкие части и присваивать эти части переменным. Мы можем создавать простые или сложные шаблоны в соответствии с нашими потребностями.
 
-Next, for the penultimate chapter of the book, we’ll look at some advanced
-aspects of a variety of Rust’s features.
+Далее, в предпоследней главе книги, мы рассмотрим некоторые продвинутые аспекты различных возможностей Rust.

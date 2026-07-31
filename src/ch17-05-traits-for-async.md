@@ -2,25 +2,17 @@
 
 <a id="digging-into-the-traits-for-async"></a>
 
-## A Closer Look at the Traits for Async
+## Более пристальный взгляд на типажи для Async
 
-Throughout the chapter, we’ve used the `Future`, `Stream`, and `StreamExt`
-traits in various ways. So far, though, we’ve avoided getting too far into the
-details of how they work or how they fit together, which is fine most of the
-time for your day-to-day Rust work. Sometimes, though, you’ll encounter
-situations where you’ll need to understand a few more of these traits’ details,
-along with the `Pin` type and the `Unpin` trait. In this section, we’ll dig in
-just enough to help in those scenarios, still leaving the _really_ deep dive
-for other documentation.
+На протяжении всей главы мы использовали типажи `Future`, `Stream` и `StreamExt` различными способами. До сих пор мы избегали углубляться в детали того, как они работают или как они сочетаются друг с другом, что в большинстве случаев нормально для вашей повседневной работы с Rust. Однако иногда вы будете сталкиваться с ситуациями, когда вам нужно понять немного больше деталей этих типажей, наряду с типом `Pin` и типажом `Unpin`. В этом разделе мы углубимся ровно настолько, чтобы помочь в таких сценариях, по-прежнему оставляя действительно глубокое погружение для другой документации.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="future"></a>
 
-### The `Future` Trait
+### Типаж `Future`
 
-Let’s start by taking a closer look at how the `Future` trait works. Here’s how
-Rust defines it:
+Давайте начнём с более пристального взгляда на то, как работает типаж `Future`. Вот как Rust определяет его:
 
 ```rust
 use std::pin::Pin;
@@ -33,15 +25,9 @@ pub trait Future {
 }
 ```
 
-That trait definition includes a bunch of new types and also some syntax we
-haven’t seen before, so let’s walk through the definition piece by piece.
+Это определение типажа включает множество новых типов, а также некоторый синтаксис, который мы раньше не видели, поэтому давайте разберём определение по частям.
 
-First, `Future`’s associated type `Output` says what the future resolves to.
-This is analogous to the `Item` associated type for the `Iterator` trait.
-Second, `Future` has the `poll` method, which takes a special `Pin` reference
-for its `self` parameter and a mutable reference to a `Context` type, and
-returns a `Poll<Self::Output>`. We’ll talk more about `Pin` and `Context` in a
-moment. For now, let’s focus on what the method returns, the `Poll` type:
+Во-первых, ассоциированный тип `Output` типажа `Future` указывает, на что разрешается фьючерс. Это аналогично ассоциированному типу `Item` для типажа `Iterator`. Во-вторых, `Future` имеет метод `poll`, который принимает специальную ссылку `Pin` для своего параметра `self` и изменяемую ссылку на тип `Context` и возвращает `Poll<Self::Output>`. Мы поговорим о `Pin` и `Context` через минуту. А пока давайте сосредоточимся на том, что возвращает этот метод, — на типе `Poll`:
 
 ```rust
 pub enum Poll<T> {
@@ -50,23 +36,11 @@ pub enum Poll<T> {
 }
 ```
 
-This `Poll` type is similar to an `Option`. It has one variant that has a value,
-`Ready(T)`, and one that does not, `Pending`. `Poll` means something quite
-different from `Option`, though! The `Pending` variant indicates that the future
-still has work to do, so the caller will need to check again later. The `Ready`
-variant indicates that the `Future` has finished its work and the `T` value is
-available.
+Тип `Poll` похож на `Option`. У него есть один вариант со значением, `Ready(T)`, и один без, `Pending`. Однако `Poll` означает нечто совсем другое, чем `Option`! Вариант `Pending` указывает, что фьючерсу ещё нужно работать, поэтому вызывающему коду нужно будет проверить снова позже. Вариант `Ready` указывает, что `Future` завершил свою работу и значение `T` доступно.
 
-> Note: It’s rare to need to call `poll` directly, but if you do need to, keep
-> in mind that with most futures, the caller should not call `poll` again after
-> the future has returned `Ready`. Many futures will panic if polled again after
-> becoming ready. Futures that are safe to poll again will say so explicitly in
-> their documentation. This is similar to how `Iterator::next` behaves.
+> Примечание: Редко требуется вызывать `poll` напрямую, но если вам это нужно, имейте в виду, что для большинства фьючерсов вызывающий код не должен вызывать `poll` снова после того, как фьючерс вернул `Ready`. Многие фьючерсы запаникуют, если их опросить снова после того, как они стали готовыми. Фьючерсы, которые безопасно опрашивать снова, будут явно указывать это в своей документации. Это похоже на поведение `Iterator::next`.
 
-When you see code that uses `await`, Rust compiles it under the hood to code
-that calls `poll`. If you look back at Listing 17-4, where we printed out the
-page title for a single URL once it resolved, Rust compiles it into something
-kind of (although not exactly) like this:
+Когда вы видите код, использующий `await`, Rust компилирует его под капотом в код, который вызывает `poll`. Если вы вернётесь к Листингу 17-4, где мы вывели заголовок страницы для одного URL после его разрешения, Rust компилирует его во что-то вроде (хотя и не точно) этого:
 
 ```rust,ignore
 match page_title(url).poll() {
@@ -75,14 +49,12 @@ match page_title(url).poll() {
         None => println!("{url} had no title"),
     }
     Pending => {
-        // But what goes here?
+        // Но что здесь написать?
     }
 }
 ```
 
-What should we do when the future is still `Pending`? We need some way to try
-again, and again, and again, until the future is finally ready. In other words,
-we need a loop:
+Что мы должны делать, когда фьючерс всё ещё `Pending`? Нам нужен способ пробовать снова, и снова, и снова, пока фьючерс наконец не будет готов. Другими словами, нам нужен цикл:
 
 ```rust,ignore
 let mut page_title_fut = page_title(url);
@@ -93,49 +65,28 @@ loop {
             None => println!("{url} had no title"),
         }
         Pending => {
-            // continue
+            // продолжить
         }
     }
 }
 ```
 
-If Rust compiled it to exactly that code, though, every `await` would be
-blocking—exactly the opposite of what we were going for! Instead, Rust ensures
-that the loop can hand off control to something that can pause work on this
-future to work on other futures and then check this one again later. As we’ve
-seen, that something is an async runtime, and this scheduling and coordination
-work is one of its main jobs.
+Если бы Rust компилировал это в точно такой код, то каждый `await` был бы блокирующим — прямо противоположно тому, к чему мы стремились! Вместо этого Rust гарантирует, что цикл может передать управление чему-то, что может приостановить работу над этим фьючерсом для выполнения других фьючерсов, а затем проверить этот снова позже. Как мы видели, это что-то является асинхронной средой выполнения, и эта работа по планированию и координации является одной из её основных задач.
 
-In the [“Sending Data Between Two Tasks Using Message
-Passing”][message-passing]<!-- ignore --> section, we described waiting on
-`rx.recv`. The `recv` call returns a future, and awaiting the future polls it.
-We noted that a runtime will pause the future until it’s ready with either
-`Some(message)` or `None` when the channel closes. With our deeper
-understanding of the `Future` trait, and specifically `Future::poll`, we can
-see how that works. The runtime knows the future isn’t ready when it returns
-`Poll::Pending`. Conversely, the runtime knows the future _is_ ready and
-advances it when `poll` returns `Poll::Ready(Some(message))` or
-`Poll::Ready(None)`.
+В разделе [«Отправка данных между двумя задачами с помощью передачи сообщений»][message-passing] мы описали ожидание `rx.recv`. Вызов `recv` возвращает фьючерс, и ожидание фьючерса опрашивает его. Мы отметили, что среда выполнения приостановит фьючерс, пока он не будет готов с `Some(message)` или `None`, когда канал закроется. С нашим более глубоким пониманием типажа `Future` и, в частности, `Future::poll`, мы можем увидеть, как это работает. Среда выполнения знает, что фьючерс не готов, когда он возвращает `Poll::Pending`. И наоборот, среда выполнения знает, что фьючерс _готов_, и продвигает его, когда `poll` возвращает `Poll::Ready(Some(message))` или `Poll::Ready(None)`.
 
-The exact details of how a runtime does that are beyond the scope of this book,
-but the key is to see the basic mechanics of futures: a runtime _polls_ each
-future it is responsible for, putting the future back to sleep when it is not
-yet ready.
+Точные детали того, как среда выполнения делает это, выходят за рамки этой книги, но ключевым моментом является понимание базовой механики фьючерсов: среда выполнения _опрашивает (polls)_ каждый фьючерс, за который она отвечает, отправляя фьючерс спать, когда он ещё не готов.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="pinning-and-the-pin-and-unpin-traits"></a>
 <a id="the-pin-and-unpin-traits"></a>
 
-### The `Pin` Type and the `Unpin` Trait
+### Тип `Pin` и типаж `Unpin`
 
-Back in Listing 17-13, we used the `trpl::join!` macro to await three
-futures. However, it’s common to have a collection such as a vector containing
-some number futures that won’t be known until runtime. Let’s change Listing
-17-13 to the code in Listing 17-23 that puts the three futures into a vector
-and calls the `trpl::join_all` function instead, which won’t compile yet.
+Вернёмся к Листингу 17-13, где мы использовали макрос `trpl::join!` для ожидания трёх фьючерсов. Однако часто бывает, что у нас есть коллекция, такая как вектор, содержащий некоторое количество фьючерсов, которые не будут известны до времени выполнения. Давайте изменим Листинг 17-13 на код в Листинге 17-23, который помещает три фьючерса в вектор и вызывает функцию `trpl::join_all`, который пока не скомпилируется.
 
-<Listing number="17-23" caption="Awaiting futures in a collection"  file-name="src/main.rs">
+<Listing number="17-23" caption="Ожидание фьючерсов в коллекции"  file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-23/src/main.rs:here}}
@@ -143,22 +94,11 @@ and calls the `trpl::join_all` function instead, which won’t compile yet.
 
 </Listing>
 
-We put each future within a `Box` to make them into _trait objects_, just as
-we did in the “Returning Errors from `run`” section in Chapter 12. (We’ll cover
-trait objects in detail in Chapter 18.) Using trait objects lets us treat each
-of the anonymous futures produced by these types as the same type, because all
-of them implement the `Future` trait.
+Мы помещаем каждый фьючерс в `Box`, чтобы сделать их _объектами-типажами_, как мы делали в разделе «Возврат ошибок из `run`» в Главе 12. (Мы подробно рассмотрим объекты-типажи в Главе 18.) Использование объектов-типажей позволяет нам обрабатывать каждый из анонимных фьючерсов, созданных этими типами, как один и тот же тип, потому что все они реализуют типаж `Future`.
 
-This might be surprising. After all, none of the async blocks returns anything,
-so each one produces a `Future<Output = ()>`. Remember that `Future` is a
-trait, though, and that the compiler creates a unique enum for each async
-block, even when they have identical output types. Just as you can’t put two
-different handwritten structs in a `Vec`, you can’t mix compiler-generated
-enums.
+Это может быть удивительно. В конце концов, ни один из async-блоков ничего не возвращает, поэтому каждый из них создаёт `Future<Output = ()>`. Однако помните, что `Future` — это типаж, и компилятор создаёт уникальное перечисление для каждого async-блока, даже если они имеют идентичные типы вывода. Так же, как вы не можете поместить две разные структуры, написанные вручную, в `Vec`, вы не можете смешивать созданные компилятором перечисления.
 
-Then we pass the collection of futures to the `trpl::join_all` function and
-await the result. However, this doesn’t compile; here’s the relevant part of
-the error messages.
+Затем мы передаём коллекцию фьючерсов функции `trpl::join_all` и ожидаем результат. Однако это не компилируется; вот соответствующая часть сообщений об ошибках.
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-23
@@ -186,26 +126,13 @@ note: required by a bound in `futures_util::future::join_all::JoinAll`
    |        ^^^^^^ required by this bound in `JoinAll`
 ```
 
-The note in this error message tells us that we should use the `pin!` macro to
-_pin_ the values, which means putting them inside the `Pin` type that
-guarantees the values won’t be moved in memory. The error message says pinning
-is required because `dyn Future<Output = ()>` needs to implement the `Unpin`
-trait and it currently does not.
+Примечание в этом сообщении об ошибке говорит нам, что мы должны использовать макрос `pin!`, чтобы _закрепить (pin)_ значения, что означает помещение их внутрь типа `Pin`, который гарантирует, что значения не будут перемещены в памяти. Сообщение об ошибке говорит, что закрепление требуется, потому что `dyn Future<Output = ()>` должен реализовать типаж `Unpin`, а в настоящее время он этого не делает.
 
-The `trpl::join_all` function returns a struct called `JoinAll`. That struct is
-generic over a type `F`, which is constrained to implement the `Future` trait.
-Directly awaiting a future with `await` pins the future implicitly. That’s why
-we don’t need to use `pin!` everywhere we want to await futures.
+Функция `trpl::join_all` возвращает структуру с именем `JoinAll`. Эта структура является обобщённой по типу `F`, который ограничен реализацией типажа `Future`. Прямое ожидание фьючерса с помощью `await` неявно закрепляет фьючерс. Вот почему нам не нужно использовать `pin!` везде, где мы хотим ожидать фьючерсы.
 
-However, we’re not directly awaiting a future here. Instead, we construct a new
-future, JoinAll, by passing a collection of futures to the `join_all` function.
-The signature for `join_all` requires that the types of the items in the
-collection all implement the `Future` trait, and `Box<T>` implements `Future`
-only if the `T` it wraps is a future that implements the `Unpin` trait.
+Однако мы не ожидаем фьючерс напрямую. Вместо этого мы создаём новый фьючерс, `JoinAll`, передавая коллекцию фьючерсов функции `join_all`. Сигнатура `join_all` требует, чтобы типы элементов в коллекции реализовывали типаж `Future`, и `Box<T>` реализует `Future` только в том случае, если `T`, который он обёртывает, является фьючерсом, реализующим типаж `Unpin`.
 
-That’s a lot to absorb! To really understand it, let’s dive a little further
-into how the `Future` trait actually works, in particular around pinning. Look
-again at the definition of the `Future` trait:
+Это много для восприятия! Чтобы действительно понять это, давайте углубимся немного дальше в то, как на самом деле работает типаж `Future`, в частности в отношении закрепления. Взгляните ещё раз на определение типажа `Future`:
 
 ```rust
 use std::pin::Pin;
@@ -214,143 +141,71 @@ use std::task::{Context, Poll};
 pub trait Future {
     type Output;
 
-    // Required method
+    // Обязательный метод
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>;
 }
 ```
 
-The `cx` parameter and its `Context` type are the key to how a runtime actually
-knows when to check any given future while still being lazy. Again, the details
-of how that works are beyond the scope of this chapter, and you generally only
-need to think about this when writing a custom `Future` implementation. We’ll
-focus instead on the type for `self`, as this is the first time we’ve seen a
-method where `self` has a type annotation. A type annotation for `self` works
-like type annotations for other function parameters but with two key
-differences:
+Параметр `cx` и его тип `Context` являются ключом к тому, как среда выполнения узнаёт, когда проверять любой данный фьючерс, оставаясь при этом ленивой. Опять же, детали того, как это работает, выходят за рамки этой главы, и вам обычно нужно думать об этом только при написании пользовательской реализации `Future`. Мы сосредоточимся на типе для `self`, так как это первый раз, когда мы видим метод, где `self` имеет аннотацию типа. Аннотация типа для `self` работает как аннотации типов для других параметров функции, но с двумя ключевыми отличиями:
 
-- It tells Rust what type `self` must be for the method to be called.
-- It can’t be just any type. It’s restricted to the type on which the method is
-  implemented, a reference or smart pointer to that type, or a `Pin` wrapping a
-  reference to that type.
+- Она сообщает Rust, какого типа `self` должен быть, чтобы метод мог быть вызван.
+- Это не может быть любой тип. Он ограничен типом, на котором реализован метод, ссылкой или умным указателем на этот тип, или `Pin`, обёртывающим ссылку на этот тип.
 
-We’ll see more on this syntax in [Chapter 18][ch-18]<!-- ignore -->. For now,
-it’s enough to know that if we want to poll a future to check whether it is
-`Pending` or `Ready(Output)`, we need a `Pin`-wrapped mutable reference to the
-type.
+Мы увидим больше об этом синтаксисе в [Главе 18][ch-18]. А пока достаточно знать, что если мы хотим опросить фьючерс, чтобы проверить, является ли он `Pending` или `Ready(Output)`, нам нужна закреплённая (`Pin`) изменяемая ссылка на тип.
 
-`Pin` is a wrapper for pointer-like types such as `&`, `&mut`, `Box`, and `Rc`.
-(Technically, `Pin` works with types that implement the `Deref` or `DerefMut`
-traits, but this is effectively equivalent to working only with references and
-smart pointers.) `Pin` is not a pointer itself and doesn’t have any behavior of
-its own like `Rc` and `Arc` do with reference counting; it’s purely a tool the
-compiler can use to enforce constraints on pointer usage.
+`Pin` — это обёртка для типов, похожих на указатели, таких как `&`, `&mut`, `Box` и `Rc`. (Технически `Pin` работает с типами, реализующими типажи `Deref` или `DerefMut`, но это эффективно эквивалентно работе только со ссылками и умными указателями.) `Pin` сам по себе не является указателем и не имеет собственного поведения, как `Rc` и `Arc` с подсчётом ссылок; это чисто инструмент, который компилятор может использовать для применения ограничений к использованию указателей.
 
-Recalling that `await` is implemented in terms of calls to `poll` starts to
-explain the error message we saw earlier, but that was in terms of `Unpin`, not
-`Pin`. So how exactly does `Pin` relate to `Unpin`, and why does `Future` need
-`self` to be in a `Pin` type to call `poll`?
+Напоминание, что `await` реализован через вызовы `poll`, начинает объяснять сообщение об ошибке, которое мы видели ранее, но оно было в терминах `Unpin`, а не `Pin`. Так как именно `Pin` связан с `Unpin` и почему `Future` требует, чтобы `self` был в типе `Pin` для вызова `poll`?
 
-Remember from earlier in this chapter that a series of await points in a future
-get compiled into a state machine, and the compiler makes sure that state
-machine follows all of Rust’s normal rules around safety, including borrowing
-and ownership. To make that work, Rust looks at what data is needed between one
-await point and either the next await point or the end of the async block. It
-then creates a corresponding variant in the compiled state machine. Each
-variant gets the access it needs to the data that will be used in that section
-of the source code, whether by taking ownership of that data or by getting a
-mutable or immutable reference to it.
+Помните из начала этой главы, что серия точек ожидания в фьючерсе компилируется в конечный автомат, и компилятор гарантирует, что этот конечный автомат соблюдает все обычные правила Rust в отношении безопасности, включая заимствование и владение. Чтобы это работало, Rust смотрит, какие данные необходимы между одной точкой ожидания и следующей точкой ожидания или концом async-блока. Затем он создаёт соответствующий вариант в скомпилированном конечном автомате. Каждый вариант получает доступ, необходимый ему к данным, которые будут использоваться в этом разделе исходного кода, либо путём взятия владения этими данными, либо путём получения изменяемой или неизменяемой ссылки на них.
 
-So far, so good: if we get anything wrong about the ownership or references in
-a given async block, the borrow checker will tell us. When we want to move
-around the future that corresponds to that block—like moving it into a `Vec` to
-pass to `join_all`—things get trickier.
+Пока всё хорошо: если мы что-то неправильно поняли в отношении владения или ссылок в данном async-блоке, borrow checker сообщит нам. Когда мы хотим перемещать фьючерс, соответствующий этому блоку — например, перемещая его в `Vec` для передачи в `join_all` — всё становится сложнее.
 
-When we move a future—whether by pushing it into a data structure to use as an
-iterator with `join_all` or by returning it from a function—that actually means
-moving the state machine Rust creates for us. And unlike most other types in
-Rust, the futures Rust creates for async blocks can end up with references to
-themselves in the fields of any given variant, as shown in the simplified illustration in Figure 17-4.
+Когда мы перемещаем фьючерс — будь то помещая его в структуру данных для использования в качестве итератора с `join_all` или возвращая его из функции — это фактически означает перемещение конечного автомата, который Rust создаёт для нас. И в отличие от большинства других типов в Rust, фьючерсы, которые Rust создаёт для async-блоков, могут содержать ссылки на самих себя в полях любого данного варианта, как показано в упрощённой иллюстрации на Рисунке 17-4.
 
 <figure>
 
-<img alt="A single-column, three-row table representing a future, fut1, which has data values 0 and 1 in the first two rows and an arrow pointing from the third row back to the second row, representing an internal reference within the future." src="img/trpl17-04.svg" class="center" />
+<img alt="Таблица с одним столбцом и тремя строками, представляющая фьючерс fut1, который имеет значения данных 0 и 1 в первых двух строках и стрелку, указывающую из третьей строки обратно на вторую строку, представляющую внутреннюю ссылку внутри фьючерса." src="img/trpl17-04.svg" class="center" />
 
-<figcaption>Figure 17-4: A self-referential data type</figcaption>
+<figcaption>Рисунок 17-4: Самоссылающийся тип данных</figcaption>
 
 </figure>
 
-By default, though, any object that has a reference to itself is unsafe to move,
-because references always point to the actual memory address of whatever they
-refer to (see Figure 17-5). If you move the data structure itself, those
-internal references will be left pointing to the old location. However, that
-memory location is now invalid. For one thing, its value will not be updated
-when you make changes to the data structure. For another—more important—thing,
-the computer is now free to reuse that memory for other purposes! You could end
-up reading completely unrelated data later.
+Однако по умолчанию любой объект, имеющий ссылку на самого себя, небезопасно перемещать, потому что ссылки всегда указывают на фактический адрес памяти того, на что они ссылаются (см. Рисунок 17-5). Если вы перемещаете саму структуру данных, эти внутренние ссылки будут указывать на старое местоположение. Однако это местоположение в памяти теперь недействительно. Во-первых, его значение не будет обновляться при внесении изменений в структуру данных. Во-вторых — что более важно — компьютер теперь может использовать эту память для других целей! Вы можете в конечном итоге читать совершенно не связанные данные позже.
 
 <figure>
 
-<img alt="Two tables, depicting two futures, fut1 and fut2, each of which has one column and three rows, representing the result of having moved a future out of fut1 into fut2. The first, fut1, is grayed out, with a question mark in each index, representing unknown memory. The second, fut2, has 0 and 1 in the first and second rows and an arrow pointing from its third row back to the second row of fut1, representing a pointer that is referencing the old location in memory of the future before it was moved." src="img/trpl17-05.svg" class="center" />
+<img alt="Две таблицы, изображающие два фьючерса, fut1 и fut2, каждая из которых имеет один столбец и три строки, представляющие результат перемещения фьючерса из fut1 в fut2. Первая, fut1, выделена серым, с вопросительным знаком в каждом индексе, представляющим неизвестную память. Вторая, fut2, имеет 0 и 1 в первой и второй строках и стрелку, указывающую из её третьей строки обратно на вторую строку fut1, представляющую указатель, который ссылается на старое местоположение в памяти фьючерса до его перемещения." src="img/trpl17-05.svg" class="center" />
 
-<figcaption>Figure 17-5: The unsafe result of moving a self-referential data type</figcaption>
+<figcaption>Рисунок 17-5: Небезопасный результат перемещения самоссылающегося типа данных</figcaption>
 
 </figure>
 
-Theoretically, the Rust compiler could try to update every reference to an
-object whenever it gets moved, but that could add a lot of performance overhead,
-especially if a whole web of references needs updating. If we could instead make
-sure the data structure in question _doesn’t move in memory_, we wouldn’t have
-to update any references. This is exactly what Rust’s borrow checker is for:
-in safe code, it prevents you from moving any item with an active reference to
-it.
+Теоретически компилятор Rust мог бы попытаться обновить каждую ссылку на объект всякий раз, когда он перемещается, но это может добавить много накладных расходов на производительность, особенно если нужно обновить целую сеть ссылок. Если бы мы могли вместо этого гарантировать, что соответствующая структура данных _не перемещается в памяти_, нам не пришлось бы обновлять никакие ссылки. Именно для этого и нужен borrow checker Rust: в безопасном коде он предотвращает перемещение любого элемента с активной ссылкой на него.
 
-`Pin` builds on that to give us the exact guarantee we need. When we _pin_ a
-value by wrapping a pointer to that value in `Pin`, it can no longer move. Thus,
-if you have `Pin<Box<SomeType>>`, you actually pin the `SomeType` value, _not_
-the `Box` pointer. Figure 17-6 illustrates this process.
+`Pin` основывается на этом, чтобы дать нам именно ту гарантию, которая нам нужна. Когда мы _закрепляем (pin)_ значение, обёртывая указатель на это значение в `Pin`, оно больше не может перемещаться. Таким образом, если у вас есть `Pin<Box<SomeType>>`, вы на самом деле закрепляете значение `SomeType`, а _не_ указатель `Box`. Рисунок 17-6 иллюстрирует этот процесс.
 
 <figure>
 
-<img alt="Three boxes laid out side by side. The first is labeled “Pin”, the second “b1”, and the third “pinned”. Within “pinned” is a table labeled “fut”, with a single column; it represents a future with cells for each part of the data structure. Its first cell has the value “0”, its second cell has an arrow coming out of it and pointing to the fourth and final cell, which has the value “1” in it, and the third cell has dashed lines and an ellipsis to indicate there may be other parts to the data structure. All together, the “fut” table represents a future which is self-referential. An arrow leaves the box labeled “Pin”, goes through the box labeled “b1” and terminates inside the “pinned” box at the “fut” table." src="img/trpl17-06.svg" class="center" />
+<img alt="Три рамки, расположенные рядом. Первая помечена как «Pin», вторая — «b1», а третья — «pinned». Внутри «pinned» находится таблица с меткой «fut» и одним столбцом; она представляет фьючерс с ячейками для каждой части структуры данных. Её первая ячейка имеет значение «0», из второй ячейки выходит стрелка, указывающая на четвёртую и последнюю ячейку, в которой находится значение «1», а третья ячейка имеет пунктирные линии и многоточие, указывающие на то, что могут быть другие части структуры данных. Вместе таблица «fut» представляет самоссылающийся фьючерс. Стрелка выходит из рамки с меткой «Pin», проходит через рамку с меткой «b1» и заканчивается внутри рамки «pinned» в таблице «fut»." src="img/trpl17-06.svg" class="center" />
 
-<figcaption>Figure 17-6: Pinning a `Box` that points to a self-referential future type</figcaption>
+<figcaption>Рисунок 17-6: Закрепление `Box`, указывающего на самоссылающийся тип фьючерса</figcaption>
 
 </figure>
 
-In fact, the `Box` pointer can still move around freely. Remember: we care about
-making sure the data ultimately being referenced stays in place. If a pointer
-moves around, _but the data it points to_ is in the same place, as in Figure
-17-7, there’s no potential problem. (As an independent exercise, look at the docs
-for the types as well as the `std::pin` module and try to work out how you’d do
-this with a `Pin` wrapping a `Box`.) The key is that the self-referential type
-itself cannot move, because it is still pinned.
+Фактически, указатель `Box` может свободно перемещаться. Помните: мы заботимся о том, чтобы данные, на которые в конечном счёте ссылаются, оставались на месте. Если указатель перемещается, _но данные, на которые он указывает_, находятся в том же месте, как на Рисунке 17-7, нет потенциальной проблемы. (В качестве самостоятельного упражнения посмотрите документацию типов, а также модуля `std::pin` и попробуйте понять, как бы вы сделали это с `Pin`, обёртывающим `Box`.) Ключевым моментом является то, что сам самоссылающийся тип не может перемещаться, потому что он всё ещё закреплён.
 
 <figure>
 
-<img alt="Four boxes laid out in three rough columns, identical to the previous diagram with a change to the second column. Now there are two boxes in the second column, labeled “b1” and “b2”, “b1” is grayed out, and the arrow from “Pin” goes through “b2” instead of “b1”, indicating that the pointer has moved from “b1” to “b2”, but the data in “pinned” has not moved." src="img/trpl17-07.svg" class="center" />
+<img alt="Четыре рамки, расположенные в трёх грубых колонках, идентичные предыдущей диаграмме с изменением во второй колонке. Теперь во второй колонке две рамки, помеченные «b1» и «b2», «b1» выделена серым, и стрелка от «Pin» проходит через «b2» вместо «b1», указывая на то, что указатель переместился из «b1» в «b2», но данные в «pinned» не переместились." src="img/trpl17-07.svg" class="center" />
 
-<figcaption>Figure 17-7: Moving a `Box` which points to a self-referential future type</figcaption>
+<figcaption>Рисунок 17-7: Перемещение `Box`, указывающего на самоссылающийся тип фьючерса</figcaption>
 
 </figure>
 
-However, most types are perfectly safe to move around, even if they happen to be
-behind a `Pin` pointer. We only need to think about pinning when items have
-internal references. Primitive values such as numbers and Booleans are safe
-because they obviously don’t have any internal references.
-Neither do most types you normally work with in Rust. You can move around
-a `Vec`, for example, without worrying. Given what we have seen so far, if
-you have a `Pin<Vec<String>>`, you’d have to do everything via the safe but
-restrictive APIs provided by `Pin`, even though a `Vec<String>` is always safe
-to move if there are no other references to it. We need a way to tell the
-compiler that it’s fine to move items around in cases like this—and that’s
-where `Unpin` comes into play.
+Однако большинство типов совершенно безопасно перемещать, даже если они находятся за указателем `Pin`. Нам нужно думать о закреплении только тогда, когда элементы имеют внутренние ссылки. Примитивные значения, такие как числа и логические значения, безопасны, потому что они, очевидно, не имеют внутренних ссылок. Большинство типов, с которыми вы обычно работаете в Rust, тоже не имеют. Вы можете перемещать `Vec`, например, не беспокоясь. Учитывая то, что мы видели до сих пор, если у вас есть `Pin<Vec<String>>`, вам придётся делать всё через безопасные, но ограничительные API, предоставляемые `Pin`, даже если `Vec<String>` всегда безопасно перемещать, если нет других ссылок на него. Нам нужен способ сообщить компилятору, что в таких случаях перемещать элементы можно — и здесь в игру вступает `Unpin`.
 
-`Unpin` is a marker trait, similar to the `Send` and `Sync` traits we saw in
-Chapter 16, and thus has no functionality of its own. Marker traits exist only
-to tell the compiler it’s safe to use the type implementing a given trait in a
-particular context. `Unpin` informs the compiler that a given type does _not_
-need to uphold any guarantees about whether the value in question can be safely
-moved.
+`Unpin` — это маркерный типаж, похожий на типажи `Send` и `Sync`, которые мы видели в Главе 16, и, таким образом, не имеет собственной функциональности. Маркерные типажи существуют только для того, чтобы сообщить компилятору, что безопасно использовать тип, реализующий данный типаж, в определённом контексте. `Unpin` сообщает компилятору, что данный тип _не_ должен поддерживать какие-либо гарантии относительно того, можно ли безопасно перемещать соответствующее значение.
 
 <!--
   The inline `<code>` in the next block is to allow the inline `<em>` inside it,
@@ -358,56 +213,33 @@ moved.
   that it is something distinct from a normal type.
 -->
 
-Just as with `Send` and `Sync`, the compiler implements `Unpin` automatically
-for all types where it can prove it is safe. A special case, again similar to
-`Send` and `Sync`, is where `Unpin` is _not_ implemented for a type. The
-notation for this is <code>impl !Unpin for <em>SomeType</em></code>, where
-<code><em>SomeType</em></code> is the name of a type that _does_ need to uphold
-those guarantees to be safe whenever a pointer to that type is used in a `Pin`.
+Как и в случае с `Send` и `Sync`, компилятор автоматически реализует `Unpin` для всех типов, где он может доказать, что это безопасно. Особый случай, снова аналогичный `Send` и `Sync`, — это когда `Unpin` _не_ реализован для типа. Обозначение для этого — <code>impl !Unpin for <em>SomeType</em></code>, где <code><em>SomeType</em></code> — это имя типа, который _должен_ поддерживать эти гарантии для безопасности всякий раз, когда указатель на этот тип используется в `Pin`.
 
-In other words, there are two things to keep in mind about the relationship
-between `Pin` and `Unpin`. First, `Unpin` is the “normal” case, and `!Unpin` is
-the special case. Second, whether a type implements `Unpin` or `!Unpin` _only_
-matters when you’re using a pinned pointer to that type like <code>Pin<&mut
-<em>SomeType</em>></code>.
+Другими словами, есть две вещи, которые нужно помнить об отношениях между `Pin` и `Unpin`. Во-первых, `Unpin` — это «нормальный» случай, а `!Unpin` — особый случай. Во-вторых, реализует ли тип `Unpin` или `!Unpin`, имеет значение _только_ тогда, когда вы используете закреплённый указатель на этот тип, например <code>Pin<&mut <em>SomeType</em>></code>.
 
-To make that concrete, think about a `String`: it has a length and the Unicode
-characters that make it up. We can wrap a `String` in `Pin`, as seen in Figure
-17-8. However, `String` automatically implements `Unpin`, as do most other types
-in Rust.
+Чтобы сделать это конкретным, подумайте о `String`: у него есть длина и символы Unicode, из которых он состоит. Мы можем обернуть `String` в `Pin`, как показано на Рисунке 17-8. Однако `String` автоматически реализует `Unpin`, как и большинство других типов в Rust.
 
 <figure>
 
-<img alt="A box labeled “Pin” on the left with an arrow going from it to a box labeled “String” on the right. The “String” box contains the data 5usize, representing the length of the string, and the letters “h”, “e”, “l”, “l”, and “o” representing the characters of the string “hello” stored in this String instance. A dotted rectangle surrounds the “String” box and its label, but not the “Pin” box." src="img/trpl17-08.svg" class="center" />
+<img alt="Рамка с надписью «Pin» слева, от которой идёт стрелка к рамке с надписью «String» справа. Рамка «String» содержит данные 5usize, представляющие длину строки, и буквы «h», «e», «l», «l» и «o», представляющие символы строки «hello», хранящиеся в этом экземпляре String. Пунктирный прямоугольник окружает рамку «String» и её метку, но не рамку «Pin»." src="img/trpl17-08.svg" class="center" />
 
-<figcaption>Figure 17-8: Pinning a `String`; the dotted line indicates that the `String` implements the `Unpin` trait and thus is not pinned</figcaption>
+<figcaption>Рисунок 17-8: Закрепление `String`; пунктирная линия указывает, что `String` реализует типаж `Unpin` и, следовательно, не закреплена</figcaption>
 
 </figure>
 
-As a result, we can do things that would be illegal if `String` implemented
-`!Unpin` instead, such as replacing one string with another at the exact same
-location in memory as in Figure 17-9. This doesn’t violate the `Pin` contract,
-because `String` has no internal references that make it unsafe to move around.
-That is precisely why it implements `Unpin` rather than `!Unpin`.
+В результате мы можем делать то, что было бы незаконно, если бы `String` реализовывал `!Unpin`, например, заменять одну строку другой в том же самом месте в памяти, как на Рисунке 17-9. Это не нарушает контракт `Pin`, потому что `String` не имеет внутренних ссылок, которые делают его перемещение небезопасным. Именно поэтому он реализует `Unpin`, а не `!Unpin`.
 
 <figure>
 
-<img alt="The same “hello” string data from the previous example, now labeled “s1” and grayed out. The “Pin” box from the previous example now points to a different String instance, one that is labeled “s2”, is valid, has a length of 7usize, and contains the characters of the string “goodbye”. s2 is surrounded by a dotted rectangle because it, too, implements the Unpin trait." src="img/trpl17-09.svg" class="center" />
+<img alt="Те же данные строки «hello» из предыдущего примера, теперь помеченные как «s1» и выделенные серым. Рамка «Pin» из предыдущего примера теперь указывает на другой экземпляр String, помеченный как «s2», который действителен, имеет длину 7usize и содержит символы строки «goodbye». s2 окружён пунктирным прямоугольником, потому что он также реализует типаж Unpin." src="img/trpl17-09.svg" class="center" />
 
-<figcaption>Figure 17-9: Replacing the `String` with an entirely different `String` in memory</figcaption>
+<figcaption>Рисунок 17-9: Замена `String` на полностью другую `String` в памяти</figcaption>
 
 </figure>
 
-Now we know enough to understand the errors reported for that `join_all` call
-from back in Listing 17-23. We originally tried to move the futures produced by
-async blocks into a `Vec<Box<dyn Future<Output = ()>>>`, but as we’ve seen,
-those futures may have internal references, so they don’t automatically
-implement `Unpin`. Once we pin them, we can pass the resulting `Pin` type into
-the `Vec`, confident that the underlying data in the futures will _not_ be
-moved. Listing 17-24 shows how to fix the code by calling the `pin!` macro
-where each of the three futures are defined and adjusting the trait object type.
+Теперь мы знаем достаточно, чтобы понять ошибки, о которых сообщалось для вызова `join_all` из Листинга 17-23. Изначально мы пытались переместить фьючерсы, созданные async-блоками, в `Vec<Box<dyn Future<Output = ()>>>`, но, как мы видели, эти фьючерсы могут иметь внутренние ссылки, поэтому они не автоматически реализуют `Unpin`. Как только мы их закрепим, мы можем передать полученный тип `Pin` в `Vec`, будучи уверенными, что базовые данные в фьючерсах _не_ будут перемещены. Листинг 17-24 показывает, как исправить код, вызвав макрос `pin!` там, где определены каждый из трёх фьючерсов, и скорректировав тип объекта-типажа.
 
-<Listing number="17-24" caption="Pinning the futures to enable moving them into the vector">
+<Listing number="17-24" caption="Закрепление фьючерсов для возможности перемещения их в вектор">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-24/src/main.rs:here}}
@@ -415,45 +247,21 @@ where each of the three futures are defined and adjusting the trait object type.
 
 </Listing>
 
-This example now compiles and runs, and we could add or remove futures from the
-vector at runtime and join them all.
+Теперь этот пример компилируется и работает, и мы можем добавлять или удалять фьючерсы из вектора во время выполнения и объединять их все.
 
-`Pin` and `Unpin` are mostly important for building lower-level libraries, or
-when you’re building a runtime itself, rather than for day-to-day Rust code.
-When you see these traits in error messages, though, now you’ll have a better
-idea of how to fix your code!
+`Pin` и `Unpin` в основном важны для создания низкоуровневых библиотек или при создании самой среды выполнения, а не для повседневного кода на Rust. Однако, когда вы видите эти типажи в сообщениях об ошибках, теперь у вас будет лучшее представление о том, как исправить ваш код!
 
-> Note: This combination of `Pin` and `Unpin` makes it possible to safely
-> implement a whole class of complex types in Rust that would otherwise prove
-> challenging because they’re self-referential. Types that require `Pin` show up
-> most commonly in async Rust today, but every once in a while, you might see
-> them in other contexts, too.
+> Примечание: Эта комбинация `Pin` и `Unpin` позволяет безопасно реализовать целый класс сложных типов в Rust, которые в противном случае оказались бы сложными, потому что они самоссылающиеся. Типы, требующие `Pin`, сегодня чаще всего встречаются в асинхронном Rust, но время от времени вы можете увидеть их и в других контекстах.
 >
-> The specifics of how `Pin` and `Unpin` work, and the rules they’re required
-> to uphold, are covered extensively in the API documentation for `std::pin`, so
-> if you’re interested in learning more, that’s a great place to start.
+> Конкретные детали того, как работают `Pin` и `Unpin`, и правила, которые они должны соблюдать, подробно рассматриваются в документации API для `std::pin`, так что если вы заинтересованы в изучении большего, это отличное место для начала.
 >
-> If you want to understand how things work under the hood in even more detail,
-> see Chapters [2][under-the-hood]<!-- ignore --> and
-> [4][pinning]<!-- ignore --> of
-> [_Asynchronous Programming in Rust_][async-book].
+> Если вы хотите понять, как всё работает под капотом ещё более детально, смотрите Главы [2][under-the-hood] и [4][pinning] книги [_Asynchronous Programming in Rust_][async-book].
 
-### The `Stream` Trait
+### Типаж `Stream`
 
-Now that you have a deeper grasp on the `Future`, `Pin`, and `Unpin` traits, we
-can turn our attention to the `Stream` trait. As you learned earlier in the
-chapter, streams are similar to asynchronous iterators. Unlike `Iterator` and
-`Future`, however, `Stream` has no definition in the standard library as of
-this writing, but there _is_ a very common definition from the `futures` crate
-used throughout the ecosystem.
+Теперь, когда у вас есть более глубокое понимание типажей `Future`, `Pin` и `Unpin`, мы можем обратить наше внимание на типаж `Stream`. Как вы узнали ранее в этой главе, потоки похожи на асинхронные итераторы. Однако, в отличие от `Iterator` и `Future`, `Stream` не имеет определения в стандартной библиотеке на момент написания, но существует _очень_ распространённое определение из крейта `futures`, используемое по всей экосистеме.
 
-Let’s review the definitions of the `Iterator` and `Future` traits before
-looking at how a `Stream` trait might merge them together. From `Iterator`, we
-have the idea of a sequence: its `next` method provides an
-`Option<Self::Item>`. From `Future`, we have the idea of readiness over time:
-its `poll` method provides a `Poll<Self::Output>`. To represent a sequence of
-items that become ready over time, we define a `Stream` trait that puts those
-features together:
+Давайте рассмотрим определения типажей `Iterator` и `Future`, прежде чем смотреть, как типаж `Stream` может объединять их. От `Iterator` у нас есть идея последовательности: его метод `next` предоставляет `Option<Self::Item>`. От `Future` у нас есть идея готовности во времени: его метод `poll` предоставляет `Poll<Self::Output>`. Чтобы представить последовательность элементов, которые становятся готовыми с течением времени, мы определяем типаж `Stream`, который объединяет эти функции вместе:
 
 ```rust
 use std::pin::Pin;
@@ -469,30 +277,13 @@ trait Stream {
 }
 ```
 
-The `Stream` trait defines an associated type called `Item` for the type of the
-items produced by the stream. This is similar to `Iterator`, where there may be
-zero to many items, and unlike `Future`, where there is always a single
-`Output`, even if it’s the unit type `()`.
+Типаж `Stream` определяет ассоциированный тип `Item` для типа элементов, производимых потоком. Это похоже на `Iterator`, где может быть от нуля до многих элементов, и в отличие от `Future`, где всегда есть один `Output`, даже если это единичный тип `()`.
 
-`Stream` also defines a method to get those items. We call it `poll_next`, to
-make it clear that it polls in the same way `Future::poll` does and produces a
-sequence of items in the same way `Iterator::next` does. Its return type
-combines `Poll` with `Option`. The outer type is `Poll`, because it has to be
-checked for readiness, just as a future does. The inner type is `Option`,
-because it needs to signal whether there are more messages, just as an iterator
-does.
+`Stream` также определяет метод для получения этих элементов. Мы называем его `poll_next`, чтобы прояснить, что он опрашивает так же, как `Future::poll`, и создаёт последовательность элементов так же, как `Iterator::next`. Его тип возврата объединяет `Poll` с `Option`. Внешний тип — `Poll`, потому что его нужно проверять на готовность, как и фьючерс. Внутренний тип — `Option`, потому что ему нужно сигнализировать, есть ли ещё сообщения, как и итератору.
 
-Something very similar to this definition will likely end up as part of Rust’s
-standard library. In the meantime, it’s part of the toolkit of most runtimes,
-so you can rely on it, and everything we cover next should generally apply!
+Что-то очень похожее на это определение, вероятно, в конечном итоге станет частью стандартной библиотеки Rust. Тем временем это часть инструментария большинства сред выполнения, так что вы можете полагаться на это, и всё, что мы рассмотрим дальше, в целом применимо!
 
-In the examples we saw in the [“Streams: Futures in Sequence”][streams]<!--
-ignore --> section, though, we didn’t use `poll_next` _or_ `Stream`, but
-instead used `next` and `StreamExt`. We _could_ work directly in terms of the
-`poll_next` API by hand-writing our own `Stream` state machines, of course,
-just as we _could_ work with futures directly via their `poll` method. Using
-`await` is much nicer, though, and the `StreamExt` trait supplies the `next`
-method so we can do just that:
+Однако в примерах, которые мы видели в разделе [«Потоки: фьючерсы в последовательности»][streams], мы не использовали `poll_next` _или_ `Stream`, а использовали `next` и `StreamExt`. Мы _могли_ бы работать напрямую с API `poll_next`, написав вручную собственные конечные автоматы `Stream`, как мы _могли_ бы работать с фьючерсами напрямую через их метод `poll`. Однако использование `await` гораздо удобнее, и типаж `StreamExt` предоставляет метод `next`, чтобы мы могли делать именно это:
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/no-listing-stream-ext/src/lib.rs:here}}
@@ -503,34 +294,19 @@ TODO: update this if/when tokio/etc. update their MSRV and switch to using async
 in traits, since the lack thereof is the reason they do not yet have this.
 -->
 
-> Note: The actual definition we used earlier in the chapter looks slightly
-> different than this, because it supports versions of Rust that did not yet
-> support using async functions in traits. As a result, it looks like this:
+> Примечание: Фактическое определение, которое мы использовали ранее в главе, выглядит немного иначе, чем это, потому что оно поддерживает версии Rust, которые ещё не поддерживают использование асинхронных функций в типажах. В результате это выглядит так:
 >
 > ```rust,ignore
 > fn next(&mut self) -> Next<'_, Self> where Self: Unpin;
 > ```
 >
-> That `Next` type is a `struct` that implements `Future` and allows us to name
-> the lifetime of the reference to `self` with `Next<'_, Self>`, so that `await`
-> can work with this method.
+> Тип `Next` — это `struct`, реализующая `Future` и позволяющая нам именовать время жизни ссылки на `self` с помощью `Next<'_, Self>`, чтобы `await` мог работать с этим методом.
 
-The `StreamExt` trait is also the home of all the interesting methods available
-to use with streams. `StreamExt` is automatically implemented for every type
-that implements `Stream`, but these traits are defined separately to enable the
-community to iterate on convenience APIs without affecting the foundational
-trait.
+Типаж `StreamExt` также является домом для всех интересных методов, доступных для использования с потоками. `StreamExt` автоматически реализуется для каждого типа, реализующего `Stream`, но эти типажи определены отдельно, чтобы позволить сообществу развивать удобные API, не затрагивая фундаментальный типаж.
 
-In the version of `StreamExt` used in the `trpl` crate, the trait not only
-defines the `next` method but also supplies a default implementation of `next`
-that correctly handles the details of calling `Stream::poll_next`. This means
-that even when you need to write your own streaming data type, you _only_ have
-to implement `Stream`, and then anyone who uses your data type can use
-`StreamExt` and its methods with it automatically.
+В версии `StreamExt`, используемой в крейте `trpl`, типаж не только определяет метод `next`, но и предоставляет реализацию `next` по умолчанию, которая правильно обрабатывает детали вызова `Stream::poll_next`. Это означает, что даже когда вам нужно написать свой собственный тип потоковых данных, вам _нужно_ реализовать только `Stream`, и тогда любой, кто использует ваш тип данных, сможет автоматически использовать `StreamExt` и его методы с ним.
 
-That’s all we’re going to cover for the lower-level details on these traits. To
-wrap up, let’s consider how futures (including streams), tasks, and threads all
-fit together!
+Это всё, что мы собираемся рассмотреть в отношении низкоуровневых деталей этих типажей. В завершение давайте подумаем о том, как фьючерсы (включая потоки), задачи и потоки работают вместе!
 
 {{#quiz ../quizzes/async-05-traits-for-async.toml}}
 

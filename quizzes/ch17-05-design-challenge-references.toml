@@ -1,34 +1,34 @@
 [multipart]
 q = """
-**Context:** You are designing a simple asset manager for a game engine.
+**Контекст:** Вы проектируете простой менеджер ресурсов для игрового движка.
 
-**Functionality:** An API client will provide paths of assets to load, and gets back access to the loaded assets.
+**Функциональность:** Клиент API предоставляет пути к загружаемым ресурсам и получает доступ к загруженным ресурсам.
 
-**Assumptions:** You may assume that loads happen synchronously and instantaneously.
+**Допущения:** Можно считать, что загрузка происходит синхронно и мгновенно.
 
-**Designs:** Below are several proposed designs to implement the functionality.
+**Дизайны:** Ниже представлены несколько предлагаемых дизайнов для реализации функциональности.
 
 ```
 pub struct AssetManager {
     // ...
 }
 
-// Option 1: return a reference
+// Вариант 1: вернуть ссылку
 impl AssetManager {
     pub fn load(&mut self, path: PathBuf) -> &Asset;
 }
 
-// Option 2: return a mutable reference
+// Вариант 2: вернуть изменяемую ссылку
 impl AssetManager {
     pub fn load(&mut self, path: PathBuf) -> &mut Asset;
 }
 
-// Option 3: return a reference-counted pointer
+// Вариант 3: вернуть указатель с подсчётом ссылок
 impl AssetManager {
     pub fn load(&mut self, path: PathBuf) -> Rc<Asset>;
 }
 
-// Option 4: return a copyable handle that can be turned into a reference
+// Вариант 4: вернуть копируемый дескриптор, который можно преобразовать в ссылку
 #[derive(Copy, Clone)]
 pub struct AssetHandle(usize);
 
@@ -43,17 +43,17 @@ impl AssetManager {
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+Выберите каждый вариант дизайна, который удовлетворяет следующему требованию:
 
-**Requirement:** Once loaded, an asset should be permanently immutable.
+**Требование:** После загрузки ресурс должен быть постоянно неизменяемым.
 """
 prompt.distractors = ["2"]
 prompt.sortAnswers = true
 answer.answer = ["1", "3", "4"]
 context = """
-The immutability of assets is enforced by types that don't permit mutating operations. Both an immutable borrow `&Asset`
-and an immutable smart-pointer like `Rc` don't permit mutating operations. Therefore Options 1, 3, and 4 DO satisfy this requirement.
-Option 2 returns a mutable borrow, which does NOT satisfy the requirement.
+Неизменяемость ресурсов обеспечивается типами, которые не допускают изменяющих операций. Как неизменяемое заимствование `&Asset`,
+так и неизменяемый умный указатель, такой как `Rc`, не допускают изменяющих операций. Поэтому Варианты 1, 3 и 4 удовлетворяют этому требованию.
+Вариант 2 возвращает изменяемое заимствование, которое НЕ удовлетворяет требованию.
 """
 id = "10ae140e-72a6-4594-802a-d656f33cd836"
 
@@ -62,15 +62,15 @@ id = "10ae140e-72a6-4594-802a-d656f33cd836"
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+Выберите каждый вариант дизайна, который удовлетворяет следующему требованию:
 
-**Requirement:**  Clients of the asset manager need to retain access to assets across several short-term borrows of the asset manager.
+**Требование:** Клиенты менеджера ресурсов должны иметь возможность сохранять доступ к ресурсам в течение нескольких краткосрочных заимствований менеджера ресурсов.
 """
 prompt.distractors = ["1", "2"]
 prompt.sortAnswers = true
 answer.answer = ["3", "4"]
 context = """
-"Retaining access across borrows" means the client wants to write a program like this:
+«Сохранение доступа при заимствованиях» означает, что клиент хочет написать программу вроде:
 
 ```
 let asset = {
@@ -84,12 +84,12 @@ let another_asset = {
 };
 ```
 
-In this case, the lifetime of the value returned by `load` must not be tied to the lifetime of the `AssetManager`. Options 1 and 2
-require that the `&Asset` and `&mut Asset` only live as long as the `&mut self`. Therefore the borrow checker
-would reject programs like the one above where an asset outlives the manager reference. Options 1 and 2 do NOT satisfy the requirement.
+В этом случае время жизни значения, возвращаемого `load`, не должно быть привязано к времени жизни `AssetManager`. Варианты 1 и 2
+требуют, чтобы `&Asset` и `&mut Asset` жили только столько же, сколько `&mut self`. Поэтому проверка заимствований
+отклонила бы программы вроде той, что выше, где ресурс переживает ссылку на менеджер. Варианты 1 и 2 НЕ удовлетворяют требованию.
 
-Options 3 and 4 DO satisfy the requirement. The lifetime of `Rc<Asset>` is not tied to the lifetime of `&mut self`. Similarly, the lifetime
-of `AssetHandle` is not tied to the lifetime of `&mut self`.
+Варианты 3 и 4 удовлетворяют требованию. Время жизни `Rc<Asset>` не привязано к времени жизни `&mut self`. Аналогично, время жизни
+`AssetHandle` не привязано к времени жизни `&mut self`.
 """
 id = "b69cde98-8ccd-4a89-aeeb-80a3338f9e68"
 
@@ -98,22 +98,22 @@ id = "b69cde98-8ccd-4a89-aeeb-80a3338f9e68"
 multipart = "q"
 type = "MultipleChoice"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+Выберите каждый вариант дизайна, который удовлетворяет следующему требованию:
 
-**Requirement:** It is important that all assets be deallocated at a single, predictable time.
+**Требование:** Важно, чтобы все ресурсы были освобождены в единый, предсказуемый момент.
 """
 prompt.distractors = ["3"]
 prompt.sortAnswers = true
 answer.answer = ["1", "2", "4"]
 context = """
-To deallocate all assets at a single time, the `AssetManager` must retain exclusive ownership over them.
-Therefore when the `AssetManager` is dropped (or otherwise instructed to deallocate assets), 
-it is guaranteed that all of the assets can be safely dropped.
-Options 1, 2, and 4 DO satisfy this requirement. Option 4 would require that `AssetManager::get` panics if
-the client calls `manager.get(handle)` after an asset has been deallocated. If there is a real chance a client may do this,
-another alternative would be for `get` to return `Option<&Asset>`.
+Чтобы освободить все ресурсы в один момент, `AssetManager` должен сохранять исключительное владение ими.
+Поэтому когда `AssetManager` удаляется (или получает инструкцию освободить ресурсы),
+гарантируется, что все ресурсы могут быть безопасно удалены.
+Варианты 1, 2 и 4 удовлетворяют этому требованию. Вариант 4 потребовал бы, чтобы `AssetManager::get` паниковал, если
+клиент вызывает `manager.get(handle)` после освобождения ресурса. Если есть реальный шанс, что клиент может это сделать,
+другой альтернативой было бы, чтобы `get` возвращал `Option<&Asset>`.
 
-Option 3 does NOT satisfy this requirement. Reference-counted pointers are jointly owned by every owner of an `Rc<Asset>`.
-The `AssetManager` has no good way to ensure that all assets have no other owners at deallocation time.
+Вариант 3 НЕ удовлетворяет этому требованию. Указатели с подсчётом ссылок совместно используются каждым владельцем `Rc<Asset>`.
+`AssetManager` не имеет хорошего способа гарантировать, что у всех ресурсов нет других владельцев на момент освобождения.
 """
 id = "48527488-ecfc-4f16-9824-76a3ac7183f4"

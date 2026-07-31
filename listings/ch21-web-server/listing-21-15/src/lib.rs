@@ -8,13 +8,13 @@ pub struct ThreadPool {
 impl ThreadPool {
     // --snip--
     // ANCHOR_END: here
-    /// Create a new ThreadPool.
+    /// Создаёт новый ThreadPool.
     ///
-    /// The size is the number of threads in the pool.
+    /// Параметр size — это количество потоков в пуле.
     ///
-    /// # Panics
+    /// # Паника
     ///
-    /// The `new` function will panic if the size is zero.
+    /// Функция `new` вызывает панику, если size равен нулю.
     // ANCHOR: here
     pub fn new(size: usize) -> ThreadPool {
         assert!(size > 0);

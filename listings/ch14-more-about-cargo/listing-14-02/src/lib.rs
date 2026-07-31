@@ -1,10 +1,10 @@
 // ANCHOR: here
 //! # My Crate
 //!
-//! `my_crate` is a collection of utilities to make performing certain
-//! calculations more convenient.
+//! `my_crate` — это набор утилит для более удобного выполнения
+//! определённых вычислений.
 
-/// Adds one to the number given.
+/// Добавляет единицу к переданному числу.
 // --snip--
 // ANCHOR_END: here
 ///

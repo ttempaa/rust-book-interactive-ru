@@ -16,7 +16,7 @@ mod tests {
     #[test]
     #[ignore]
     fn expensive_test() {
-        // code that takes an hour to run
+        // код, который выполняется час
     }
 }
 // ANCHOR_END: here

@@ -1,201 +1,90 @@
-# Introduction
+# Введение
 
-> Note: This edition of the book is the same as [The Rust Programming
-> Language][nsprust] available in print and ebook format from [No Starch
-> Press][nsp].
+> Примечание: Эта редакция книги такая же, как [The Rust Programming Language][nsprust], доступная в печатном и электронном формате от [No Starch Press][nsp].
 
 [nsprust]: https://nostarch.com/rust-programming-language-3rd-edition
 [nsp]: https://nostarch.com/
 
-Welcome to _The Rust Programming Language_, an introductory book about Rust.
-The Rust programming language helps you write faster, more reliable software.
-High-level ergonomics and low-level control are often at odds in programming
-language design; Rust challenges that conflict. Through balancing powerful
-technical capacity and a great developer experience, Rust gives you the option
-to control low-level details (such as memory usage) without all the hassle
-traditionally associated with such control.
+Добро пожаловать в *The Rust Programming Language*, вводную книгу о Rust. Язык программирования Rust помогает писать более быстрые и надёжные программы. Высокоуровневая эргономичность и низкоуровневый контроль часто конфликтуют в дизайне языков программирования; Rust бросает вызов этому противоречию. Благодаря балансу между мощными техническими возможностями и отличным опытом разработки, Rust даёт вам возможность контролировать низкоуровневые детали (такие как использование памяти) без всех тех сложностей, которые традиционно связаны с таким контролем.
 
-## Who Rust Is For
+## Для кого Rust
 
-Rust is ideal for many people for a variety of reasons. Let’s look at a few of
-the most important groups.
+Rust идеально подходит для многих людей по целому ряду причин. Давайте рассмотрим несколько наиболее важных групп.
 
-### Teams of Developers
+### Команды разработчиков
 
-Rust is proving to be a productive tool for collaborating among large teams of
-developers with varying levels of systems programming knowledge. Low-level code
-is prone to various subtle bugs, which in most other languages can only be
-caught through extensive testing and careful code review by experienced
-developers. In Rust, the compiler plays a gatekeeper role by refusing to
-compile code with these elusive bugs, including concurrency bugs. By working
-alongside the compiler, the team can spend its time focusing on the program’s
-logic rather than chasing down bugs.
+Rust зарекомендовал себя как продуктивный инструмент для совместной работы больших команд разработчиков с разным уровнем знаний в области системного программирования. Низкоуровневый код подвержен различным трудноуловимым ошибкам, которые в большинстве других языков могут быть обнаружены только с помощью тщательного тестирования и проверки кода опытными разработчиками. В Rust компилятор играет роль привратника, отказываясь компилировать код с этими неуловимыми ошибками, включая ошибки параллелизма. Работая вместе с компилятором, команда может сосредоточиться на логике программы, а не на поиске ошибок.
 
-Rust also brings contemporary developer tools to the systems programming world:
+Rust также привносит современные инструменты разработчика в мир системного программирования:
 
-- Cargo, the included dependency manager and build tool, makes adding,
-  compiling, and managing dependencies painless and consistent across the Rust
-  ecosystem.
-- The `rustfmt` formatting tool ensures a consistent coding style across
-  developers.
-- The Rust Language Server powers integrated development environment (IDE)
-  integration for code completion and inline error messages.
+- Cargo, входящий в комплект менеджер зависимостей и инструмент сборки, делает добавление, компиляцию и управление зависимостями безболезненным и единообразным во всей экосистеме Rust.
+- Инструмент форматирования `rustfmt` обеспечивает единый стиль кодирования среди разработчиков.
+- Rust Language Server обеспечивает интеграцию со средой разработки (IDE) для автодополнения кода и встроенных сообщений об ошибках.
 
-By using these and other tools in the Rust ecosystem, developers can be
-productive while writing systems-level code.
+Используя эти и другие инструменты экосистемы Rust, разработчики могут продуктивно работать при написании кода системного уровня.
 
-### Students
+### Студенты
 
-Rust is for students and those who are interested in learning about systems
-concepts. Using Rust, many people have learned about topics like operating
-systems development. The community is very welcoming and happy to answer
-students’ questions. Through efforts such as this book, the Rust teams want to
-make systems concepts more accessible to more people, especially those new to
-programming.
+Rust полезен для студентов и тех, кто интересуется изучением системных концепций. Используя Rust, многие люди узнали о таких темах, как разработка операционных систем. Сообщество очень гостеприимно и с удовольствием отвечает на вопросы студентов. Благодаря таким усилиям, как эта книга, команды Rust хотят сделать системные концепции более доступными для большего числа людей, особенно для новичков в программировании.
 
-### Companies
+### Компании
 
-Hundreds of companies, large and small, use Rust in production for a variety of
-tasks, including command line tools, web services, DevOps tooling, embedded
-devices, audio and video analysis and transcoding, cryptocurrencies,
-bioinformatics, search engines, Internet of Things applications, machine
-learning, and even major parts of the Firefox web browser.
+Сотни компаний, больших и малых, используют Rust в производстве для различных задач, включая инструменты командной строки, веб-сервисы, инструменты DevOps, встраиваемые устройства, аудио и видео анализ и транскодирование, криптовалюты, биоинформатику, поисковые системы, приложения Интернета вещей, машинное обучение и даже основные части веб-браузера Firefox.
 
-### Open Source Developers
+### Разработчики открытого исходного кода
 
-Rust is for people who want to build the Rust programming language, community,
-developer tools, and libraries. We’d love to have you contribute to the Rust
-language.
+Rust предназначен для людей, которые хотят развивать язык программирования Rust, сообщество, инструменты разработчика и библиотеки. Мы будем рады, если вы внесёте свой вклад в язык Rust.
 
-### People Who Value Speed and Stability
+### Люди, ценящие скорость и стабильность
 
-Rust is for people who crave speed and stability in a language. By speed, we
-mean both how quickly Rust code can run and the speed at which Rust lets you
-write programs. The Rust compiler’s checks ensure stability through feature
-additions and refactoring. This is in contrast to the brittle legacy code in
-languages without these checks, which developers are often afraid to modify. By
-striving for zero-cost abstractions—higher-level features that compile to
-lower-level code as fast as code written manually—Rust endeavors to make safe
-code be fast code as well.
+Rust предназначен для тех, кто стремится к скорости и стабильности в языке. Под скоростью мы подразумеваем как быстроту выполнения кода Rust, так и скорость, с которой Rust позволяет писать программы. Проверки компилятора Rust обеспечивают стабильность при добавлении функций и рефакторинге. Это контрастирует с хрупким унаследованным кодом в языках без таких проверок, который разработчики часто боятся изменять. Стремясь к абстракциям с нулевой стоимостью — высокоуровневым возможностям, которые компилируются в низкоуровневый код, столь же быстрый, как код, написанный вручную — Rust стремится сделать безопасный код также быстрым кодом.
 
-The Rust language hopes to support many other users as well; those mentioned
-here are merely some of the biggest stakeholders. Overall, Rust’s greatest
-ambition is to eliminate the trade-offs that programmers have accepted for
-decades by providing safety _and_ productivity, speed _and_ ergonomics. Give
-Rust a try, and see if its choices work for you.
+Язык Rust надеется поддержать и многих других пользователей; упомянутые здесь — лишь некоторые из наиболее значимых заинтересованных сторон. В целом, величайшая цель Rust — устранить компромиссы, которые программисты принимали десятилетиями, обеспечивая безопасность *и* производительность, скорость *и* эргономичность. Попробуйте Rust и убедитесь, подходят ли вам его решения.
 
-## Who This Book Is For
+## Для кого эта книга
 
-This book assumes that you’ve written code in another programming language, but
-it doesn’t make any assumptions about which one. We’ve tried to make the
-material broadly accessible to those from a wide variety of programming
-backgrounds. We don’t spend a lot of time talking about what programming _is_
-or how to think about it. If you’re entirely new to programming, you would be
-better served by reading a book that specifically provides an introduction to
-programming.
+Эта книга предполагает, что вы писали код на другом языке программирования, но не делает предположений о том, на каком именно. Мы постарались сделать материал широко доступным для людей с самым разным опытом программирования. Мы не тратим много времени на обсуждение того, что *такое* программирование или как о нём думать. Если вы совсем новичок в программировании, вам лучше подойдёт книга, специально посвящённая введению в программирование.
 
-## How to Use This Book
+## Как использовать эту книгу
 
-In general, this book assumes that you’re reading it in sequence from front to
-back. Later chapters build on concepts in earlier chapters, and earlier
-chapters might not delve into details on a particular topic but will revisit
-the topic in a later chapter.
+В целом, эта книга предполагает, что вы читаете её последовательно от начала до конца. Более поздние главы опираются на концепции из предыдущих глав, а предыдущие главы могут не углубляться в детали конкретной темы, но вернутся к ней в более поздней главе.
 
-You’ll find two kinds of chapters in this book: concept chapters and project
-chapters. In concept chapters, you’ll learn about an aspect of Rust. In project
-chapters, we’ll build small programs together, applying what you’ve learned so
-far. Chapter 2, Chapter 12, and Chapter 21 are project chapters; the rest are
-concept chapters.
+Вы найдёте два типа глав в этой книге: концептуальные главы и главы-проекты. В концептуальных главах вы узнаете об аспектах Rust. В главах-проектах мы вместе будем создавать небольшие программы, применяя то, что вы уже узнали. Глава 2, Глава 12 и Глава 21 — это главы-проекты; остальные — концептуальные главы.
 
-**Chapter 1** explains how to install Rust, how to write a “Hello, world!”
-program, and how to use Cargo, Rust’s package manager and build tool. **Chapter
-2** is a hands-on introduction to writing a program in Rust, having you build
-up a number-guessing game. Here, we cover concepts at a high level, and later
-chapters will provide additional detail. If you want to get your hands dirty
-right away, Chapter 2 is the place for that. If you’re a particularly
-meticulous learner who prefers to learn every detail before moving on to the
-next, you might want to skip Chapter 2 and go straight to **Chapter 3**, which
-covers Rust features that are similar to those of other programming languages;
-then, you can return to Chapter 2 when you’d like to work on a project applying
-the details you’ve learned.
+**Глава 1** объясняет, как установить Rust, как написать программу «Hello, world!» и как использовать Cargo, менеджер пакетов и инструмент сборки Rust. **Глава 2** — это практическое введение в написание программ на Rust, где вы создадите игру по угадыванию чисел. Здесь мы рассматриваем концепции на высоком уровне, а последующие главы предоставят дополнительные детали. Если вы хотите сразу приступить к делу, Глава 2 — то, что нужно. Если вы особенно дотошный ученик, предпочитающий изучать каждую деталь перед переходом к следующей, вы можете пропустить Главу 2 и сразу перейти к **Главе 3**, которая охватывает возможности Rust, схожие с другими языками программирования; затем вы можете вернуться к Главе 2, когда захотите поработать над проектом, применяя изученные детали.
 
-In **Chapter 4**, you’ll learn about Rust’s ownership system. **Chapter 5**
-discusses structs and methods. **Chapter 6** covers enums, `match` expressions,
-and the `if let` and `let...else` control flow constructs. You’ll use structs
-and enums to make custom types.
+В **Главе 4** вы узнаете о системе владения Rust. **Глава 5** рассматривает структуры и методы. **Глава 6** охватывает перечисления, выражения `match` и управляющие конструкции `if let` и `let...else`. Вы будете использовать структуры и перечисления для создания пользовательских типов.
 
-In **Chapter 7**, you’ll learn about Rust’s module system and about privacy
-rules for organizing your code and its public application programming interface
-(API). **Chapter 8** discusses some common collection data structures that the
-standard library provides: vectors, strings, and hash maps. **Chapter 9**
-explores Rust’s error-handling philosophy and techniques.
+В **Главе 7** вы узнаете о системе модулей Rust и правилах приватности для организации вашего кода и его публичного интерфейса прикладного программирования (API). **Глава 8** рассматривает некоторые распространённые структуры данных-коллекции, предоставляемые стандартной библиотекой: векторы, строки и хеш-карты. **Глава 9** исследует философию и методы обработки ошибок в Rust.
 
-**Chapter 10** digs into generics, traits, and lifetimes, which give you the
-power to define code that applies to multiple types. **Chapter 11** is all
-about testing, which even with Rust’s safety guarantees is necessary to ensure
-that your program’s logic is correct. In **Chapter 12**, we’ll build our own
-implementation of a subset of functionality from the `grep` command line tool
-that searches for text within files. For this, we’ll use many of the concepts
-we discussed in the previous chapters.
+**Глава 10** углубляется в обобщённые типы, трейты и времена жизни, которые дают вам возможность определять код, применимый к нескольким типам. **Глава 11** полностью посвящена тестированию, которое даже с гарантиями безопасности Rust необходимо для обеспечения правильности логики вашей программы. В **Главе 12** мы создадим собственную реализацию подмножества функциональности инструмента командной строки `grep`, который ищет текст в файлах. Для этого мы будем использовать многие концепции, обсуждавшиеся в предыдущих главах.
 
-**Chapter 13** explores closures and iterators: features of Rust that come from
-functional programming languages. In **Chapter 14**, we’ll examine Cargo in
-more depth and talk about best practices for sharing your libraries with
-others. **Chapter 15** discusses smart pointers that the standard library
-provides and the traits that enable their functionality.
+**Глава 13** исследует замыкания и итераторы: возможности Rust, пришедшие из функциональных языков программирования. В **Главе 14** мы более подробно рассмотрим Cargo и поговорим о лучших практиках обмена вашими библиотеками с другими. **Глава 15** рассматривает умные указатели, предоставляемые стандартной библиотекой, и трейты, обеспечивающие их функциональность.
 
-In **Chapter 16**, we’ll walk through different models of concurrent
-programming and talk about how Rust helps you program in multiple threads
-fearlessly. In **Chapter 17**, we build on that by exploring Rust’s async and
-await syntax, along with tasks, futures, and streams, and the lightweight
-concurrency model they enable.
+В **Главе 16** мы рассмотрим различные модели параллельного программирования и поговорим о том, как Rust помогает программировать с несколькими потоками без страха. В **Главе 17** мы продолжим, исследуя синтаксис async и await в Rust, а также задачи, фьючерсы и потоки, и модель лёгкого параллелизма, которую они обеспечивают.
 
-**Chapter 18** looks at how Rust idioms compare to object-oriented programming
-principles you might be familiar with. **Chapter 19** is a reference on
-patterns and pattern matching, which are powerful ways of expressing ideas
-throughout Rust programs. **Chapter 20** contains a smorgasbord of advanced
-topics of interest, including unsafe Rust, macros, and more about lifetimes,
-traits, types, functions, and closures.
+**Глава 18** рассматривает, как идиомы Rust соотносятся с принципами объектно-ориентированного программирования, которые могут быть вам знакомы. **Глава 19** — это справочник по шаблонам и сопоставлению с образцом, которые являются мощными способами выражения идей в программах на Rust. **Глава 20** содержит множество продвинутых тем, включая небезопасный Rust, макросы и многое другое о временах жизни, трейтах, типах, функциях и замыканиях.
 
-In **Chapter 21**, we’ll complete a project in which we’ll implement a
-low-level multithreaded web server!
+В **Главе 21** мы завершим проект, в котором реализуем низкоуровневый многопоточный веб-сервер!
 
-Finally, some appendixes contain useful information about the language in a
-more reference-like format. **Appendix A** covers Rust’s keywords, **Appendix
-B** covers Rust’s operators and symbols, **Appendix C** covers derivable traits
-provided by the standard library, **Appendix D** covers some useful development
-tools, and **Appendix E** explains Rust editions. In **Appendix F**, you can
-find translations of the book, and in **Appendix G** we’ll cover how Rust is
-made and what nightly Rust is.
+Наконец, несколько приложений содержат полезную информацию о языке в более справочном формате. **Приложение A** охватывает ключевые слова Rust, **Приложение B** — операторы и символы Rust, **Приложение C** — производные трейты, предоставляемые стандартной библиотекой, **Приложение D** — некоторые полезные инструменты разработки, а **Приложение E** объясняет редакции Rust. В **Приложении F** вы можете найти переводы книги, а в **Приложении G** мы расскажем о том, как создаётся Rust и что такое nightly Rust.
 
-There is no wrong way to read this book: If you want to skip ahead, go for it!
-You might have to jump back to earlier chapters if you experience any
-confusion. But do whatever works for you.
+Нет неправильного способа читать эту книгу: если хотите забежать вперёд — вперёд! Возможно, вам придётся вернуться к предыдущим главам, если возникнет непонимание. Но делайте то, что работает для вас.
 
 <span id="ferris"></span>
 
-An important part of the process of learning Rust is learning how to read the
-error messages the compiler displays: These will guide you toward working code.
-As such, we’ll provide many examples that don’t compile along with the error
-message the compiler will show you in each situation. Know that if you enter
-and run a random example, it may not compile! Make sure you read the
-surrounding text to see whether the example you’re trying to run is meant to
-error. In most situations, we’ll lead you to the correct version of any code
-that doesn’t compile. Ferris will also help you distinguish code that isn’t
-meant to work:
+Важной частью процесса изучения Rust является умение читать сообщения об ошибках, которые выводит компилятор: они приведут вас к работающему коду. Поэтому мы предоставим много примеров, которые не компилируются, вместе с сообщением об ошибке, которое покажет компилятор в каждой ситуации. Знайте, что если вы введёте и запустите случайный пример, он может не скомпилироваться! Убедитесь, что вы читаете окружающий текст, чтобы понять, предназначен ли пример, который вы пытаетесь запустить, для демонстрации ошибки. В большинстве случаев мы приведём вас к правильной версии любого кода, который не компилируется. Феррис также поможет вам отличить код, который не предназначен для работы:
 
-| Ferris                                                                                                           | Meaning                                          |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris with a question mark"/>            | This code does not compile!                      |
-| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris throwing up their hands"/>                   | This code panics!                                |
-| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris with one claw up, shrugging"/> | This code does not produce the desired behavior. |
+| Феррис                                                                                                           | Значение                                          |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris with a question mark"/>            | Этот код не компилируется!                        |
+| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris throwing up their hands"/>                   | Этот код вызывает панику!                         |
+| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris with one claw up, shrugging"/> | Этот код не приводит к желаемому поведению.        |
 
-In most situations, we’ll lead you to the correct version of any code that
-doesn’t compile.
+В большинстве случаев мы приведём вас к правильной версии любого кода, который не компилируется.
 
-## Source Code
+## Исходный код
 
-The source files from which this book is generated can be found on
-[GitHub][book].
+Файлы исходного кода, из которых создана эта книга, можно найти на [GitHub][book].
 
 [book]: https://github.com/rust-lang/book/tree/main/src

@@ -16,22 +16,22 @@ fn first_word(s: &str) -> &str {
 fn main() {
     let my_string = String::from("hello world");
 
-    // `first_word` works on slices of `String`s, whether partial or whole.
+    // `first_word` работает со срезами `String`, как частичными, так и целыми.
     let word = first_word(&my_string[0..6]);
     let word = first_word(&my_string[..]);
-    // `first_word` also works on references to `String`s, which are equivalent
-    // to whole slices of `String`s.
+    // `first_word` также работает со ссылками на `String`, которые эквивалентны
+    // целым срезам `String`.
     let word = first_word(&my_string);
 
     let my_string_literal = "hello world";
 
-    // `first_word` works on slices of string literals, whether partial or
-    // whole.
+    // `first_word` работает со срезами строковых литералов, как частичными,
+    // так и целыми.
     let word = first_word(&my_string_literal[0..6]);
     let word = first_word(&my_string_literal[..]);
 
-    // Because string literals *are* string slices already,
-    // this works too, without the slice syntax!
+    // Поскольку строковые литералы *уже* являются строковыми срезами,
+    // это тоже работает, без синтаксиса срезов!
     let word = first_word(my_string_literal);
 }
 // ANCHOR_END: usage

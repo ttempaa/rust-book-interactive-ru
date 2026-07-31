@@ -1,4 +1,4 @@
-#[derive(Debug)] // so we can inspect the state in a minute
+#[derive(Debug)] // чтобы мы могли увидеть состояние через минуту
 enum UsState {
     Alabama,
     Alaska,

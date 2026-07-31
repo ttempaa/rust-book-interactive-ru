@@ -1,7 +1,7 @@
 // ANCHOR: here
 //! # Art
 //!
-//! A library for modeling artistic concepts.
+//! Библиотека для моделирования художественных концепций.
 
 pub use self::kinds::PrimaryColor;
 pub use self::kinds::SecondaryColor;
@@ -10,14 +10,14 @@ pub use self::utils::mix;
 pub mod kinds {
     // --snip--
     // ANCHOR_END: here
-    /// The primary colors according to the RYB color model.
+    /// Основные цвета по цветовой модели RYB.
     pub enum PrimaryColor {
         Red,
         Yellow,
         Blue,
     }
 
-    /// The secondary colors according to the RYB color model.
+    /// Дополнительные цвета по цветовой модели RYB.
     pub enum SecondaryColor {
         Orange,
         Green,
@@ -31,8 +31,8 @@ pub mod utils {
     // ANCHOR_END: here
     use crate::kinds::*;
 
-    /// Combines two primary colors in equal amounts to create
-    /// a secondary color.
+    /// Смешивает два основных цвета в равных количествах для создания
+    /// дополнительного цвета.
     pub fn mix(c1: PrimaryColor, c2: PrimaryColor) -> SecondaryColor {
         SecondaryColor::Orange
     }

@@ -1,68 +1,25 @@
-## Putting It All Together: Futures, Tasks, and Threads
+## Собираем всё вместе: Фьючерсы, Задачи и Потоки
 
-As we saw in [Chapter 16][ch16]<!-- ignore -->, threads provide one approach to
-concurrency. We’ve seen another approach in this chapter: using async with
-futures and streams. If you’re wondering when to choose one method over the other,
-the answer is: it depends! And in many cases, the choice isn’t threads _or_
-async but rather threads _and_ async.
+Как мы видели в [Главе 16][ch16], потоки предоставляют один подход к конкурентности. Мы видели другой подход в этой главе: использование async с фьючерсами и потоками. Если вам интересно, когда выбрать один метод вместо другого, ответ: это зависит! И во многих случаях выбор не в пользу потоков _или_ async, а скорее потоков _и_ async.
 
-Many operating systems have supplied threading-based concurrency models for
-decades now, and many programming languages support them as a result. However,
-these models are not without their tradeoffs. On many operating systems, they
-use a fair bit of memory for each thread. Threads are also only an option when
-your operating system and hardware support them. Unlike mainstream desktop and
-mobile computers, some embedded systems don’t have an OS at all, so they also
-don’t have threads.
+Многие операционные системы предоставляют модели конкурентности на основе потоков уже несколько десятилетий, и многие языки программирования поддерживают их в результате. Однако эти модели не лишены своих компромиссов. Во многих операционных системах они используют довольно много памяти для каждого потока. Потоки также являются опцией только тогда, когда ваша операционная система и оборудование их поддерживают. В отличие от主流 настольных и мобильных компьютеров, некоторые встраиваемые системы вообще не имеют ОС, поэтому у них также нет потоков.
 
-The async model provides a different—and ultimately complementary—set of
-tradeoffs. In the async model, concurrent operations don’t require their own
-threads. Instead, they can run on tasks, as when we used `trpl::spawn_task` to
-kick off work from a synchronous function in the streams section. A task is
-similar to a thread, but instead of being managed by the operating system, it’s
-managed by library-level code: the runtime.
+Асинхронная модель предоставляет другой — и в конечном счёте дополняющий — набор компромиссов. В асинхронной модели конкурентные операции не требуют собственных потоков. Вместо этого они могут выполняться в задачах, как когда мы использовали `trpl::spawn_task` для запуска работы из синхронной функции в разделе о потоках. Задача похожа на поток, но вместо того, чтобы управляться операционной системой, она управляется кодом уровня библиотеки: средой выполнения.
 
-There’s a reason the APIs for spawning threads and spawning tasks are so
-similar. Threads act as a boundary for sets of synchronous operations;
-concurrency is possible _between_ threads. Tasks act as a boundary for sets of
-_asynchronous_ operations; concurrency is possible both _between_ and _within_
-tasks, because a task can switch between futures in its body. Finally, futures
-are Rust’s most granular unit of concurrency, and each future may represent a
-tree of other futures. The runtime—specifically, its executor—manages tasks,
-and tasks manage futures. In that regard, tasks are similar to lightweight,
-runtime-managed threads with added capabilities that come from being managed by
-a runtime instead of by the operating system.
+Есть причина, по которой API для создания потоков и задач так похожи. Потоки действуют как граница для наборов синхронных операций; конкурентность возможна _между_ потоками. Задачи действуют как граница для наборов _асинхронных_ операций; конкурентность возможна как _между_, так и _внутри_ задач, потому что задача может переключаться между фьючерсами в своём теле. Наконец, фьючерсы являются наиболее детальной единицей конкурентности в Rust, и каждый фьючерс может представлять дерево других фьючерсов. Среда выполнения — в частности, её исполнитель (executor) — управляет задачами, а задачи управляют фьючерсами. В этом отношении задачи похожи на лёгкие, управляемые средой выполнения потоки с дополнительными возможностями, которые появляются благодаря управлению средой выполнения, а не операционной системой.
 
-This doesn’t mean that async tasks are always better than threads (or vice
-versa). Concurrency with threads is in some ways a simpler programming model
-than concurrency with `async`. That can be a strength or a weakness. Threads are
-somewhat “fire and forget”; they have no native equivalent to a future, so they
-simply run to completion without being interrupted except by the operating
-system itself.
+Это не означает, что асинхронные задачи всегда лучше потоков (или наоборот). Конкурентность с потоками в некоторых отношениях является более простой моделью программирования, чем конкурентность с `async`. Это может быть как сильной, так и слабой стороной. Потоки в некотором смысле являются «запустил и забыл»; у них нет нативного эквивалента фьючерса, поэтому они просто выполняются до завершения без прерываний, кроме как самой операционной системой.
 
-And it turns out that threads and tasks often work
-very well together, because tasks can (at least in some runtimes) be moved
-around between threads. In fact, under the hood, the runtime we’ve been
-using—including the `spawn_blocking` and `spawn_task` functions—is multithreaded
-by default! Many runtimes use an approach called _work stealing_ to
-transparently move tasks around between threads, based on how the threads are
-currently being utilized, to improve the system’s overall performance. That
-approach actually requires threads _and_ tasks, and therefore futures.
+И оказывается, что потоки и задачи часто очень хорошо работают вместе, потому что задачи могут (по крайней мере, в некоторых средах выполнения) перемещаться между потоками. Фактически, под капотом среда выполнения, которую мы использовали — включая функции `spawn_blocking` и `spawn_task` — по умолчанию является многопоточной! Многие среды выполнения используют подход, называемый _кража работы (work stealing)_ для прозрачного перемещения задач между потоками, основываясь на том, как потоки в настоящее время используются, для улучшения общей производительности системы. Этот подход фактически требует потоков _и_ задач, и, следовательно, фьючерсов.
 
-When thinking about which method to use when, consider these rules of thumb:
+При размышлении о том, какой метод использовать, учитывайте следующие эмпирические правила:
 
-- If the work is _very parallelizable_ (that is, CPU-bound), such as processing
-  a bunch of data where each part can be processed separately, threads are a
-  better choice.
-- If the work is _very concurrent_ (that is, I/O-bound), such as handling
-  messages from a bunch of different sources that may come in at different
-  intervals or different rates, async is a better choice.
+- Если работа _хорошо параллелизуема_ (то есть CPU-зависима), например, обработка набора данных, где каждая часть может обрабатываться отдельно, потоки являются лучшим выбором.
+- Если работа _очень конкурентна_ (то есть зависит от ввода-вывода), например, обработка сообщений из множества разных источников, которые могут приходить с разными интервалами или скоростями, async является лучшим выбором.
 
-And if you need both parallelism and concurrency, you don’t have to choose
-between threads and async. You can use them together freely, letting each
-play the part it’s best at. For example, Listing 17-25 shows a fairly common
-example of this kind of mix in real-world Rust code.
+И если вам нужны и параллелизм, и конкурентность, вам не нужно выбирать между потоками и async. Вы можете свободно использовать их вместе, позволяя каждому играть ту роль, в которой он лучше всего. Например, Листинг 17-25 показывает довольно распространённый пример такого рода смешения в реальном коде Rust.
 
-<Listing number="17-25" caption="Sending messages with blocking code in a thread and awaiting the messages in an async block" file-name="src/main.rs">
+<Listing number="17-25" caption="Отправка сообщений с блокирующим кодом в потоке и ожидание сообщений в async-блоке" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-25/src/main.rs:all}}
@@ -70,34 +27,17 @@ example of this kind of mix in real-world Rust code.
 
 </Listing>
 
-We begin by creating an async channel, then spawning a thread that takes
-ownership of the sender side of the channel using the `move` keyword. Within
-the thread, we send the numbers 1 through 10, sleeping for a second between
-each. Finally, we run a future created with an async block passed to
-`trpl::block_on` just as we have throughout the chapter. In that future, we
-await those messages, just as in the other message-passing examples we have
-seen.
+Мы начинаем с создания асинхронного канала, затем создаём поток, который берёт на себя владение стороной отправителя канала с помощью ключевого слова `move`. Внутри потока мы отправляем числа от 1 до 10, засыпая на секунду между каждым. Наконец, мы запускаем фьючерс, созданный с помощью async-блока, переданного в `trpl::block_on`, как мы делали на протяжении всей главы. В этом фьючерсе мы ожидаем эти сообщения, как и в других примерах с передачей сообщений, которые мы видели.
 
-To return to the scenario we opened the chapter with, imagine running a set of
-video encoding tasks using a dedicated thread (because video encoding is
-compute-bound) but notifying the UI that those operations are done with an
-async channel. There are countless examples of these kinds of combinations in
-real-world use cases.
+Возвращаясь к сценарию, с которого мы начали главу, представьте выполнение набора задач кодирования видео с использованием выделенного потока (потому что кодирование видео является вычислительно-затратным), но уведомление пользовательского интерфейса о завершении этих операций с помощью асинхронного канала. Существует бесчисленное множество примеров таких комбинаций в реальных случаях использования.
 
-## Summary
+## Итоги
 
-This isn’t the last you’ll see of concurrency in this book. The project in
-[Chapter 21][ch21]<!-- ignore --> will apply these concepts in a more realistic
-situation than the simpler examples discussed here and compare problem-solving
-with threading versus tasks and futures more directly.
+Это не последний раз, когда вы встретите конкурентность в этой книге. Проект в [Главе 21][ch21] применит эти концепции в более реалистичной ситуации, чем простые примеры, обсуждавшиеся здесь, и более напрямую сравнит решение проблем с помощью потоков и задач и фьючерсов.
 
-No matter which of these approaches you choose, Rust gives you the tools you
-need to write safe, fast, concurrent code—whether for a high-throughput web
-server or an embedded operating system.
+Независимо от того, какой из этих подходов вы выберете, Rust даёт вам инструменты, необходимые для написания безопасного, быстрого, конкурентного кода — будь то для высокопроизводительного веб-сервера или встраиваемой операционной системы.
 
-Next, we’ll talk about idiomatic ways to model problems and structure solutions
-as your Rust programs get bigger. In addition, we’ll discuss how Rust’s idioms
-relate to those you might be familiar with from object-oriented programming.
+Далее мы поговорим об идиоматических способах моделирования проблем и структурирования решений по мере того, как ваши программы на Rust становятся больше. Кроме того, мы обсудим, как идиомы Rust соотносятся с теми, которые могут быть вам знакомы из объектно-ориентированного программирования.
 
 [ch16]: http://localhost:3000/ch16-00-concurrency.html
 [combining-futures]: ch17-03-more-futures.html#building-our-own-async-abstractions

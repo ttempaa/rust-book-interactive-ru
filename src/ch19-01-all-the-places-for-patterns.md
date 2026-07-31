@@ -1,15 +1,16 @@
-## All the Places Patterns Can Be Used
+## Все случаи, где могут быть использованы шаблоны
 
-Patterns pop up in a number of places in Rust, and you’ve been using them a lot
-without realizing it! This section discusses all the places where patterns are
-valid.
+Шаблоны встречаются в ряде мест в Rust, и вы уже использовали их много раз,
+не осознавая этого! В этом разделе обсуждаются все места, где шаблоны
+являются корректными.
 
-### `match` Arms
+### Ветки `match`
 
-As discussed in Chapter 6, we use patterns in the arms of `match` expressions.
-Formally, `match` expressions are defined as the keyword `match`, a value to
-match on, and one or more match arms that consist of a pattern and an
-expression to run if the value matches that arm’s pattern, like this:
+Как обсуждалось в главе 6, мы используем шаблоны в ветках выражений `match`.
+Формально, выражения `match` определяются как ключевое слово `match`, значение
+для сопоставления, и одна или несколько веток, состоящих из шаблона и
+выражения, которое выполняется, если значение соответствует шаблону этой
+ветки, как здесь:
 
 <!--
   Manually formatted rather than using Markdown intentionally: Markdown does not
@@ -22,8 +23,8 @@ expression to run if the value matches that arm’s pattern, like this:
     <em>PATTERN</em> => <em>EXPRESSION</em>,
 }</code></pre>
 
-For example, here’s the `match` expression from Listing 6-5 that matches on an
-`Option<i32>` value in the variable `x`:
+Например, вот выражение `match` из листинга 6-5, которое сопоставляет
+значение `Option<i32>` в переменной `x`:
 
 ```rust,ignore
 match x {
@@ -32,35 +33,38 @@ match x {
 }
 ```
 
-The patterns in this `match` expression are the `None` and `Some(i)` to the
-left of each arrow.
+Шаблонами в этом выражении `match` являются `None` и `Some(i)` слева от
+каждой стрелки.
 
-One requirement for `match` expressions is that they need to be exhaustive in
-the sense that all possibilities for the value in the `match` expression must
-be accounted for. One way to ensure that you’ve covered every possibility is to
-have a catch-all pattern for the last arm: For example, a variable name
-matching any value can never fail and thus covers every remaining case.
+Одно из требований к выражениям `match` состоит в том, что они должны быть
+исчерпывающими в том смысле, что должны быть учтены все возможности для
+значения в выражении `match`. Один из способов убедиться, что вы охватили
+все возможности — это использовать шаблон перехвата всех вариантов в
+последней ветке: например, имя переменной, совпадающее с любым значением,
+никогда не может потерпеть неудачу и, таким образом, охватывает каждый
+оставшийся случай.
 
-The particular pattern `_` will match anything, but it never binds to a
-variable, so it’s often used in the last match arm. The `_` pattern can be
-useful when you want to ignore any value not specified, for example. We’ll
-cover the `_` pattern in more detail in [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> later in this chapter.
+Специальный шаблон `_` будет соответствовать чему угодно, но он никогда
+не привязывается к переменной, поэтому его часто используют в последней
+ветке. Шаблон `_` может быть полезен, когда вы хотите игнорировать любое
+не указанное значение, например. Мы рассмотрим шаблон `_` более подробно
+в разделе [«Игнорирование значений в
+шаблоне»][ignoring-values-in-a-pattern]<!-- ignore --> далее в этой главе.
 
-### `let` Statements
+### Инструкции `let`
 
-Prior to this chapter, we had only explicitly discussed using patterns with
-`match` and `if let`, but in fact, we’ve used patterns in other places as well,
-including in `let` statements. For example, consider this straightforward
-variable assignment with `let`:
+До этой главы мы подробно обсуждали только использование шаблонов с
+`match` и `if let`, но на самом деле мы использовали шаблоны и в других
+местах, включая инструкции `let`. Например, рассмотрим простое
+присваивание переменной с помощью `let`:
 
 ```rust
 let x = 5;
 ```
 
-Every time you’ve used a `let` statement like this you’ve been using patterns,
-although you might not have realized it! More formally, a `let` statement looks
-like this:
+Каждый раз, когда вы использовали инструкцию `let` подобным образом, вы
+использовали шаблоны, хотя могли этого и не осознавать! Более формально,
+инструкция `let` выглядит так:
 
 <!--
   Manually formatted rather than using Markdown intentionally: Markdown does not
@@ -71,18 +75,19 @@ like this:
 <code>let <em>PATTERN</em> = <em>EXPRESSION</em>;</code>
 </pre>
 
-In statements like `let x = 5;` with a variable name in the PATTERN slot, the
-variable name is just a particularly simple form of a pattern. Rust compares
-the expression against the pattern and assigns any names it finds. So, in the
-`let x = 5;` example, `x` is a pattern that means “bind what matches here to
-the variable `x`.” Because the name `x` is the whole pattern, this pattern
-effectively means “bind everything to the variable `x`, whatever the value is.”
+В инструкциях вида `let x = 5;` с именем переменной в слоте PATTERN, имя
+переменной — это просто особенно простая форма шаблона. Rust сравнивает
+выражение с шаблоном и присваивает любые найденные имена. Так, в примере
+`let x = 5;`, `x` — это шаблон, который означает «привязать то, что
+соответствует здесь, к переменной `x`». Поскольку имя `x` является целым
+шаблоном, этот шаблон фактически означает «привязать всё к переменной `x`,
+независимо от значения».
 
-To see the pattern-matching aspect of `let` more clearly, consider Listing
-19-1, which uses a pattern with `let` to destructure a tuple.
+Чтобы более чётко увидеть аспект сопоставления с шаблоном в `let`,
+рассмотрим листинг 19-1, в котором используется шаблон с `let` для
+деструктурирования кортежа.
 
-
-<Listing number="19-1" caption="Using a pattern to destructure a tuple and create three variables at once">
+<Listing number="19-1" caption="Использование шаблона для деструктуризации кортежа и создания трёх переменных одновременно">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-01/src/main.rs:here}}
@@ -90,18 +95,18 @@ To see the pattern-matching aspect of `let` more clearly, consider Listing
 
 </Listing>
 
-Here, we match a tuple against a pattern. Rust compares the value `(1, 2, 3)`
-to the pattern `(x, y, z)` and sees that the value matches the pattern—that is,
-it sees that the number of elements is the same in both—so Rust binds `1` to
-`x`, `2` to `y`, and `3` to `z`. You can think of this tuple pattern as nesting
-three individual variable patterns inside it.
+Здесь мы сопоставляем кортеж с шаблоном. Rust сравнивает значение `(1, 2, 3)`
+с шаблоном `(x, y, z)` и видит, что значение соответствует шаблону — то есть
+количество элементов совпадает в обоих — поэтому Rust связывает `1` с
+`x`, `2` с `y` и `3` с `z`. Вы можете думать об этом шаблоне кортежа как о
+вложении трёх отдельных шаблонов переменных внутри него.
 
-If the number of elements in the pattern doesn’t match the number of elements
-in the tuple, the overall type won’t match and we’ll get a compiler error. For
-example, Listing 19-2 shows an attempt to destructure a tuple with three
-elements into two variables, which won’t work.
+Если количество элементов в шаблоне не соответствует количеству элементов
+в кортеже, общий тип не совпадёт, и мы получим ошибку компилятора.
+Например, листинг 19-2 показывает попытку деструктурировать кортеж с тремя
+элементами в две переменные, что не будет работать.
 
-<Listing number="19-2" caption="Incorrectly constructing a pattern whose variables don’t match the number of elements in the tuple">
+<Listing number="19-2" caption="Неправильное построение шаблона, переменные которого не соответствуют количеству элементов в кортеже">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-02/src/main.rs:here}}
@@ -109,38 +114,38 @@ elements into two variables, which won’t work.
 
 </Listing>
 
-Attempting to compile this code results in this type error:
+Попытка скомпилировать этот код приводит к ошибке типа:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-02/output.txt}}
 ```
 
-To fix the error, we could ignore one or more of the values in the tuple using
-`_` or `..`, as you’ll see in the [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> section. If the problem
-is that we have too many variables in the pattern, the solution is to make the
-types match by removing variables so that the number of variables equals the
-number of elements in the tuple.
+Чтобы исправить ошибку, мы можем игнорировать одно или несколько значений
+в кортеже с помощью `_` или `..`, как вы увидите в разделе [«Игнорирование
+значений в шаблоне»][ignoring-values-in-a-pattern]<!-- ignore -->. Если
+проблема в том, что в шаблоне слишком много переменных, решение состоит в
+том, чтобы привести типы к соответствию, удалив переменные так, чтобы
+количество переменных равнялось количеству элементов в кортеже.
 
-### Conditional `if let` Expressions
+### Условные выражения `if let`
 
-In Chapter 6, we discussed how to use `if let` expressions mainly as a shorter
-way to write the equivalent of a `match` that only matches one case.
-Optionally, `if let` can have a corresponding `else` containing code to run if
-the pattern in the `if let` doesn’t match.
+В главе 6 мы обсуждали, как использовать выражения `if let` в основном как
+более короткий способ записи эквивалента `match`, который соответствует
+только одному случаю. Дополнительно `if let` может иметь соответствующий
+`else`, содержащий код для выполнения, если шаблон в `if let` не совпадает.
 
-Listing 19-3 shows that it’s also possible to mix and match `if let`, `else
-if`, and `else if let` expressions. Doing so gives us more flexibility than a
-`match` expression in which we can express only one value to compare with the
-patterns. Also, Rust doesn’t require that the conditions in a series of `if
-let`, `else if`, and `else if let` arms relate to each other.
+Листинг 19-3 показывает, что также можно смешивать и сопоставлять выражения
+`if let`, `else if` и `else if let`. Это даёт нам больше гибкости, чем
+выражение `match`, в котором можно выразить только одно значение для
+сравнения с шаблонами. Кроме того, Rust не требует, чтобы условия в серии
+веток `if let`, `else if` и `else if let` соотносились друг с другом.
 
-The code in Listing 19-3 determines what color to make your background based on
-a series of checks for several conditions. For this example, we’ve created
-variables with hardcoded values that a real program might receive from user
-input.
+Код в листинге 19-3 определяет, какой цвет фона использовать, на основе
+серии проверок нескольких условий. В этом примере мы создали переменные
+с жёстко заданными значениями, которые реальная программа могла бы получить
+от пользовательского ввода.
 
-<Listing number="19-3" file-name="src/main.rs" caption="Mixing `if let`, `else if`, `else if let`, and `else`">
+<Listing number="19-3" file-name="src/main.rs" caption="Смешивание <code>if let</code>, <code>else if</code>, <code>else if let</code> и <code>else</code>">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-03/src/main.rs}}
@@ -148,38 +153,42 @@ input.
 
 </Listing>
 
-If the user specifies a favorite color, that color is used as the background.
-If no favorite color is specified and today is Tuesday, the background color is
-green. Otherwise, if the user specifies their age as a string and we can parse
-it as a number successfully, the color is either purple or orange depending on
-the value of the number. If none of these conditions apply, the background
-color is blue.
+Если пользователь указывает любимый цвет, этот цвет используется в качестве
+фона. Если любимый цвет не указан и сегодня вторник, цвет фона — зелёный.
+В противном случае, если пользователь указывает свой возраст в виде строки
+и мы можем успешно разобрать его как число, цвет будет либо фиолетовым,
+либо оранжевым в зависимости от значения числа. Если ни одно из этих
+условий не применяется, цвет фона — синий.
 
-This conditional structure lets us support complex requirements. With the
-hardcoded values we have here, this example will print `Using purple as the
-background color`.
+Эта условная структура позволяет нам поддерживать сложные требования.
+С жёстко заданными значениями, которые у нас здесь есть, этот пример
+напечатает `Using purple as the background color`.
 
-You can see that `if let` can also introduce new variables that shadow existing
-variables in the same way that `match` arms can: The line `if let Ok(age) = age`
-introduces a new `age` variable that contains the value inside the `Ok` variant,
-shadowing the existing `age` variable. This means we need to place the `if age >
-30` condition within that block: We can’t combine these two conditions into `if
-let Ok(age) = age && age > 30`. The new `age` we want to compare to 30 isn’t
-valid until the new scope starts with the curly bracket.
+Вы можете видеть, что `if let` может также вводить новые переменные,
+которые затеняют существующие, так же как это могут делать ветки `match`:
+строка `if let Ok(age) = age` вводит новую переменную `age`, содержащую
+значение внутри варианта `Ok`, затеняя существующую переменную `age`. Это
+означает, что мы должны поместить условие `if age > 30` внутрь этого блока:
+мы не можем объединить эти два условия в `if let Ok(age) = age && age > 30`.
+Новая переменная `age`, которую мы хотим сравнить с 30, становится
+действительной только после начала новой области видимости с фигурной
+скобки.
 
-The downside of using `if let` expressions is that the compiler doesn’t check
-for exhaustiveness, whereas with `match` expressions it does. If we omitted the
-last `else` block and therefore missed handling some cases, the compiler would
-not alert us to the possible logic bug.
+Недостатком использования выражений `if let` является то, что компилятор
+не проверяет полноту (exhaustiveness), тогда как с выражениями `match` он
+это делает. Если мы опустим последний блок `else` и, таким образом,
+пропустим обработку некоторых случаев, компилятор не предупредит нас о
+возможной логической ошибке.
 
-### `while let` Conditional Loops
+### Условные циклы `while let`
 
-Similar in construction to `if let`, the `while let` conditional loop allows a
-`while` loop to run for as long as a pattern continues to match. In Listing
-19-4, we show a `while let` loop that waits on messages sent between threads,
-but in this case checking a `Result` instead of an `Option`.
+По конструкции аналогично `if let`, условный цикл `while let` позволяет
+циклу `while` выполняться до тех пор, пока шаблон продолжает совпадать.
+В листинге 19-4 мы показываем цикл `while let`, который ожидает сообщения,
+отправляемые между потоками, но в этом случае проверяется `Result` вместо
+`Option`.
 
-<Listing number="19-4" caption="Using a `while let` loop to print values for as long as `rx.recv()` returns `Ok`">
+<Listing number="19-4" caption="Использование цикла <code>while let</code> для печати значений, пока <code>rx.recv()</code> возвращает <code>Ok</code>">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-04/src/main.rs:here}}
@@ -187,23 +196,23 @@ but in this case checking a `Result` instead of an `Option`.
 
 </Listing>
 
-This example prints `1`, `2`, and then `3`. The `recv` method takes the first
-message out of the receiver side of the channel and returns an `Ok(value)`. When
-we first saw `recv` back in Chapter 16, we unwrapped the error directly, or
-we interacted with it as an iterator using a `for` loop. As Listing 19-4 shows,
-though, we can also use `while let`, because the `recv` method returns an `Ok`
-each time a message arrives, as long as the sender exists, and then produces an
-`Err` once the sender side disconnects.
+Этот пример печатает `1`, `2` и затем `3`. Метод `recv` извлекает первое
+сообщение из приёмника канала и возвращает `Ok(value)`. Когда мы впервые
+увидели `recv` в главе 16, мы обрабатывали ошибку напрямую с помощью
+`unwrap` или взаимодействовали с ним как с итератором, используя цикл
+`for`. Однако, как показывает листинг 19-4, мы также можем использовать
+`while let`, потому что метод `recv` возвращает `Ok` каждый раз, когда
+приходит сообщение, пока существует отправитель, и затем возвращает `Err`,
+когда сторона отправителя отключается.
 
-### `for` Loops
+### Циклы `for`
 
-In a `for` loop, the value that directly follows the keyword `for` is a
-pattern. For example, in `for x in y`, the `x` is the pattern. Listing 19-5
-demonstrates how to use a pattern in a `for` loop to destructure, or break
-apart, a tuple as part of the `for` loop.
+В цикле `for` значение, которое непосредственно следует за ключевым словом
+`for`, является шаблоном. Например, в `for x in y` `x` — это шаблон.
+Листинг 19-5 демонстрирует, как использовать шаблон в цикле `for` для
+деструктуризации, или разбиения, кортежа как части цикла `for`.
 
-
-<Listing number="19-5" caption="Using a pattern in a `for` loop to destructure a tuple">
+<Listing number="19-5" caption="Использование шаблона в цикле <code>for</code> для деструктуризации кортежа">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-05/src/main.rs:here}}
@@ -211,27 +220,25 @@ apart, a tuple as part of the `for` loop.
 
 </Listing>
 
-The code in Listing 19-5 will print the following:
-
+Код в листинге 19-5 выведет следующее:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-05/output.txt}}
 ```
 
-We adapt an iterator using the `enumerate` method so that it produces a value
-and the index for that value, placed into a tuple. The first value produced is
-the tuple `(0, 'a')`. When this value is matched to the pattern `(index,
-value)`, index will be `0` and value will be `'a'`, printing the first line of
-the output.
+Мы адаптируем итератор с помощью метода `enumerate`, чтобы он создавал
+значение и индекс для этого значения, помещённые в кортеж. Первым
+сгенерированным значением является кортеж `(0, 'a')`. Когда это значение
+сопоставляется с шаблоном `(index, value)`, `index` будет `0`, а `value`
+будет `'a'`, что приведёт к печати первой строки вывода.
 
+### Параметры функции
 
-### Function Parameters
+Параметры функции также могут быть шаблонами. Код в листинге 19-6, который
+объявляет функцию с именем `foo`, принимающую один параметр с именем `x`
+типа `i32`, к этому моменту должен выглядеть знакомым.
 
-Function parameters can also be patterns. The code in Listing 19-6, which
-declares a function named `foo` that takes one parameter named `x` of type
-`i32`, should by now look familiar.
-
-<Listing number="19-6" caption="A function signature using patterns in the parameters">
+<Listing number="19-6" caption="Сигнатура функции, использующая шаблоны в параметрах">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-06/src/main.rs:here}}
@@ -239,11 +246,11 @@ declares a function named `foo` that takes one parameter named `x` of type
 
 </Listing>
 
-The `x` part is a pattern! As we did with `let`, we could match a tuple in a
-function’s arguments to the pattern. Listing 19-7 splits the values in a tuple
-as we pass it to a function.
+Часть `x` — это шаблон! Как и в случае с `let`, мы могли бы сопоставить
+кортеж в аргументах функции с шаблоном. Листинг 19-7 разделяет значения
+в кортеже при его передаче в функцию.
 
-<Listing number="19-7" file-name="src/main.rs" caption="A function with parameters that destructure a tuple">
+<Listing number="19-7" file-name="src/main.rs" caption="Функция с параметрами, которые деструктурируют кортеж">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-07/src/main.rs}}
@@ -251,17 +258,19 @@ as we pass it to a function.
 
 </Listing>
 
-This code prints `Current location: (3, 5)`. The values `&(3, 5)` match the
-pattern `&(x, y)`, so `x` is the value `3` and `y` is the value `5`.
+Этот код печатает `Current location: (3, 5)`. Значения `&(3, 5)`
+соответствуют шаблону `&(x, y)`, поэтому `x` — это значение `3`, а `y` — это
+значение `5`.
 
-We can also use patterns in closure parameter lists in the same way as in
-function parameter lists because closures are similar to functions, as
-discussed in Chapter 13.
+Мы также можем использовать шаблоны в списках параметров замыканий так же,
+как и в списках параметров функций, потому что замыкания похожи на функции,
+как обсуждалось в главе 13.
 
-At this point, you’ve seen several ways to use patterns, but patterns don’t
-work the same in every place we can use them. In some places, the patterns must
-be irrefutable; in other circumstances, they can be refutable. We’ll discuss
-these two concepts next.
+На данный момент вы увидели несколько способов использования шаблонов, но
+шаблоны работают не одинаково во всех местах, где их можно использовать.
+В некоторых местах шаблоны должны быть неопровержимыми; в других
+обстоятельствах они могут быть опровержимыми. Мы обсудим эти две концепции
+далее.
 
 {{#quiz ../quizzes/ch18-01-all-the-places-for-patterns.toml}}
 

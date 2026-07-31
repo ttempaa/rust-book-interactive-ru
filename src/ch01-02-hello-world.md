@@ -1,31 +1,19 @@
 ## Hello, World!
 
-Now that you’ve installed Rust, it’s time to write your first Rust program.
-It’s traditional when learning a new language to write a little program that
-prints the text `Hello, world!` to the screen, so we’ll do the same here!
+Теперь, когда вы установили Rust, пришло время написать вашу первую программу на Rust. Традиционно при изучении нового языка принято писать небольшую программу, которая выводит на экран текст `Hello, world!`, так что мы сделаем то же самое!
 
-> Note: This book assumes basic familiarity with the command line. Rust makes
-> no specific demands about your editing or tooling or where your code lives, so
-> if you prefer to use an IDE instead of the command line, feel free to use your
-> favorite IDE. Many IDEs now have some degree of Rust support; check the IDE’s
-> documentation for details. The Rust team has been focusing on enabling great
-> IDE support via `rust-analyzer`. See [Appendix D][devtools]<!-- ignore -->
-> for more details.
+> Примечание: Эта книга предполагает базовое знакомство с командной строкой. Rust не предъявляет особых требований к вашему редактору или инструментарию, или к тому, где хранится ваш код, так что если вы предпочитаете использовать IDE вместо командной строки, смело используйте вашу любимую IDE. Многие IDE сейчас имеют некоторую степень поддержки Rust; проверьте документацию вашей IDE для подробностей. Команда Rust сосредоточилась на обеспечении отличной поддержки IDE через `rust-analyzer`. См. [Приложение D][devtools]<!-- ignore --> для более подробной информации.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="creating-a-project-directory"></a>
 
-### Project Directory Setup
+### Настройка каталога проекта
 
-You’ll start by making a directory to store your Rust code. It doesn’t matter
-to Rust where your code lives, but for the exercises and projects in this book,
-we suggest making a _projects_ directory in your home directory and keeping all
-your projects there.
+Начните с создания каталога для хранения вашего кода Rust. Rust не важно, где находится ваш код, но для упражнений и проектов в этой книге мы предлагаем создать каталог _projects_ в вашем домашнем каталоге и хранить все ваши проекты там.
 
-Open a terminal and enter the following commands to make a _projects_ directory
-and a directory for the “Hello, world!” project within the _projects_ directory.
+Откройте терминал и введите следующие команды, чтобы создать каталог _projects_ и каталог для проекта "Hello, world!" внутри каталога _projects_.
 
-For Linux, macOS, and PowerShell on Windows, enter this:
+Для Linux, macOS и PowerShell на Windows введите это:
 
 ```console
 $ mkdir ~/projects
@@ -34,7 +22,7 @@ $ mkdir hello_world
 $ cd hello_world
 ```
 
-For Windows CMD, enter this:
+Для Windows CMD введите это:
 
 ```cmd
 > mkdir "%USERPROFILE%\projects"
@@ -46,16 +34,13 @@ For Windows CMD, enter this:
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-and-running-a-rust-program"></a>
 
-### Rust Program Basics
+### Основы Rust программы
 
-Next, make a new source file and call it _main.rs_. Rust files always end with
-the _.rs_ extension. If you’re using more than one word in your filename, the
-convention is to use an underscore to separate them. For example, use
-_hello_world.rs_ rather than _helloworld.rs_.
+Затем создайте новый исходный файл и назовите его _main.rs_. Файлы Rust всегда заканчиваются расширением _.rs_. Если вы используете более одного слова в имени файла, принято использовать символ подчёркивания для их разделения. Например, используйте _hello_world.rs_, а не _helloworld.rs_.
 
-Now open the _main.rs_ file you just created and enter the code in Listing 1-1.
+Теперь откройте файл _main.rs_, который вы только что создали, и введите код из Листинга 1-1.
 
-<Listing number="1-1" file-name="main.rs" caption="A program that prints `Hello, world!`">
+<Listing number="1-1" file-name="main.rs" caption="Программа, которая печатает `Hello, world!`">
 
 ```rust
 fn main() {
@@ -65,9 +50,7 @@ fn main() {
 
 </Listing>
 
-Save the file and go back to your terminal window in the
-_~/projects/hello_world_ directory. On Linux or macOS, enter the following
-commands to compile and run the file:
+Сохраните файл и вернитесь в окно терминала в каталог _~/projects/hello_world_. На Linux или macOS введите следующие команды для компиляции и запуска файла:
 
 ```console
 $ rustc main.rs
@@ -75,7 +58,7 @@ $ ./main
 Hello, world!
 ```
 
-On Windows, enter the command `.\main` instead of `./main`:
+На Windows введите команду `.\main` вместо `./main`:
 
 ```powershell
 > rustc main.rs
@@ -83,22 +66,17 @@ On Windows, enter the command `.\main` instead of `./main`:
 Hello, world!
 ```
 
-Regardless of your operating system, the string `Hello, world!` should print to
-the terminal. If you don’t see this output, refer back to the
-[“Troubleshooting”][troubleshooting]<!-- ignore --> part of the Installation
-section for ways to get help.
+Независимо от вашей операционной системы, строка `Hello, world!` должна напечататься в терминале. Если вы не видите этого вывода, обратитесь к части ["Устранение неполадок"][troubleshooting]<!-- ignore --> раздела Установка, чтобы узнать, как получить помощь.
 
-If `Hello, world!` did print, congratulations! You’ve officially written a Rust
-program. That makes you a Rust programmer—welcome!
+Если `Hello, world!` напечаталось, поздравляю! Вы официально написали программу на Rust. Это делает вас Rust-программистом — добро пожаловать!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="anatomy-of-a-rust-program"></a>
 
-### The Anatomy of a Rust Program
+### Анатомия Rust программы
 
-Let’s review this “Hello, world!” program in detail. Here’s the first piece of
-the puzzle:
+Давайте рассмотрим программу "Hello, world!" в деталях. Вот первая часть головоломки:
 
 ```rust
 fn main() {
@@ -106,108 +84,68 @@ fn main() {
 }
 ```
 
-These lines define a function named `main`. The `main` function is special: It
-is always the first code that runs in every executable Rust program. Here, the
-first line declares a function named `main` that has no parameters and returns
-nothing. If there were parameters, they would go inside the parentheses (`()`).
+Эти строки определяют функцию с именем `main`. Функция `main` особенная: это всегда первый код, который выполняется в каждой исполняемой программе Rust. Здесь первая строка объявляет функцию с именем `main`, которая не имеет параметров и ничего не возвращает. Если бы были параметры, они бы находились внутри круглых скобок `()`.
 
-The function body is wrapped in `{}`. Rust requires curly brackets around all
-function bodies. It’s good style to place the opening curly bracket on the same
-line as the function declaration, adding one space in between.
+Тело функции заключено в `{}`. Rust требует фигурные скобки вокруг всех тел функций. Хорошим стилем считается размещение открывающей фигурной скобки на той же строке, что и объявление функции, с одним пробелом между ними.
 
-> Note: If you want to stick to a standard style across Rust projects, you can
-> use an automatic formatter tool called `rustfmt` to format your code in a
-> particular style (more on `rustfmt` in
-> [Appendix D][devtools]<!-- ignore -->). The Rust team has included this tool
-> with the standard Rust distribution, as `rustc` is, so it should already be
-> installed on your computer!
+> Примечание: Если вы хотите придерживаться стандартного стиля во всех проектах Rust, вы можете использовать инструмент автоматического форматирования `rustfmt` для форматирования вашего кода в определённом стиле (подробнее о `rustfmt` в [Приложении D][devtools]<!-- ignore -->). Команда Rust включила этот инструмент в стандартный дистрибутив Rust, как и `rustc`, так что он уже должен быть установлен на вашем компьютере!
 
-The body of the `main` function holds the following code:
+Тело функции `main` содержит следующий код:
 
 ```rust
 println!("Hello, world!");
 ```
 
-This line does all the work in this little program: It prints text to the
-screen. There are three important details to notice here.
+Эта строда делает всю работу в этой маленькой программе: она печатает текст на экран. Здесь нужно заметить три важных детали.
 
-First, `println!` calls a Rust macro. If it had called a function instead, it
-would be entered as `println` (without the `!`). Rust macros are a way to write
-code that generates code to extend Rust syntax, and we’ll discuss them in more
-detail in [Chapter 20][ch20-macros]<!-- ignore -->. For now, you just need to
-know that using a `!` means that you’re calling a macro instead of a normal
-function and that macros don’t always follow the same rules as functions.
+Во-первых, `println!` вызывает макрос Rust. Если бы это была функция, она была бы записана как `println` (без `!`). Макросы Rust — это способ писать код, который генерирует код для расширения синтаксиса Rust, и мы обсудим их более подробно в [Главе 20][ch20-macros]<!-- ignore -->. Пока вам просто нужно знать, что использование `!` означает, что вы вызываете макрос, а не обычную функцию, и что макросы не всегда следуют тем же правилам, что и функции.
 
-Second, you see the `"Hello, world!"` string. We pass this string as an argument
-to `println!`, and the string is printed to the screen.
+Во-вторых, вы видите строку `"Hello, world!"`. Мы передаём эту строку как аргумент в `println!`, и строка печатается на экран.
 
-Third, we end the line with a semicolon (`;`), which indicates that this
-expression is over, and the next one is ready to begin. Most lines of Rust code
-end with a semicolon.
+В-третьих, мы заканчиваем строку точкой с запятой (`;`), которая указывает, что это выражение закончено, и следующее готово к началу. Большинство строк кода Rust заканчиваются точкой с запятой.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="compiling-and-running-are-separate-steps"></a>
 
-### Compilation and Execution
+### Компиляция и выполнение
 
-You’ve just run a newly created program, so let’s examine each step in the
-process.
+Вы только что запустили новую программу, так что давайте рассмотрим каждый шаг процесса.
 
-Before running a Rust program, you must compile it using the Rust compiler by
-entering the `rustc` command and passing it the name of your source file, like
-this:
+Перед запуском программы на Rust вы должны скомпилировать её с помощью компилятора Rust, введя команду `rustc` и передав ей имя вашего исходного файла, например:
 
 ```console
 $ rustc main.rs
 ```
 
-If you have a C or C++ background, you’ll notice that this is similar to `gcc`
-or `clang`. After compiling successfully, Rust outputs a binary executable.
+Если у вас есть опыт работы с C или C++, вы заметите, что это похоже на `gcc` или `clang`. После успешной компиляции Rust выводит двоичный исполняемый файл.
 
-On Linux, macOS, and PowerShell on Windows, you can see the executable by
-entering the `ls` command in your shell:
+На Linux, macOS и PowerShell на Windows вы можете увидеть исполняемый файл, выполнив команду `ls` в вашей оболочке:
 
 ```console
 $ ls
 main  main.rs
 ```
 
-On Linux and macOS, you’ll see two files. With PowerShell on Windows, you’ll
-see the same three files that you would see using CMD. With CMD on Windows, you
-would enter the following:
+На Linux и macOS вы увидите два файла. В PowerShell на Windows вы увидите те же три файла, что и при использовании CMD. В CMD на Windows вы бы ввели следующее:
 
 ```cmd
-> dir /B %= the /B option says to only show the file names =%
+> dir /B %= опция /B показывает только имена файлов =%
 main.exe
 main.pdb
 main.rs
 ```
 
-This shows the source code file with the _.rs_ extension, the executable file
-(_main.exe_ on Windows, but _main_ on all other platforms), and, when using
-Windows, a file containing debugging information with the _.pdb_ extension.
-From here, you run the _main_ or _main.exe_ file, like this:
+Это показывает файл исходного кода с расширением _.rs_, исполняемый файл (_main.exe_ на Windows, но _main_ на всех остальных платформах) и, при использовании Windows, файл с отладочной информацией с расширением _.pdb_. Затем вы запускаете файл _main_ или _main.exe_, например:
 
 ```console
-$ ./main # or .\main on Windows
+$ ./main # или .\main на Windows
 ```
 
-If your _main.rs_ is your “Hello, world!” program, this line prints `Hello,
-world!` to your terminal.
+Если ваш _main.rs_ — это программа "Hello, world!", эта строка напечатает `Hello, world!` в вашем терминале.
 
-If you’re more familiar with a dynamic language, such as Ruby, Python, or
-JavaScript, you might not be used to compiling and running a program as
-separate steps. Rust is an _ahead-of-time compiled_ language, meaning you can
-compile a program and give the executable to someone else, and they can run it
-even without having Rust installed. If you give someone a _.rb_, _.py_, or
-_.js_ file, they need to have a Ruby, Python, or JavaScript implementation
-installed (respectively). But in those languages, you only need one command to
-compile and run your program. Everything is a trade-off in language design.
+Если вы более знакомы с динамическими языками, такими как Ruby, Python или JavaScript, вы, возможно, не привыкли к компиляции и запуску программы как к отдельным шагам. Rust — это *предварительно компилируемый* язык, что означает, что вы можете скомпилировать программу и передать исполняемый файл кому-то ещё, и они смогут запустить его даже без установленного Rust. Если вы дадите кому-то файл _.rb_, _.py_ или _.js_, им потребуется установленная реализация Ruby, Python или JavaScript (соответственно). Но в этих языках вам нужна только одна команда для компиляции и запуска вашей программы. В дизайне языков программирования всё — компромисс.
 
-Just compiling with `rustc` is fine for simple programs, but as your project
-grows, you’ll want to manage all the options and make it easy to share your
-code. Next, we’ll introduce you to the Cargo tool, which will help you write
-real-world Rust programs.
+Просто компиляция с помощью `rustc` подходит для простых программ, но по мере роста вашего проекта вам захочется управлять всеми опциями и сделать передачу кода лёгкой. Далее мы познакомим вас с инструментом Cargo, который поможет вам писать реальные программы на Rust.
 
 {{#quiz ../quizzes/ch01-02-hello-world.toml}}
 

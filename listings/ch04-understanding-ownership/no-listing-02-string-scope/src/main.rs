@@ -1,10 +1,10 @@
 fn main() {
     // ANCHOR: here
     {
-        let s = String::from("hello"); // s is valid from this point forward
+        let s = String::from("hello"); // s действителен с этого момента
 
-        // do stuff with s
-    }                                  // this scope is now over, and s is no
-                                       // longer valid
+        // делаем что-то с s
+    }                                  // эта область видимости закончилась, и s больше
+                                       // недействителен
     // ANCHOR_END: here
 }

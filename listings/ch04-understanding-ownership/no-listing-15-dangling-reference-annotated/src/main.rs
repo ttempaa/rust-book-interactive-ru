@@ -3,11 +3,11 @@ fn main() {
 }
 
 // ANCHOR: here
-fn dangle() -> &String { // dangle returns a reference to a String
+fn dangle() -> &String { // dangle возвращает ссылку на String
 
-    let s = String::from("hello"); // s is a new String
+    let s = String::from("hello"); // s это новый String
 
-    &s // we return a reference to the String, s
-} // Here, s goes out of scope and is dropped, so its memory goes away.
-  // Danger!
+    &s // мы возвращаем ссылку на String, s
+} // Здесь s выходит из области видимости и удаляется, поэтому её память освобождается.
+  // Опасно!
   // ANCHOR_END: here

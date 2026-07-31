@@ -1,70 +1,58 @@
-## Appendix A: Keywords
+## Приложение A: Ключевые слова
 
-The following lists contain keywords that are reserved for current or future
-use by the Rust language. As such, they cannot be used as identifiers (except
-as raw identifiers, as we discuss in the [“Raw
-Identifiers”][raw-identifiers]<!-- ignore --> section). _Identifiers_ are names
-of functions, variables, parameters, struct fields, modules, crates, constants,
-macros, static values, attributes, types, traits, or lifetimes.
+Следующий список содержит ключевые слова, зарезервированные для текущего или будущего использования в языке Rust. Как таковые, они не могут быть использованы в качестве идентификаторов (за исключением сырых идентификаторов, которые мы обсудим в разделе ["Сырые идентификаторы"][raw-identifiers]<!-- ignore -->). _Идентификаторы_ — это имена функций, переменных, параметров, полей структур, модулей, крейтов, констант, макросов, статических значений, атрибутов, типов, типажей или времён жизни.
 
 [raw-identifiers]: #raw-identifiers
 
-### Keywords Currently in Use
+### Используемые в настоящее время ключевые слова
 
-The following is a list of keywords currently in use, with their functionality
-described.
+Ниже приведён список используемых в настоящее время ключевых слов с описанием их функциональности.
 
-- **`as`**: Perform primitive casting, disambiguate the specific trait
-  containing an item, or rename items in `use` statements.
-- **`async`**: Return a `Future` instead of blocking the current thread.
-- **`await`**: Suspend execution until the result of a `Future` is ready.
-- **`break`**: Exit a loop immediately.
-- **`const`**: Define constant items or constant raw pointers.
-- **`continue`**: Continue to the next loop iteration.
-- **`crate`**: In a module path, refers to the crate root.
-- **`dyn`**: Dynamic dispatch to a trait object.
-- **`else`**: Fallback for `if` and `if let` control flow constructs.
-- **`enum`**: Define an enumeration.
-- **`extern`**: Link an external function or variable.
-- **`false`**: Boolean false literal.
-- **`fn`**: Define a function or the function pointer type.
-- **`for`**: Loop over items from an iterator, implement a trait, or specify a
-  higher ranked lifetime.
-- **`if`**: Branch based on the result of a conditional expression.
-- **`impl`**: Implement inherent or trait functionality.
-- **`in`**: Part of `for` loop syntax.
-- **`let`**: Bind a variable.
-- **`loop`**: Loop unconditionally.
-- **`match`**: Match a value to patterns.
-- **`mod`**: Define a module.
-- **`move`**: Make a closure take ownership of all its captures.
-- **`mut`**: Denote mutability in references, raw pointers, or pattern bindings.
-- **`pub`**: Denote public visibility in struct fields, `impl` blocks, or
-  modules.
-- **`ref`**: Bind by reference.
-- **`return`**: Return from function.
-- **`Self`**: A type alias for the type we are defining or implementing.
-- **`self`**: Method subject or current module.
-- **`static`**: Global variable or lifetime lasting the entire program
-  execution.
-- **`struct`**: Define a structure.
-- **`super`**: Parent module of the current module.
-- **`trait`**: Define a trait.
-- **`true`**: Boolean true literal.
-- **`type`**: Define a type alias or associated type.
-- **`union`**: Define a [union][union]<!-- ignore -->; is a keyword only when
-  used in a union declaration.
-- **`unsafe`**: Denote unsafe code, functions, traits, or implementations.
-- **`use`**: Bring symbols into scope.
-- **`where`**: Denote clauses that constrain a type.
-- **`while`**: Loop conditionally based on the result of an expression.
+- **`as`**: выполнять примитивное преобразование, уточнять конкретный типаж, содержащий элемент, или переименовывать элементы в инструкциях `use`.
+- **`async`**: возвращать `Future` вместо блокировки текущего потока.
+- **`await`**: приостанавливать выполнение до готовности результата `Future`.
+- **`break`**: немедленно выйти из цикла.
+- **`const`**: определять константные элементы или постоянные сырые указатели.
+- **`continue`**: перейти к следующей итерации цикла.
+- **`crate`**: в пути к модулю ссылается на корень крейта.
+- **`dyn`**: динамическая диспетчеризация типаж-объекта.
+- **`else`**: альтернатива для конструкций управления потоком `if` и `if let`.
+- **`enum`**: определить перечисление.
+- **`extern`**: связать внешнюю функцию или переменную.
+- **`false`**: литерал логического ложного значения.
+- **`fn`**: определить функцию или тип указателя на функцию.
+- **`for`**: перебирать элементы из итератора, реализовать типаж или указать время жизни более высокого ранга.
+- **`if`**: ветвление на основе результата условного выражения.
+- **`impl`**: реализовать собственную функциональность или функциональность типажа.
+- **`in`**: часть синтаксиса цикла `for`.
+- **`let`**: связать переменную.
+- **`loop`**: безусловный цикл.
+- **`match`**: сопоставить значение с шаблонами.
+- **`mod`**: определить модуль.
+- **`move`**: заставить замыкание взять владение всеми своими захватами.
+- **`mut`**: обозначать изменяемость в ссылках, сырых указателях или привязках шаблонов.
+- **`pub`**: обозначать публичную видимость в полях структур, блоках `impl` или модулях.
+- **`ref`**: привязывать по ссылке.
+- **`return`**: возвращаться из функции.
+- **`Self`**: псевдоним типа для типа, который мы определяем или реализуем.
+- **`self`**: субъект метода или текущий модуль.
+- **`static`**: глобальная переменная или время жизни, длящееся всё время выполнения программы.
+- **`struct`**: определить структуру.
+- **`super`**: родительский модуль текущего модуля.
+- **`trait`**: определить типаж.
+- **`true`**: литерал логического истинного значения.
+- **`type`**: определить псевдоним типа или ассоциированный тип.
+- **`union`**: определить [объединение][union]<!-- ignore -->; является ключевым словом только при использовании в объявлении объединения.
+- **`unsafe`**: обозначать небезопасный код, функции, типажи или реализации.
+- **`use`**: добавлять символы в область видимости.
+- **`where`**: обозначать предложения, ограничивающие тип.
+- **`while`**: циклически выполняться по условию на основе результата выражения.
 
 [union]: https://doc.rust-lang.org/reference/items/unions.html
 
-### Keywords Reserved for Future Use
+### Ключевые слова, зарезервированные для будущего использования
 
-The following keywords do not yet have any functionality but are reserved by
-Rust for potential future use:
+Следующие ключевые слова пока не имеют никакой функциональности, но зарезервированы Rust для потенциального использования в будущем:
 
 - `abstract`
 - `become`
@@ -81,15 +69,13 @@ Rust for potential future use:
 - `virtual`
 - `yield`
 
-### Raw Identifiers
+### Сырые идентификаторы
 
-_Raw identifiers_ are the syntax that lets you use keywords where they wouldn’t
-normally be allowed. You use a raw identifier by prefixing a keyword with `r#`.
+_Сырые идентификаторы_ — это синтаксис, который позволяет использовать ключевые слова там, где они обычно не разрешены. Вы используете сырой идентификатор, добавляя префикс `r#` к ключевому слову.
 
-For example, `match` is a keyword. If you try to compile the following function
-that uses `match` as its name:
+Например, `match` — это ключевое слово. Если вы попытаетесь скомпилировать следующую функцию, использующую `match` в качестве имени:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Файл: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 fn match(needle: &str, haystack: &str) -> bool {
@@ -97,7 +83,7 @@ fn match(needle: &str, haystack: &str) -> bool {
 }
 ```
 
-you’ll get this error:
+вы получите эту ошибку:
 
 ```text
 error: expected identifier, found keyword `match`
@@ -107,11 +93,9 @@ error: expected identifier, found keyword `match`
   |    ^^^^^ expected identifier, found keyword
 ```
 
-The error shows that you can’t use the keyword `match` as the function
-identifier. To use `match` as a function name, you need to use the raw
-identifier syntax, like this:
+Ошибка показывает, что вы не можете использовать ключевое слово `match` в качестве идентификатора функции. Чтобы использовать `match` в качестве имени функции, нужно использовать синтаксис сырых идентификаторов, например так:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Файл: src/main.rs</span>
 
 ```rust
 fn r#match(needle: &str, haystack: &str) -> bool {
@@ -123,18 +107,8 @@ fn main() {
 }
 ```
 
-This code will compile without any errors. Note the `r#` prefix on the function
-name in its definition as well as where the function is called in `main`.
+Этот код скомпилируется без ошибок. Обратите внимание на префикс `r#` в имени функции в её определении, а также при вызове функции в `main`.
 
-Raw identifiers allow you to use any word you choose as an identifier, even if
-that word happens to be a reserved keyword. This gives us more freedom to choose
-identifier names, as well as lets us integrate with programs written in a
-language where these words aren’t keywords. In addition, raw identifiers allow
-you to use libraries written in a different Rust edition than your crate uses.
-For example, `try` isn’t a keyword in the 2015 edition but is in the 2018, 2021,
-and 2024 editions. If you depend on a library that is written using the 2015
-edition and has a `try` function, you’ll need to use the raw identifier syntax,
-`r#try` in this case, to call that function from your code on later editions.
-See [Appendix E][appendix-e]<!-- ignore --> for more information on editions.
+Сырые идентификаторы позволяют вам использовать любое слово по вашему выбору в качестве идентификатора, даже если это слово оказалось зарезервированным ключевым словом. Это даёт нам больше свободы в выборе имён идентификаторов, а также позволяет интегрироваться с программами, написанными на языке, где эти слова не являются ключевыми. Кроме того, сырые идентификаторы позволяют вам использовать библиотеки, написанные в другой редакции Rust, чем ваш крейт. Например, `try` не является ключевым словом в редакции 2015, но является в редакциях 2018, 2021 и 2024. Если вы зависите от библиотеки, написанной с использованием редакции 2015, и у неё есть функция `try`, вам нужно будет использовать синтаксис сырых идентификаторов, `r#try` в этом случае, чтобы вызвать эту функцию из вашего кода в более поздних редакциях. См. [Приложение E][appendix-e]<!-- ignore --> для получения дополнительной информации о редакциях.
 
 [appendix-e]: appendix-05-editions.html

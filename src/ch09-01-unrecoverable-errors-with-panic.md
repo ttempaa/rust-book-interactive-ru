@@ -1,35 +1,35 @@
-## Unrecoverable Errors with `panic!`
+## Неисправимые ошибки с `panic!`
 
-Sometimes bad things happen in your code, and there’s nothing you can do about
-it. In these cases, Rust has the `panic!` macro. There are two ways to cause a
-panic in practice: by taking an action that causes our code to panic (such as
-accessing an array past the end) or by explicitly calling the `panic!` macro.
-In both cases, we cause a panic in our program. By default, these panics will
-print a failure message, unwind, clean up the stack, and quit. Via an
-environment variable, you can also have Rust display the call stack when a
-panic occurs to make it easier to track down the source of the panic.
+Иногда в вашем коде происходят плохие вещи, и вы ничего не можете с этим
+поделать. В этих случаях в Rust есть макрос `panic!`. На практике есть два способа вызвать
+панику: выполнить действие, которое приводит к панике в нашем коде (например,
+доступ к массиву за его пределами), или явно вызвать макрос `panic!`.
+В обоих случаях мы вызываем панику в нашей программе. По умолчанию эти паники
+выводят сообщение об ошибке, раскручивают (unwind) стек, очищают его и завершают работу. С помощью
+переменной окружения вы также можете заставить Rust отображать стек вызовов, когда
+происходит паника, чтобы было легче отследить источник паники.
 
-> ### Unwinding the Stack or Aborting in Response to a Panic
+> ### Раскрутка стека или аварийное завершение в ответ на панику
 >
-> By default, when a panic occurs, the program starts _unwinding_, which means
-> Rust walks back up the stack and cleans up the data from each function it
-> encounters. However, walking back and cleaning up is a lot of work. Rust
-> therefore allows you to choose the alternative of immediately _aborting_,
-> which ends the program without cleaning up.
+> По умолчанию, когда происходит паника, программа начинает _раскрутку стека_,
+> что означает, что Rust проходит обратно по стеку и очищает данные из каждой функции,
+> которую он встречает. Однако обратный проход и очистка — это большая работа. Rust
+> поэтому позволяет вам выбрать альтернативу — немедленное _аварийное завершение_,
+> которое завершает программу без очистки.
 >
-> Memory that the program was using will then need to be cleaned up by the
-> operating system. If in your project you need to make the resultant binary as
-> small as possible, you can switch from unwinding to aborting upon a panic by
-> adding `panic = 'abort'` to the appropriate `[profile]` sections in your
-> _Cargo.toml_ file. For example, if you want to abort on panic in release mode,
-> add this:
+> Память, которую использовала программа, затем должна быть очищена
+> операционной системой. Если в вашем проекте нужно сделать результирующий бинарный файл как можно
+> меньше, вы можете переключиться с раскрутки на аварийное завершение при панике, добавив
+> `panic = 'abort'` в соответствующие разделы `[profile]` в вашем
+> файле _Cargo.toml_. Например, если вы хотите аварийно завершать программу при панике в release-режиме,
+> добавьте это:
 >
 > ```toml
 > [profile.release]
 > panic = 'abort'
 > ```
 
-Let’s try calling `panic!` in a simple program:
+Давайте попробуем вызвать `panic!` в простой программе:
 
 <Listing file-name="src/main.rs">
 
@@ -39,35 +39,35 @@ Let’s try calling `panic!` in a simple program:
 
 </Listing>
 
-When you run the program, you’ll see something like this:
+Когда вы запустите программу, вы увидите что-то вроде этого:
 
 ```console
 {{#include ../listings/ch09-error-handling/no-listing-01-panic/output.txt}}
 ```
 
-The call to `panic!` causes the error message contained in the last two lines.
-The first line shows our panic message and the place in our source code where
-the panic occurred: _src/main.rs:2:5_ indicates that it’s the second line,
-fifth character of our _src/main.rs_ file.
+Вызов `panic!` вызывает сообщение об ошибке, содержащееся в последних двух строках.
+Первая строка показывает наше сообщение о панике и место в нашем исходном коде, где
+произошла паника: _src/main.rs:2:5_ указывает, что это вторая строка,
+пятый символ нашего файла _src/main.rs_.
 
-In this case, the line indicated is part of our code, and if we go to that
-line, we see the `panic!` macro call. In other cases, the `panic!` call might
-be in code that our code calls, and the filename and line number reported by
-the error message will be someone else’s code where the `panic!` macro is
-called, not the line of our code that eventually led to the `panic!` call.
+В этом случае указанная строка является частью нашего кода, и если мы перейдём к этой
+строке, мы увидим вызов макроса `panic!`. В других случаях вызов `panic!` может
+быть в коде, который вызывает наш код, и имя файла и номер строки, сообщаемые
+сообщением об ошибке, будут чужим кодом, где вызывается макрос `panic!`,
+а не строкой нашего кода, которая в конечном итоге привела к вызову `panic!`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-a-panic-backtrace"></a>
 
-We can use the backtrace of the functions the `panic!` call came from to figure
-out the part of our code that is causing the problem. To understand how to use
-a `panic!` backtrace, let’s look at another example and see what it’s like when
-a `panic!` call comes from a library because of a bug in our code instead of
-from our code calling the macro directly. Listing 9-1 has some code that
-attempts to access an index in a vector beyond the range of valid indexes.
+Мы можем использовать обратную трассировку функций, из которых поступил вызов `panic!`, чтобы выяснить
+часть нашего кода, вызывающую проблему. Чтобы понять, как использовать
+обратную трассировку `panic!`, давайте посмотрим на другой пример и увидим, что происходит, когда
+вызов `panic!` исходит из библиотеки из-за ошибки в нашем коде, а не
+из нашего кода, напрямую вызывающего макрос. В Листинге 9-1 есть код, который
+пытается получить доступ к индексу в векторе за пределами диапазона допустимых индексов.
 
-<Listing number="9-1" file-name="src/main.rs" caption="Attempting to access an element beyond the end of a vector, which will cause a call to `panic!`">
+<Listing number="9-1" file-name="src/main.rs" caption="Попытка доступа к элементу за пределами вектора, что вызовет `panic!`">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-01/src/main.rs}}
@@ -75,42 +75,42 @@ attempts to access an index in a vector beyond the range of valid indexes.
 
 </Listing>
 
-Here, we’re attempting to access the 100th element of our vector (which is at
-index 99 because indexing starts at zero), but the vector has only three
-elements. In this situation, Rust will panic. Using `[]` is supposed to return
-an element, but if you pass an invalid index, there’s no element that Rust
-could return here that would be correct.
+Здесь мы пытаемся получить доступ к 100-му элементу нашего вектора (который находится по
+индексу 99, потому что индексация начинается с нуля), но вектор имеет только три
+элемента. В этой ситуации Rust запаникует. Использование `[]` должно возвращать
+элемент, но если вы передаёте недопустимый индекс, нет элемента, который Rust
+мог бы вернуть корректно.
 
-In C, attempting to read beyond the end of a data structure is undefined
-behavior. You might get whatever is at the location in memory that would
-correspond to that element in the data structure, even though the memory
-doesn’t belong to that structure. This is called a _buffer overread_ and can
-lead to security vulnerabilities if an attacker is able to manipulate the index
-in such a way as to read data they shouldn’t be allowed to that is stored after
-the data structure.
+В C попытка чтения за пределами структуры данных — это неопределённое
+поведение. Вы можете получить то, что находится в месте в памяти, которое
+соответствовало бы этому элементу в структуре данных, даже если память
+не принадлежит этой структуре. Это называется _buffer overread_ и может
+привести к уязвимостям безопасности, если злоумышленник может манипулировать индексом
+таким образом, чтобы читать данные, которые ему не разрешено читать, хранящиеся после
+структуры данных.
 
-To protect your program from this sort of vulnerability, if you try to read an
-element at an index that doesn’t exist, Rust will stop execution and refuse to
-continue. Let’s try it and see:
+Чтобы защитить вашу программу от такого рода уязвимостей, если вы попытаетесь прочитать
+элемент по несуществующему индексу, Rust остановит выполнение и откажется
+продолжать. Давайте попробуем и посмотрим:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-01/output.txt}}
 ```
 
-This error points at line 4 of our _main.rs_ where we attempt to access index
-99 of the vector in `v`.
+Эта ошибка указывает на строку 4 нашего _main.rs_, где мы пытаемся получить доступ к индексу
+99 вектора в `v`.
 
-The `note:` line tells us that we can set the `RUST_BACKTRACE` environment
-variable to get a backtrace of exactly what happened to cause the error. A
-_backtrace_ is a list of all the functions that have been called to get to this
-point. Backtraces in Rust work as they do in other languages: The key to
-reading the backtrace is to start from the top and read until you see files you
-wrote. That’s the spot where the problem originated. The lines above that spot
-are code that your code has called; the lines below are code that called your
-code. These before-and-after lines might include core Rust code, standard
-library code, or crates that you’re using. Let’s try to get a backtrace by
-setting the `RUST_BACKTRACE` environment variable to any value except `0`.
-Listing 9-2 shows output similar to what you’ll see.
+Строка `note:` говорит нам, что мы можем установить переменную окружения
+`RUST_BACKTRACE`, чтобы получить обратную трассировку того, что именно произошло, чтобы вызвать ошибку.
+_Обратная трассировка_ — это список всех функций, которые были вызваны, чтобы добраться до этой
+точки. Обратные трассировки в Rust работают так же, как и в других языках: ключ к
+чтению обратной трассировки — начать сверху и читать, пока не увидите файлы, которые вы
+написали. Это место, где возникла проблема. Строки выше этого места
+— это код, который вызвал ваш код; строки ниже — это код, который вызвал ваш
+код. Эти строки до и после могут включать основной код Rust, код стандартной
+библиотеки или крейты, которые вы используете. Давайте попробуем получить обратную трассировку, установив
+переменную окружения `RUST_BACKTRACE` в любое значение, кроме `0`.
+Листинг 9-2 показывает вывод, похожий на тот, что вы увидите.
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/listing-09-01
@@ -119,7 +119,7 @@ copy the backtrace output below
 check the backtrace number mentioned in the text below the listing
 -->
 
-<Listing number="9-2" caption="The backtrace generated by a call to `panic!` displayed when the environment variable `RUST_BACKTRACE` is set">
+<Listing number="9-2" caption="Обратная трассировка, сгенерированная вызовом `panic!`, отображаемая, когда установлена переменная окружения `RUST_BACKTRACE`">
 
 ```console
 $ RUST_BACKTRACE=1 cargo run
@@ -147,25 +147,24 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
 </Listing>
 
-That’s a lot of output! The exact output you see might be different depending
-on your operating system and Rust version. In order to get backtraces with this
-information, debug symbols must be enabled. Debug symbols are enabled by
-default when using `cargo build` or `cargo run` without the `--release` flag,
-as we have here.
+Это много вывода! Точный вывод, который вы видите, может отличаться в зависимости
+от вашей операционной системы и версии Rust. Чтобы получить обратные трассировки с этой
+информацией, должны быть включены отладочные символы. Отладочные символы включены по
+умолчанию при использовании `cargo build` или `cargo run` без флага `--release`,
+как у нас здесь.
 
-In the output in Listing 9-2, line 6 of the backtrace points to the line in our
-project that’s causing the problem: line 4 of _src/main.rs_. If we don’t want
-our program to panic, we should start our investigation at the location pointed
-to by the first line mentioning a file we wrote. In Listing 9-1, where we
-deliberately wrote code that would panic, the way to fix the panic is to not
-request an element beyond the range of the vector indexes. When your code
-panics in the future, you’ll need to figure out what action the code is taking
-with what values to cause the panic and what the code should do instead.
+В выводе Листинга 9-2 строка 6 обратной трассировки указывает на строку в нашем
+проекте, которая вызывает проблему: строка 4 файла _src/main.rs_. Если мы не хотим,
+чтобы наша программа паниковала, мы должны начать исследование с места, на которое
+указывает первая строка, упоминающая файл, который мы написали. В Листинге 9-1, где мы
+намеренно написали код, который будет паниковать, способ исправить панику — не
+запрашивать элемент за пределами диапазона индексов вектора. Когда ваш код
+запаникует в будущем, вам нужно будет выяснить, какое действие выполняет код
+с какими значениями, чтобы вызвать панику, и что код должен делать вместо этого.
 
-We’ll come back to `panic!` and when we should and should not use `panic!` to
-handle error conditions in the [“To `panic!` or Not to
-`panic!`”][to-panic-or-not-to-panic]<!-- ignore --> section later in this
-chapter. Next, we’ll look at how to recover from an error using `Result`.
+Мы вернёмся к `panic!` и к тому, когда мы должны и не должны использовать `panic!` для
+обработки ошибочных ситуаций в разделе [“`panic!` или не
+`panic!`”][to-panic-or-not-to-panic]<!-- ignore --> далее в этой главе. Далее мы рассмотрим, как восстановиться после ошибки с помощью `Result`.
 
 {{#quiz ../quizzes/ch09-01-panic.toml}}
 

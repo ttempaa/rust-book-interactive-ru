@@ -2,7 +2,7 @@
 id = "43081862-aac8-4e18-9c55-1107ea4c7cc1"
 type = "MultipleChoice"
 prompt.prompt = """
-Imagine you are designing an API for a database connection like this:
+Представьте, что вы проектируете API для подключения к базе данных:
 
 ```
 struct DbConnection { /* ... */ }
@@ -13,17 +13,17 @@ impl DbConnection {
 }
 ```
 
-Your database does not support concurrent queries from the same connection. 
-Which of the following marker traits should `DbConnection` implement?
+Ваша база данных не поддерживает одновременные запросы из одного подключения.
+Какие из следующих маркерных типажей должна реализовать `DbConnection`?
 """
 answer.answer = "`Send`"
 prompt.distractors = [
-    "`Send` and `Sync`",
+    "`Send` и `Sync`",
     "`Sync`",
-    "Neither `Send` nor `Sync`"
+    "Ни `Send`, ни `Sync`"
 ]
 context = """
-It is fine to send a `DbConnection` between threads, so `DbConnection` should implement `Send`.
-But it would not be valid e.g. for an `Arc<Database>` to be shared such that multiple threads concurrently
-called `db.query()`, so `DbConnection` should not implement `Sync`.
+Можно отправлять `DbConnection` между потоками, поэтому `DbConnection` должен реализовать `Send`.
+Но было бы недопустимо, например, если бы `Arc<Database>` использовалась совместно так, что несколько потоков одновременно
+вызывали бы `db.query()`, поэтому `DbConnection` не должен реализовывать `Sync`.
 """

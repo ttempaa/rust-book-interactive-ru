@@ -1,61 +1,33 @@
-## Implementing an Object-Oriented Design Pattern
+## Реализация объектно-ориентированного шаблона проектирования
 
-The _state pattern_ is an object-oriented design pattern. The crux of the
-pattern is that we define a set of states a value can have internally. The
-states are represented by a set of _state objects_, and the value’s behavior
-changes based on its state. We’re going to work through an example of a blog
-post struct that has a field to hold its state, which will be a state object
-from the set “draft,” “review,” or “published.”
+_Шаблон «Состояние» (state pattern)_ — это объектно-ориентированный шаблон проектирования. Суть шаблона заключается в том, что мы определяем набор состояний, которые может иметь значение внутренне. Состояния представлены набором _объектов состояния_, а поведение значения изменяется в зависимости от его состояния. Мы рассмотрим пример структуры записи в блоге, в которой есть поле для хранения её состояния, которое будет объектом состояния из набора «черновик», «проверка» или «опубликовано».
 
-The state objects share functionality: In Rust, of course, we use structs and
-traits rather than objects and inheritance. Each state object is responsible
-for its own behavior and for governing when it should change into another
-state. The value that holds a state object knows nothing about the different
-behavior of the states or when to transition between states.
+Объекты состояния имеют общую функциональность: в Rust, конечно, мы используем структуры и типажи, а не объекты и наследование. Каждый объект состояния отвечает за своё собственное поведение и за определение того, когда он должен перейти в другое состояние. Значение, содержащее объект состояния, ничего не знает о различном поведении состояний или о том, когда переходить между состояниями.
 
-The advantage of using the state pattern is that, when the business
-requirements of the program change, we won’t need to change the code of the
-value holding the state or the code that uses the value. We’ll only need to
-update the code inside one of the state objects to change its rules or perhaps
-add more state objects.
+Преимущество использования шаблона «Состояние» в том, что при изменении бизнес-требований программы нам не нужно изменять код значения, содержащего состояние, или код, использующий это значение. Нам нужно будет только обновить код внутри одного из объектов состояния, чтобы изменить его правила, или, возможно, добавить больше объектов состояния.
 
-First, we’re going to implement the state pattern in a more traditional
-object-oriented way. Then, we’ll use an approach that’s a bit more natural in
-Rust. Let’s dig in to incrementally implement a blog post workflow using the
-state pattern.
+Сначала мы реализуем шаблон «Состояние» более традиционным объектно-ориентированным способом. Затем мы используем подход, который более естественен для Rust. Давайте углубимся в пошаговую реализацию процесса работы с записью в блоге, используя шаблон «Состояние».
 
-The final functionality will look like this:
+Конечная функциональность будет выглядеть так:
 
-1. A blog post starts as an empty draft.
-1. When the draft is done, a review of the post is requested.
-1. When the post is approved, it gets published.
-1. Only published blog posts return content to print so that unapproved posts
-   can’t accidentally be published.
+1. Запись в блоге начинается как пустой черновик.
+2. Когда черновик готов, запрашивается проверка записи.
+3. Когда запись одобрена, она публикуется.
+4. Только опубликованные записи блога возвращают содержимое для вывода, чтобы неодобренные записи не могли быть случайно опубликованы.
 
-Any other changes attempted on a post should have no effect. For example, if we
-try to approve a draft blog post before we’ve requested a review, the post
-should remain an unpublished draft.
+Любые другие попытки изменить запись не должны иметь эффекта. Например, если мы попытаемся одобрить черновик записи до того, как запросили проверку, запись должна остаться неопубликованным черновиком.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-traditional-object-oriented-attempt"></a>
 
-### Attempting Traditional Object-Oriented Style
+### Попытка традиционного объектно-ориентированного стиля
 
-There are infinite ways to structure code to solve the same problem, each with
-different trade-offs. This section’s implementation is more of a traditional
-object-oriented style, which is possible to write in Rust, but doesn’t take
-advantage of some of Rust’s strengths. Later, we’ll demonstrate a different
-solution that still uses the object-oriented design pattern but is structured
-in a way that might look less familiar to programmers with object-oriented
-experience. We’ll compare the two solutions to experience the trade-offs of
-designing Rust code differently than code in other languages.
+Существует бесконечное множество способов структурировать код для решения одной и той же задачи, каждый со своими компромиссами. Реализация в этом разделе выполнена в более традиционном объектно-ориентированном стиле, который можно написать на Rust, но он не использует некоторые сильные стороны Rust. Позже мы продемонстрируем другое решение, которое всё ещё использует объектно-ориентированный шаблон проектирования, но структурировано таким образом, который может показаться менее знакомым программистам с опытом ООП. Мы сравним два решения, чтобы оценить компромиссы проектирования кода Rust иначе, чем код на других языках.
 
-Listing 18-11 shows this workflow in code form: This is an example usage of the
-API we’ll implement in a library crate named `blog`. This won’t compile yet
-because we haven’t implemented the `blog` crate.
+Листинг 18-11 показывает этот процесс в виде кода: это пример использования API, который мы реализуем в библиотечном крейте с именем `blog`. Он пока не скомпилируется, потому что мы ещё не реализовали крейт `blog`.
 
-<Listing number="18-11" file-name="src/main.rs" caption="Code that demonstrates the desired behavior we want our `blog` crate to have">
+<Listing number="18-11" file-name="src/main.rs" caption="Код, демонстрирующий желаемое поведение, которое мы хотим получить от нашего крейта `blog`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-11/src/main.rs:all}}
@@ -63,46 +35,23 @@ because we haven’t implemented the `blog` crate.
 
 </Listing>
 
-We want to allow the user to create a new draft blog post with `Post::new`. We
-want to allow text to be added to the blog post. If we try to get the post’s
-content immediately, before approval, we shouldn’t get any text because the
-post is still a draft. We’ve added `assert_eq!` in the code for demonstration
-purposes. An excellent unit test for this would be to assert that a draft blog
-post returns an empty string from the `content` method, but we’re not going to
-write tests for this example.
+Мы хотим разрешить пользователю создавать новый черновик записи с помощью `Post::new`. Мы хотим разрешить добавление текста в запись блога. Если мы попытаемся получить содержимое записи сразу, до одобрения, мы не должны получить никакого текста, потому что запись всё ещё является черновиком. Мы добавили `assert_eq!` в код для демонстрационных целей. Отличным модульным тестом для этого было бы утверждение, что черновик записи блога возвращает пустую строку из метода `content`, но мы не будем писать тесты для этого примера.
 
-Next, we want to enable a request for a review of the post, and we want
-`content` to return an empty string while waiting for the review. When the post
-receives approval, it should get published, meaning the text of the post will
-be returned when `content` is called.
+Затем мы хотим разрешить запрос проверки записи и хотим, чтобы `content` возвращал пустую строку в ожидании проверки. Когда запись получает одобрение, она должна быть опубликована, что означает, что текст записи будет возвращён при вызове `content`.
 
-Notice that the only type we’re interacting with from the crate is the `Post`
-type. This type will use the state pattern and will hold a value that will be
-one of three state objects representing the various states a post can be
-in—draft, review, or published. Changing from one state to another will be
-managed internally within the `Post` type. The states change in response to the
-methods called by our library’s users on the `Post` instance, but they don’t
-have to manage the state changes directly. Also, users can’t make a mistake
-with the states, such as publishing a post before it’s reviewed.
+Обратите внимание, что единственный тип из крейта, с которым мы взаимодействуем, — это тип `Post`. Этот тип будет использовать шаблон «Состояние» и будет содержать значение, которое будет одним из трёх объектов состояния, представляющих различные состояния, в которых может находиться запись: черновик, проверка или опубликовано. Переход из одного состояния в другое будет управляться внутренне внутри типа `Post`. Состояния изменяются в ответ на методы, вызываемые пользователями нашей библиотеки для экземпляра `Post`, но им не нужно управлять изменениями состояния напрямую. Кроме того, пользователи не могут ошибиться с состояниями, например, опубликовать запись до её проверки.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
 
-#### Defining `Post` and Creating a New Instance
+#### Определение `Post` и создание нового экземпляра
 
-Let’s get started on the implementation of the library! We know we need a
-public `Post` struct that holds some content, so we’ll start with the
-definition of the struct and an associated public `new` function to create an
-instance of `Post`, as shown in Listing 18-12. We’ll also make a private
-`State` trait that will define the behavior that all state objects for a `Post`
-must have.
+Давайте приступим к реализации библиотеки! Мы знаем, что нам нужна публичная структура `Post`, которая хранит некоторое содержимое, поэтому мы начнём с определения структуры и связанной публичной функции `new` для создания экземпляра `Post`, как показано в Листинге 18-12. Мы также создадим приватный типаж `State`, который будет определять поведение, которое должны иметь все объекты состояния для `Post`.
 
-Then, `Post` will hold a trait object of `Box<dyn State>` inside an `Option<T>`
-in a private field named `state` to hold the state object. You’ll see why the
-`Option<T>` is necessary in a bit.
+Затем `Post` будет содержать типаж-объект `Box<dyn State>` внутри `Option<T>` в приватном поле с именем `state` для хранения объекта состояния. Вы увидите, почему необходим `Option<T>`, чуть позже.
 
-<Listing number="18-12" file-name="src/lib.rs" caption="Definition of a `Post` struct and a `new` function that creates a new `Post` instance, a `State` trait, and a `Draft` struct">
+<Listing number="18-12" file-name="src/lib.rs" caption="Определение структуры `Post` и функции `new`, создающей новый экземпляр `Post`, типажа `State` и структуры `Draft`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-12/src/lib.rs}}
@@ -110,30 +59,15 @@ in a private field named `state` to hold the state object. You’ll see why the
 
 </Listing>
 
-The `State` trait defines the behavior shared by different post states. The
-state objects are `Draft`, `PendingReview`, and `Published`, and they will all
-implement the `State` trait. For now, the trait doesn’t have any methods, and
-we’ll start by defining just the `Draft` state because that is the state we
-want a post to start in.
+Типаж `State` определяет поведение, общее для различных состояний записи. Объектами состояния являются `Draft`, `PendingReview` и `Published`, и все они будут реализовывать типаж `State`. Пока у типажа нет методов, и мы начнём с определения только состояния `Draft`, потому что это состояние, с которого мы хотим, чтобы запись начинала.
 
-When we create a new `Post`, we set its `state` field to a `Some` value that
-holds a `Box`. This `Box` points to a new instance of the `Draft` struct. This
-ensures that whenever we create a new instance of `Post`, it will start out as
-a draft. Because the `state` field of `Post` is private, there is no way to
-create a `Post` in any other state! In the `Post::new` function, we set the
-`content` field to a new, empty `String`.
+Когда мы создаём новый `Post`, мы устанавливаем его поле `state` в значение `Some`, содержащее `Box`. Этот `Box` указывает на новый экземпляр структуры `Draft`. Это гарантирует, что всякий раз, когда мы создаём новый экземпляр `Post`, он будет начинаться как черновик. Поскольку поле `state` структуры `Post` является приватным, невозможно создать `Post` в любом другом состоянии! В функции `Post::new` мы устанавливаем поле `content` в новую пустую `String`.
 
-#### Storing the Text of the Post Content
+#### Хранение текста содержимого записи
 
-We saw in Listing 18-11 that we want to be able to call a method named
-`add_text` and pass it a `&str` that is then added as the text content of the
-blog post. We implement this as a method, rather than exposing the `content`
-field as `pub`, so that later we can implement a method that will control how
-the `content` field’s data is read. The `add_text` method is pretty
-straightforward, so let’s add the implementation in Listing 18-13 to the `impl
-Post` block.
+В Листинге 18-11 мы видели, что хотим иметь возможность вызывать метод с именем `add_text` и передавать ему `&str`, который затем добавляется к текстовому содержимому записи блога. Мы реализуем это как метод, а не делаем поле `content` публичным, чтобы позже мы могли реализовать метод, который будет контролировать, как читаются данные поля `content`. Метод `add_text` довольно прямолинеен, поэтому давайте добавим реализацию в Листинге 18-13 в блок `impl Post`.
 
-<Listing number="18-13" file-name="src/lib.rs" caption="Implementing the `add_text` method to add text to a post’s `content`">
+<Listing number="18-13" file-name="src/lib.rs" caption="Реализация метода `add_text` для добавления текста к `content` записи">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-13/src/lib.rs:here}}
@@ -141,31 +75,17 @@ Post` block.
 
 </Listing>
 
-The `add_text` method takes a mutable reference to `self` because we’re
-changing the `Post` instance that we’re calling `add_text` on. We then call
-`push_str` on the `String` in `content` and pass the `text` argument to add to
-the saved `content`. This behavior doesn’t depend on the state the post is in,
-so it’s not part of the state pattern. The `add_text` method doesn’t interact
-with the `state` field at all, but it is part of the behavior we want to
-support.
+Метод `add_text` принимает изменяемую ссылку на `self`, потому что мы изменяем экземпляр `Post`, для которого вызываем `add_text`. Затем мы вызываем `push_str` для `String` в `content` и передаём аргумент `text` для добавления к сохранённому `content`. Это поведение не зависит от состояния, в котором находится запись, поэтому оно не является частью шаблона «Состояние». Метод `add_text` вообще не взаимодействует с полем `state`, но он является частью поведения, которое мы хотим поддерживать.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
 
-#### Ensuring That the Content of a Draft Post Is Empty
+#### Обеспечение пустого содержимого черновика
 
-Even after we’ve called `add_text` and added some content to our post, we still
-want the `content` method to return an empty string slice because the post is
-still in the draft state, as shown by the first `assert_eq!` in Listing 18-11.
-For now, let’s implement the `content` method with the simplest thing that will
-fulfill this requirement: always returning an empty string slice. We’ll change
-this later once we implement the ability to change a post’s state so that it
-can be published. So far, posts can only be in the draft state, so the post
-content should always be empty. Listing 18-14 shows this placeholder
-implementation.
+Даже после того, как мы вызвали `add_text` и добавили некоторое содержимое в нашу запись, мы всё равно хотим, чтобы метод `content` возвращал пустой строковый срез, потому что запись всё ещё находится в состоянии черновика, как показано первым `assert_eq!` в Листинге 18-11. А пока давайте реализуем метод `content` самым простым способом, который удовлетворит это требование: всегда возвращать пустой строковый срез. Мы изменим это позже, когда реализуем возможность изменения состояния записи, чтобы она могла быть опубликована. Пока записи могут быть только в состоянии черновика, поэтому содержимое записи всегда должно быть пустым. Листинг 18-14 показывает эту реализацию-заглушку.
 
-<Listing number="18-14" file-name="src/lib.rs" caption="Adding a placeholder implementation for the `content` method on `Post` that always returns an empty string slice">
+<Listing number="18-14" file-name="src/lib.rs" caption="Добавление реализации-заглушки для метода `content` в `Post`, которая всегда возвращает пустой строковый срез">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-14/src/lib.rs:here}}
@@ -173,20 +93,18 @@ implementation.
 
 </Listing>
 
-With this added `content` method, everything in Listing 18-11 through the first
-`assert_eq!` works as intended.
+С добавленным методом `content` всё в Листинге 18-11 до первого `assert_eq!` работает как задумано.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="requesting-a-review-of-the-post-changes-its-state"></a>
 <a id="requesting-a-review-changes-the-posts-state"></a>
 
-#### Requesting a Review, Which Changes the Post’s State
+#### Запрос проверки, изменяющий состояние записи
 
-Next, we need to add functionality to request a review of a post, which should
-change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
+Далее нам нужно добавить функциональность для запроса проверки записи, которая должна изменить её состояние с `Draft` на `PendingReview`. Листинг 18-15 показывает этот код.
 
-<Listing number="18-15" file-name="src/lib.rs" caption="Implementing `request_review` methods on `Post` and the `State` trait">
+<Listing number="18-15" file-name="src/lib.rs" caption="Реализация методов `request_review` для `Post` и типажа `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-15/src/lib.rs:here}}
@@ -194,60 +112,30 @@ change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
 
 </Listing>
 
-We give `Post` a public method named `request_review` that will take a mutable
-reference to `self`. Then, we call an internal `request_review` method on the
-current state of `Post`, and this second `request_review` method consumes the
-current state and returns a new state.
+Мы даём `Post` публичный метод с именем `request_review`, который принимает изменяемую ссылку на `self`. Затем мы вызываем внутренний метод `request_review` для текущего состояния `Post`, и этот второй метод `request_review` потребляет текущее состояние и возвращает новое состояние.
 
-We add the `request_review` method to the `State` trait; all types that
-implement the trait will now need to implement the `request_review` method.
-Note that rather than having `self`, `&self`, or `&mut self` as the first
-parameter of the method, we have `self: Box<Self>`. This syntax means the
-method is only valid when called on a `Box` holding the type. This syntax takes
-ownership of `Box<Self>`, invalidating the old state so that the state value of
-the `Post` can transform into a new state.
+Мы добавляем метод `request_review` в типаж `State`; все типы, реализующие типаж, теперь должны будут реализовать метод `request_review`. Обратите внимание, что вместо `self`, `&self` или `&mut self` в качестве первого параметра метода у нас указано `self: Box<Self>`. Этот синтаксис означает, что метод действителен только при вызове для `Box`, содержащего тип. Этот синтаксис забирает владение `Box<Self>`, делая старое состояние недействительным, чтобы значение состояния `Post` могло преобразоваться в новое состояние.
 
-To consume the old state, the `request_review` method needs to take ownership
-of the state value. This is where the `Option` in the `state` field of `Post`
-comes in: We call the `take` method to take the `Some` value out of the `state`
-field and leave a `None` in its place because Rust doesn’t let us have
-unpopulated fields in structs. This lets us move the `state` value out of
-`Post` rather than borrowing it. Then, we’ll set the post’s `state` value to
-the result of this operation.
+Чтобы потребить старое состояние, метод `request_review` должен получить владение значением состояния. Вот где пригождается `Option` в поле `state` структуры `Post`: мы вызываем метод `take`, чтобы забрать значение `Some` из поля `state` и оставить `None` на его месте, потому что Rust не позволяет нам иметь незаполненные поля в структурах. Это позволяет нам переместить значение `state` из `Post`, а не заимствовать его. Затем мы установим значение `state` записи как результат этой операции.
 
-We need to set `state` to `None` temporarily rather than setting it directly
-with code like `self.state = self.state.request_review();` to get ownership of
-the `state` value. This ensures that `Post` can’t use the old `state` value
-after we’ve transformed it into a new state.
+Нам нужно временно установить `state` в `None`, а не устанавливать его напрямую кодом вроде `self.state = self.state.request_review();`, чтобы получить владение значением `state`. Это гарантирует, что `Post` не сможет использовать старое значение `state` после того, как мы преобразовали его в новое состояние.
 
-The `request_review` method on `Draft` returns a new, boxed instance of a new
-`PendingReview` struct, which represents the state when a post is waiting for a
-review. The `PendingReview` struct also implements the `request_review` method
-but doesn’t do any transformations. Rather, it returns itself because when we
-request a review on a post already in the `PendingReview` state, it should stay
-in the `PendingReview` state.
+Метод `request_review` в `Draft` возвращает новый упакованный в Box экземпляр новой структуры `PendingReview`, которая представляет состояние, когда запись ожидает проверки. Структура `PendingReview` также реализует метод `request_review`, но не выполняет никаких преобразований. Вместо этого она возвращает себя, потому что, когда мы запрашиваем проверку записи, уже находящейся в состоянии `PendingReview`, она должна оставаться в состоянии `PendingReview`.
 
-Now we can start seeing the advantages of the state pattern: The
-`request_review` method on `Post` is the same no matter its `state` value. Each
-state is responsible for its own rules.
+Теперь мы начинаем видеть преимущества шаблона «Состояние»: метод `request_review` для `Post` одинаков независимо от значения его `state`. Каждое состояние отвечает за свои собственные правила.
 
-We’ll leave the `content` method on `Post` as is, returning an empty string
-slice. We can now have a `Post` in the `PendingReview` state as well as in the
-`Draft` state, but we want the same behavior in the `PendingReview` state.
-Listing 18-11 now works up to the second `assert_eq!` call!
+Мы оставим метод `content` в `Post` как есть, возвращающим пустой строковый срез. Теперь мы можем иметь `Post` в состоянии `PendingReview`, а также в состоянии `Draft`, но мы хотим такое же поведение в состоянии `PendingReview`. Листинг 18-11 теперь работает до второго вызова `assert_eq_`!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
 <a id="adding-approve-to-change-the-behavior-of-content"></a>
 
-#### Adding `approve` to Change `content`'s Behavior
+#### Добавление `approve` для изменения поведения `content`
 
-The `approve` method will be similar to the `request_review` method: It will
-set `state` to the value that the current state says it should have when that
-state is approved, as shown in Listing 18-16.
+Метод `approve` будет похож на метод `request_review`: он будет устанавливать `state` в значение, которое текущее состояние говорит, что оно должно быть при одобрении, как показано в Листинге 18-16.
 
-<Listing number="18-16" file-name="src/lib.rs" caption="Implementing the `approve` method on `Post` and the `State` trait">
+<Listing number="18-16" file-name="src/lib.rs" caption="Реализация метода `approve` для `Post` и типажа `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-16/src/lib.rs:here}}
@@ -255,23 +143,13 @@ state is approved, as shown in Listing 18-16.
 
 </Listing>
 
-We add the `approve` method to the `State` trait and add a new struct that
-implements `State`, the `Published` state.
+Мы добавляем метод `approve` в типаж `State` и добавляем новую структуру, реализующую `State`, — состояние `Published`.
 
-Similar to the way `request_review` on `PendingReview` works, if we call the
-`approve` method on a `Draft`, it will have no effect because `approve` will
-return `self`. When we call `approve` on `PendingReview`, it returns a new,
-boxed instance of the `Published` struct. The `Published` struct implements the
-`State` trait, and for both the `request_review` method and the `approve`
-method, it returns itself because the post should stay in the `Published` state
-in those cases.
+Подобно тому, как работает `request_review` для `PendingReview`, если мы вызовем метод `approve` для `Draft`, он не будет иметь эффекта, потому что `approve` вернёт `self`. Когда мы вызываем `approve` для `PendingReview`, он возвращает новый упакованный в Box экземпляр структуры `Published`. Структура `Published` реализует типаж `State`, и как для метода `request_review`, так и для метода `approve` она возвращает себя, потому что запись должна оставаться в состоянии `Published` в этих случаях.
 
-Now we need to update the `content` method on `Post`. We want the value
-returned from `content` to depend on the current state of the `Post`, so we’re
-going to have the `Post` delegate to a `content` method defined on its `state`,
-as shown in Listing 18-17.
+Теперь нам нужно обновить метод `content` для `Post`. Мы хотим, чтобы значение, возвращаемое из `content`, зависело от текущего состояния `Post`, поэтому мы поручим `Post` делегировать это методу `content`, определённому в его `state`, как показано в Листинге 18-17.
 
-<Listing number="18-17" file-name="src/lib.rs" caption="Updating the `content` method on `Post` to delegate to a `content` method on `State`">
+<Listing number="18-17" file-name="src/lib.rs" caption="Обновление метода `content` в `Post` для делегирования методу `content` в `State`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-17/src/lib.rs:here}}
@@ -279,33 +157,15 @@ as shown in Listing 18-17.
 
 </Listing>
 
-Because the goal is to keep all of these rules inside the structs that
-implement `State`, we call a `content` method on the value in `state` and pass
-the post instance (that is, `self`) as an argument. Then, we return the value
-that’s returned from using the `content` method on the `state` value.
+Поскольку цель состоит в том, чтобы сохранить все эти правила внутри структур, реализующих `State`, мы вызываем метод `content` для значения в `state` и передаём экземпляр записи (то есть `self`) в качестве аргумента. Затем мы возвращаем значение, возвращённое из использования метода `content` для значения `state`.
 
-We call the `as_ref` method on the `Option` because we want a reference to the
-value inside the `Option` rather than ownership of the value. Because `state` is
-an `Option<Box<dyn State>>`, when we call `as_ref`, an `Option<&Box<dyn
-State>>` is returned. If we didn’t call `as_ref`, we would get an error because
-we can’t move `state` out of the borrowed `&self` of the function parameter.
+Мы вызываем метод `as_ref` для `Option`, потому что нам нужна ссылка на значение внутри `Option`, а не владение значением. Поскольку `state` — это `Option<Box<dyn State>>`, при вызове `as_ref` возвращается `Option<&Box<dyn State>>`. Если бы мы не вызвали `as_ref`, мы бы получили ошибку, потому что не можем переместить `state` из заимствованного `&self` параметра функции.
 
-We then call the `unwrap` method, which we know will never panic because we
-know the methods on `Post` ensure that `state` will always contain a `Some`
-value when those methods are done. This is one of the cases we talked about in
-the [“When You Have More Information Than the
-Compiler”][more-info-than-rustc]<!-- ignore --> section of Chapter 9 when we
-know that a `None` value is never possible, even though the compiler isn’t able
-to understand that.
+Затем мы вызываем метод `unwrap`, который, как мы знаем, никогда не вызовет панику, потому что мы знаем, что методы `Post` гарантируют, что `state` всегда будет содержать значение `Some` после завершения этих методов. Это один из случаев, о котором мы говорили в разделе [«Когда у вас больше информации, чем у компилятора»][more-info-than-rustc] Главы 9, когда мы знаем, что значение `None` невозможно, даже если компилятор не может этого понять.
 
-At this point, when we call `content` on the `&Box<dyn State>`, deref coercion
-will take effect on the `&` and the `Box` so that the `content` method will
-ultimately be called on the type that implements the `State` trait. That means
-we need to add `content` to the `State` trait definition, and that is where
-we’ll put the logic for what content to return depending on which state we
-have, as shown in Listing 18-18.
+На этом этапе, когда мы вызываем `content` для `&Box<dyn State>`, принудительное приведение (deref coercion) сработает для `&` и `Box`, так что метод `content` в конечном итоге будет вызван для типа, реализующего типаж `State`. Это означает, что нам нужно добавить `content` в определение типажа `State`, и именно там мы разместим логику определения того, какое содержимое возвращать в зависимости от того, в каком состоянии мы находимся, как показано в Листинге 18-18.
 
-<Listing number="18-18" file-name="src/lib.rs" caption="Adding the `content` method to the `State` trait">
+<Listing number="18-18" file-name="src/lib.rs" caption="Добавление метода `content` в типаж `State`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-18/src/lib.rs:here}}
@@ -313,105 +173,47 @@ have, as shown in Listing 18-18.
 
 </Listing>
 
-We add a default implementation for the `content` method that returns an empty
-string slice. That means we don’t need to implement `content` on the `Draft`
-and `PendingReview` structs. The `Published` struct will override the `content`
-method and return the value in `post.content`. While convenient, having the
-`content` method on `State` determine the content of the `Post` is blurring
-the lines between the responsibility of `State` and the responsibility of
-`Post`.
+Мы добавляем реализацию по умолчанию для метода `content`, которая возвращает пустой строковый срез. Это означает, что нам не нужно реализовывать `content` для структур `Draft` и `PendingReview`. Структура `Published` переопределит метод `content` и вернёт значение из `post.content`. Хотя это удобно, наличие метода `content` в `State`, определяющего содержимое `Post`, размывает границы между ответственностью `State` и `Post`.
 
-Note that we need lifetime annotations on this method, as we discussed in
-Chapter 10. We’re taking a reference to a `post` as an argument and returning a
-reference to part of that `post`, so the lifetime of the returned reference is
-related to the lifetime of the `post` argument.
+Обратите внимание, что нам нужны аннотации времени жизни для этого метода, как мы обсуждали в Главе 10. Мы принимаем ссылку на `post` в качестве аргумента и возвращаем ссылку на часть этого `post`, поэтому время жизни возвращаемой ссылки связано с временем жизни аргумента `post`.
 
-And we’re done—all of Listing 18-11 now works! We’ve implemented the state
-pattern with the rules of the blog post workflow. The logic related to the
-rules lives in the state objects rather than being scattered throughout `Post`.
+И мы закончили — весь Листинг 18-11 теперь работает! Мы реализовали шаблон «Состояние» с правилами процесса работы с записью в блоге. Логика, связанная с правилами, находится в объектах состояния, а не разбросана по всему `Post`.
 
-> ### Why Not An Enum?
+> ### Почему не перечисление?
 >
-> You may have been wondering why we didn’t use an enum with the different
-> possible post states as variants. That’s certainly a possible solution; try it
-> and compare the end results to see which you prefer! One disadvantage of using
-> an enum is that every place that checks the value of the enum will need a
-> `match` expression or similar to handle every possible variant. This could get
-> more repetitive than this trait object solution.
+> Возможно, вам было интересно, почему мы не использовали перечисление с различными возможными состояниями записи в качестве вариантов. Это, безусловно, возможное решение; попробуйте его и сравните конечные результаты, чтобы увидеть, что вам больше нравится! Одним из недостатков использования перечисления является то, что каждое место, проверяющее значение перечисления, будет нуждаться в выражении `match` или подобном для обработки каждого возможного варианта. Это может оказаться более повторяющимся, чем решение с типаж-объектом.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="trade-offs-of-the-state-pattern"></a>
 
-#### Evaluating the State Pattern
+#### Оценка шаблона «Состояние»
 
-We’ve shown that Rust is capable of implementing the object-oriented state
-pattern to encapsulate the different kinds of behavior a post should have in
-each state. The methods on `Post` know nothing about the various behaviors.
-Because of the way we organized the code, we have to look in only one place to
-know the different ways a published post can behave: the implementation of the
-`State` trait on the `Published` struct.
+Мы показали, что Rust способен реализовать объектно-ориентированный шаблон «Состояние» для инкапсуляции различных видов поведения, которые запись должна иметь в каждом состоянии. Методы в `Post` ничего не знают о различных поведениях. Из-за того, как мы организовали код, нам нужно посмотреть только в одно место, чтобы узнать различные способы поведения опубликованной записи: реализацию типажа `State` для структуры `Published`.
 
-If we were to create an alternative implementation that didn’t use the state
-pattern, we might instead use `match` expressions in the methods on `Post` or
-even in the `main` code that check the state of the post and change behavior
-in those places. That would mean we would have to look in several places to
-understand all the implications of a post being in the published state.
+Если бы мы создали альтернативную реализацию, не использующую шаблон «Состояние», мы могли бы вместо этого использовать выражения `match` в методах `Post` или даже в коде `main`, которые проверяют состояние записи и изменяют поведение в этих местах. Это означало бы, что нам пришлось бы смотреть в несколько мест, чтобы понять все последствия того, что запись находится в опубликованном состоянии.
 
-With the state pattern, the `Post` methods and the places we use `Post` don’t
-need `match` expressions, and to add a new state, we would only need to add a
-new struct and implement the trait methods on that one struct in one location.
+С шаблоном «Состояние» методы `Post` и места, где мы используем `Post`, не нуждаются в выражениях `match`, и для добавления нового состояния нам нужно было бы только добавить новую структуру и реализовать методы типажа для этой одной структуры в одном месте.
 
-The implementation using the state pattern is easy to extend to add more
-functionality. To see the simplicity of maintaining code that uses the state
-pattern, try a few of these suggestions:
+Реализацию с использованием шаблона «Состояние» легко расширить для добавления новой функциональности. Чтобы увидеть простоту поддержки кода, использующего шаблон «Состояние», попробуйте несколько из этих предложений:
 
-- Add a `reject` method that changes the post’s state from `PendingReview` back
-  to `Draft`.
-- Require two calls to `approve` before the state can be changed to `Published`.
-- Allow users to add text content only when a post is in the `Draft` state.
-  Hint: have the state object responsible for what might change about the
-  content but not responsible for modifying the `Post`.
+- Добавьте метод `reject`, который изменяет состояние записи с `PendingReview` обратно на `Draft`.
+- Требуйте два вызова `approve`, прежде чем состояние может быть изменено на `Published`.
+- Разрешите пользователям добавлять текстовое содержимое только когда запись находится в состоянии `Draft`. Подсказка: пусть объект состояния отвечает за то, что может измениться в содержимом, но не отвечает за изменение `Post`.
 
-One downside of the state pattern is that, because the states implement the
-transitions between states, some of the states are coupled to each other. If we
-add another state between `PendingReview` and `Published`, such as `Scheduled`,
-we would have to change the code in `PendingReview` to transition to
-`Scheduled` instead. It would be less work if `PendingReview` didn’t need to
-change with the addition of a new state, but that would mean switching to
-another design pattern.
+Одним из недостатков шаблона «Состояние» является то, что, поскольку состояния реализуют переходы между состояниями, некоторые состояния связаны друг с другом. Если мы добавим другое состояние между `PendingReview` и `Published`, например `Scheduled`, нам придётся изменить код в `PendingReview`, чтобы он переходил в `Scheduled` вместо этого. Было бы меньше работы, если бы `PendingReview` не нужно было изменять при добавлении нового состояния, но это означало бы переход к другому шаблону проектирования.
 
-Another downside is that we’ve duplicated some logic. To eliminate some of the
-duplication, we might try to make default implementations for the
-`request_review` and `approve` methods on the `State` trait that return `self`.
-However, this wouldn’t work: When using `State` as a trait object, the trait
-doesn’t know what the concrete `self` will be exactly, so the return type isn’t
-known at compile time. (This is one of the dyn compatibility rules mentioned
-earlier.)
+Другой недостаток заключается в том, что мы продублировали некоторую логику. Чтобы устранить часть дублирования, мы могли бы попытаться сделать реализации по умолчанию для методов `request_review` и `approve` в типаже `State`, которые возвращают `self`. Однако это не сработает: при использовании `State` в качестве типаж-объекта типаж не знает, каким именно будет конкретный `self`, поэтому тип возврата неизвестен во время компиляции. (Это одно из правил dyn-совместимости, упомянутых ранее.)
 
-Other duplication includes the similar implementations of the `request_review`
-and `approve` methods on `Post`. Both methods use `Option::take` with the
-`state` field of `Post`, and if `state` is `Some`, they delegate to the wrapped
-value’s implementation of the same method and set the new value of the `state`
-field to the result. If we had a lot of methods on `Post` that followed this
-pattern, we might consider defining a macro to eliminate the repetition (see
-the [“Macros”][macros]<!-- ignore --> section in Chapter 20).
+Другое дублирование включает похожие реализации методов `request_review` и `approve` в `Post`. Оба метода используют `Option::take` с полем `state` структуры `Post`, и если `state` является `Some`, они делегируют реализацию того же метода обёрнутому значению и устанавливают новое значение поля `state` как результат. Если бы у нас было много методов в `Post`, следующих этому шаблону, мы могли бы рассмотреть возможность определения макроса для устранения повторения (см. раздел [«Макросы»][macros] в Главе 20).
 
-By implementing the state pattern exactly as it’s defined for object-oriented
-languages, we’re not taking as full advantage of Rust’s strengths as we could.
-Let’s look at some changes we can make to the `blog` crate that can make
-invalid states and transitions into compile-time errors.
+Реализуя шаблон «Состояние» точно так, как он определён для объектно-ориентированных языков, мы не используем все преимущества Rust в полной мере. Давайте посмотрим на некоторые изменения, которые мы можем внести в крейт `blog`, чтобы сделать недопустимые состояния и переходы ошибками времени компиляции.
 
-### Encoding States and Behavior as Types
+### Кодирование состояний и поведения как типов
 
-We’ll show you how to rethink the state pattern to get a different set of
-trade-offs. Rather than encapsulating the states and transitions completely so
-that outside code has no knowledge of them, we’ll encode the states into
-different types. Consequently, Rust’s type-checking system will prevent
-attempts to use draft posts where only published posts are allowed by issuing a
-compiler error.
+Мы покажем вам, как переосмыслить шаблон «Состояние», чтобы получить другой набор компромиссов. Вместо полной инкапсуляции состояний и переходов, чтобы внешний код ничего о них не знал, мы закодируем состояния в разные типы. Следовательно, система проверки типов Rust предотвратит попытки использовать черновики там, где разрешены только опубликованные записи, выдавая ошибку компилятора.
 
-Let’s consider the first part of `main` in Listing 18-11:
+Давайте рассмотрим первую часть `main` из Листинга 18-11:
 
 <Listing file-name="src/main.rs">
 
@@ -421,17 +223,9 @@ Let’s consider the first part of `main` in Listing 18-11:
 
 </Listing>
 
-We still enable the creation of new posts in the draft state using `Post::new`
-and the ability to add text to the post’s content. But instead of having a
-`content` method on a draft post that returns an empty string, we’ll make it so
-that draft posts don’t have the `content` method at all. That way, if we try to
-get a draft post’s content, we’ll get a compiler error telling us the method
-doesn’t exist. As a result, it will be impossible for us to accidentally
-display draft post content in production because that code won’t even compile.
-Listing 18-19 shows the definition of a `Post` struct and a `DraftPost` struct,
-as well as methods on each.
+Мы по-прежнему поддерживаем создание новых записей в состоянии черновика с помощью `Post::new` и возможность добавления текста к содержимому записи. Но вместо того, чтобы иметь метод `content` у черновика, возвращающий пустую строку, мы сделаем так, чтобы у черновиков вообще не было метода `content`. Таким образом, если мы попытаемся получить содержимое черновика, мы получим ошибку компилятора, сообщающую, что метод не существует. В результате будет невозможно случайно отобразить содержимое черновика в продакшене, потому что такой код даже не скомпилируется. Листинг 18-19 показывает определение структур `Post` и `DraftPost`, а также методы для каждой.
 
-<Listing number="18-19" file-name="src/lib.rs" caption="A `Post` with a `content` method and a `DraftPost` without a `content` method">
+<Listing number="18-19" file-name="src/lib.rs" caption="Структура `Post` с методом `content` и структура `DraftPost` без метода `content`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-19/src/lib.rs}}
@@ -439,36 +233,19 @@ as well as methods on each.
 
 </Listing>
 
-Both the `Post` and `DraftPost` structs have a private `content` field that
-stores the blog post text. The structs no longer have the `state` field because
-we’re moving the encoding of the state to the types of the structs. The `Post`
-struct will represent a published post, and it has a `content` method that
-returns the `content`.
+Обе структуры, `Post` и `DraftPost`, имеют приватное поле `content`, хранящее текст записи блога. Структуры больше не имеют поля `state`, потому что мы перемещаем кодирование состояния в типы структур. Структура `Post` будет представлять опубликованную запись, и у неё есть метод `content`, возвращающий `content`.
 
-We still have a `Post::new` function, but instead of returning an instance of
-`Post`, it returns an instance of `DraftPost`. Because `content` is private and
-there aren’t any functions that return `Post`, it’s not possible to create an
-instance of `Post` right now.
+У нас всё ещё есть функция `Post::new`, но вместо возврата экземпляра `Post` она возвращает экземпляр `DraftPost`. Поскольку `content` является приватным и нет функций, возвращающих `Post`, сейчас невозможно создать экземпляр `Post`.
 
-The `DraftPost` struct has an `add_text` method, so we can add text to
-`content` as before, but note that `DraftPost` does not have a `content` method
-defined! So now the program ensures that all posts start as draft posts, and
-draft posts don’t have their content available for display. Any attempt to get
-around these constraints will result in a compiler error.
+Структура `DraftPost` имеет метод `add_text`, поэтому мы можем добавлять текст к `content` как и раньше, но обратите внимание, что `DraftPost` не имеет определённого метода `content`! Таким образом, теперь программа гарантирует, что все записи начинаются как черновики, и черновики не имеют доступного содержимого для отображения. Любая попытка обойти эти ограничения приведёт к ошибке компилятора.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="implementing-transitions-as-transformations-into-different-types"></a>
 
-So, how do we get a published post? We want to enforce the rule that a draft
-post has to be reviewed and approved before it can be published. A post in the
-pending review state should still not display any content. Let’s implement
-these constraints by adding another struct, `PendingReviewPost`, defining the
-`request_review` method on `DraftPost` to return a `PendingReviewPost` and
-defining an `approve` method on `PendingReviewPost` to return a `Post`, as
-shown in Listing 18-20.
+Итак, как же получить опубликованную запись? Мы хотим обеспечить соблюдение правила, согласно которому черновик должен быть проверен и одобрен, прежде чем он может быть опубликован. Запись, находящаяся в состоянии ожидания проверки, по-прежнему не должна отображать содержимое. Давайте реализуем эти ограничения, добавив ещё одну структуру, `PendingReviewPost`, определив метод `request_review` для `DraftPost`, возвращающий `PendingReviewPost`, и определив метод `approve` для `PendingReviewPost`, возвращающий `Post`, как показано в Листинге 18-20.
 
-<Listing number="18-20" file-name="src/lib.rs" caption="A `PendingReviewPost` that gets created by calling `request_review` on `DraftPost` and an `approve` method that turns a `PendingReviewPost` into a published `Post`">
+<Listing number="18-20" file-name="src/lib.rs" caption="Структура `PendingReviewPost`, создаваемая вызовом `request_review` для `DraftPost`, и метод `approve`, превращающий `PendingReviewPost` в опубликованную `Post`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-20/src/lib.rs:here}}
@@ -476,27 +253,11 @@ shown in Listing 18-20.
 
 </Listing>
 
-The `request_review` and `approve` methods take ownership of `self`, thus
-consuming the `DraftPost` and `PendingReviewPost` instances and transforming
-them into a `PendingReviewPost` and a published `Post`, respectively. This way,
-we won’t have any lingering `DraftPost` instances after we’ve called
-`request_review` on them, and so forth. The `PendingReviewPost` struct doesn’t
-have a `content` method defined on it, so attempting to read its content
-results in a compiler error, as with `DraftPost`. Because the only way to get a
-published `Post` instance that does have a `content` method defined is to call
-the `approve` method on a `PendingReviewPost`, and the only way to get a
-`PendingReviewPost` is to call the `request_review` method on a `DraftPost`,
-we’ve now encoded the blog post workflow into the type system.
+Методы `request_review` и `approve` забирают владение `self`, таким образом потребляя экземпляры `DraftPost` и `PendingReviewPost` и преобразуя их в `PendingReviewPost` и опубликованную `Post` соответственно. Таким образом, у нас не останется висящих экземпляров `DraftPost` после вызова `request_review` для них и так далее. Структура `PendingReviewPost` не имеет определённого метода `content`, поэтому попытка прочитать её содержимое приводит к ошибке компилятора, как и с `DraftPost`. Поскольку единственный способ получить опубликованный экземпляр `Post`, у которого есть метод `content`, — это вызвать метод `approve` для `PendingReviewPost`, а единственный способ получить `PendingReviewPost` — это вызвать метод `request_review` для `DraftPost`, мы теперь закодировали процесс работы с записью блога в систему типов.
 
-But we also have to make some small changes to `main`. The `request_review` and
-`approve` methods return new instances rather than modifying the struct they’re
-called on, so we need to add more `let post =` shadowing assignments to save
-the returned instances. We also can’t have the assertions about the draft and
-pending review posts’ contents be empty strings, nor do we need them: We can’t
-compile code that tries to use the content of posts in those states any longer.
-The updated code in `main` is shown in Listing 18-21.
+Но нам также нужно внести небольшие изменения в `main`. Методы `request_review` и `approve` возвращают новые экземпляры, а не изменяют структуру, для которой они вызваны, поэтому нам нужно добавить больше присваиваний с затенением `let post =`, чтобы сохранить возвращаемые экземпляры. Мы также не можем иметь утверждения о том, что содержимое черновиков и записей на проверке является пустыми строками, и они нам не нужны: мы больше не можем скомпилировать код, который пытается использовать содержимое записей в этих состояниях. Обновлённый код в `main` показан в Листинге 18-21.
 
-<Listing number="18-21" file-name="src/main.rs" caption="Modifications to `main` to use the new implementation of the blog post workflow">
+<Listing number="18-21" file-name="src/main.rs" caption="Изменения в `main` для использования новой реализации процесса работы с записью блога">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-21/src/main.rs}}
@@ -504,43 +265,17 @@ The updated code in `main` is shown in Listing 18-21.
 
 </Listing>
 
-The changes we needed to make to `main` to reassign `post` mean that this
-implementation doesn’t quite follow the object-oriented state pattern anymore:
-The transformations between the states are no longer encapsulated entirely
-within the `Post` implementation. However, our gain is that invalid states are
-now impossible because of the type system and the type checking that happens at
-compile time! This ensures that certain bugs, such as display of the content of
-an unpublished post, will be discovered before they make it to production.
+Изменения, которые нам нужно было внести в `main` для переназначения `post`, означают, что эта реализация больше не совсем следует объектно-ориентированному шаблону «Состояние»: преобразования между состояниями больше не инкапсулированы полностью внутри реализации `Post`. Однако наша выгода в том, что недопустимые состояния теперь невозможны из-за системы типов и проверки типов, происходящей во время компиляции! Это гарантирует, что определённые ошибки, такие как отображение содержимого неопубликованной записи, будут обнаружены до того, как они попадут в продакшен.
 
-Try the tasks suggested at the start of this section on the `blog` crate as it
-is after Listing 18-21 to see what you think about the design of this version
-of the code. Note that some of the tasks might be completed already in this
-design.
+Попробуйте выполнить задачи, предложенные в начале этого раздела, для крейта `blog` в том виде, в котором он находится после Листинга 18-21, чтобы составить своё мнение о дизайне этой версии кода. Обратите внимание, что некоторые из задач могут быть уже выполнены в этом дизайне.
 
-We’ve seen that even though Rust is capable of implementing object-oriented
-design patterns, other patterns, such as encoding state into the type system,
-are also available in Rust. These patterns have different trade-offs. Although
-you might be very familiar with object-oriented patterns, rethinking the
-problem to take advantage of Rust’s features can provide benefits, such as
-preventing some bugs at compile time. Object-oriented patterns won’t always be
-the best solution in Rust due to certain features, like ownership, that
-object-oriented languages don’t have.
+Мы увидели, что хотя Rust и способен реализовывать объектно-ориентированные шаблоны проектирования, в нём также доступны другие шаблоны, такие как кодирование состояния в систему типов. Эти шаблоны имеют разные компромиссы. Хотя вы, возможно, очень хорошо знакомы с объектно-ориентированными шаблонами, переосмысление проблемы для использования преимуществ Rust может дать такие преимущества, как предотвращение некоторых ошибок во время компиляции. Объектно-ориентированные шаблоны не всегда будут лучшим решением в Rust из-за определённых особенностей, таких как владение, которых нет у объектно-ориентированных языков.
 
-## Summary
+## Итоги
 
-Regardless of whether you think Rust is an object-oriented language after
-reading this chapter, you now know that you can use trait objects to get some
-object-oriented features in Rust. Dynamic dispatch can give your code some
-flexibility in exchange for a bit of runtime performance. You can use this
-flexibility to implement object-oriented patterns that can help your code’s
-maintainability. Rust also has other features, like ownership, that
-object-oriented languages don’t have. An object-oriented pattern won’t always
-be the best way to take advantage of Rust’s strengths, but it is an available
-option.
+Независимо от того, считаете ли вы Rust объектно-ориентированным языком после прочтения этой главы, теперь вы знаете, что можете использовать типаж-объекты для получения некоторых объектно-ориентированных возможностей в Rust. Динамическая диспетчеризация может дать вашему коду некоторую гибкость в обмен на небольшие затраты производительности во время выполнения. Вы можете использовать эту гибкость для реализации объектно-ориентированных шаблонов, которые могут улучшить поддерживаемость вашего кода. У Rust также есть другие особенности, такие как владение, которых нет у объектно-ориентированных языков. Объектно-ориентированный шаблон не всегда будет лучшим способом использования преимуществ Rust, но это доступный вариант.
 
-Next, we’ll look at patterns, which are another of Rust’s features that enable
-lots of flexibility. We’ve looked at them briefly throughout the book but
-haven’t seen their full capability yet. Let’s go!
+Далее мы рассмотрим шаблоны (patterns), которые являются ещё одной особенностью Rust, обеспечивающей большую гибкость. Мы кратко рассматривали их на протяжении всей книги, но ещё не видели всех их возможностей. Вперёд!
 
 {{#quiz ../quizzes/ch17-03-oo-design-patterns.toml}}
 

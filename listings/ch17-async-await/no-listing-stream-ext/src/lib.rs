@@ -15,6 +15,6 @@ trait StreamExt: Stream {
     where
         Self: Unpin;
 
-    // other methods...
+    // другие методы...
 }
 // ANCHOR_END: here

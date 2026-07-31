@@ -1,10 +1,10 @@
 // ANCHOR: here
 unsafe trait Foo {
-    // methods go here
+    // здесь находятся методы
 }
 
 unsafe impl Foo for i32 {
-    // method implementations go here
+    // здесь находятся реализации методов
 }
 // ANCHOR_END: here
 

@@ -1,23 +1,23 @@
 fn main() {
-    let s = String::from("hello");  // s comes into scope
+    let s = String::from("hello");  // s входит в область видимости
 
-    takes_ownership(s);             // s's value moves into the function...
-                                    // ... and so is no longer valid here
+    takes_ownership(s);             // значение s перемещается в функцию...
+                                    // ... и поэтому здесь оно больше недействительно
 
-    let x = 5;                      // x comes into scope
+    let x = 5;                      // x входит в область видимости
 
-    makes_copy(x);                  // Because i32 implements the Copy trait,
-                                    // x does NOT move into the function,
-                                    // so it's okay to use x afterward.
+    makes_copy(x);                  // Поскольку i32 реализует трейт Copy,
+                                    // x НЕ перемещается в функцию,
+                                    // поэтому использовать x после этого разрешено.
 
-} // Here, x goes out of scope, then s. However, because s's value was moved,
-  // nothing special happens.
+} // Здесь x выходит из области видимости, затем s. Однако, поскольку значение s было перемещено,
+  // ничего особенного не происходит.
 
-fn takes_ownership(some_string: String) { // some_string comes into scope
+fn takes_ownership(some_string: String) { // some_string входит в область видимости
     println!("{some_string}");
-} // Here, some_string goes out of scope and `drop` is called. The backing
-  // memory is freed.
+} // Здесь some_string выходит из области видимости и вызывается `drop`. Память
+  // освобождается.
 
-fn makes_copy(some_integer: i32) { // some_integer comes into scope
+fn makes_copy(some_integer: i32) { // some_integer входит в область видимости
     println!("{some_integer}");
-} // Here, some_integer goes out of scope. Nothing special happens.
+} // Здесь some_integer выходит из области видимости. Ничего особенного не происходит.

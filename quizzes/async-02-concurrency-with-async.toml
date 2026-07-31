@@ -1,7 +1,7 @@
 [[questions]]
 type = "MultipleChoice"
 prompt.prompt = """
-Consider the following function:
+Рассмотрим следующую функцию:
 
 ```rust
 async fn print_letters() {
@@ -14,24 +14,24 @@ async fn print_letters() {
 }
 ```
 
-Which of the following strings can possibly be printed after running `print_letters().await`?
+Какие из следующих строк могут быть выведены после выполнения `print_letters().await`?
 """
 prompt.distractors = ["`ABC`", "`BCA`", "`ACB`"]
 answer.answer = ["`CBA`"]
 context = """
-This program has deterministic behavior. The prints do not execute until the async blocks are awaited.
-The blocks are awaited in the order `c`/`b`/`a`, so the program will only print `CBA`.
+Эта программа ведёт себя детерминированно. Вывод не выполняется до тех пор, пока асинхронные блоки не будут ожиданы.
+Блоки ожидаются в порядке `c`/`b`/`a`, поэтому программа выведет только `CBA`.
 """
 id = "8f62c158-525a-43a2-aa6a-0cc106cada10"
 
 [[questions]]
 type = "MultipleChoice"
 prompt.prompt = """
-Say you are given a helper function `wait_all(a, b)` with the following behavior:
-* `wait_all` guarantees that `a` and `b` are executed to completion.
-* `wait_all` makes no guarantees regarding fairness or initial execution order.
+Допустим, у вас есть вспомогательная функция `wait_all(a, b)` со следующим поведением:
+* `wait_all` гарантирует, что `a` и `b` выполняются до конца.
+* `wait_all` не даёт никаких гарантий относительно порядка выполнения или равноправного доступа.
 
-Then given the following code:
+Дан следующий код:
 
 ```rust
 async fn print_letters() {
@@ -49,24 +49,24 @@ async fn print_letters() {
 }
 ```
 
-Which of the following strings can possibly be printed after running `print_letters().await`?
+Какие из следующих строк могут быть выведены после выполнения `print_letters().await`?
 """
 prompt.distractors = ["`DABC`"]
 answer.answer = [
   "`ABCD`", "`CADB`", "`ACBD`"
 ]
 context = """
-The hypothetical `wait_all` primitive is like `join` but with fewer guarantees. Given only the spec in this problem, any interleaving of the
-two futures is valid. The only invalid output is one that inverts program execution order, i.e., `DABC` which would have `D` printed before `C`.
+Гипотетический примитив `wait_all` подобен `join`, но с меньшим количеством гарантий. Учитывая только данную спецификацию, любое чередование
+двух будущих результатов допустимо. Единственный недопустимый вывод — тот, что нарушает порядок выполнения программы, т.е. `DABC`, где `D` выводится до `C`.
 """
 id = "4b28f13e-9781-4d29-b886-7639fa527f36"
 
 [[questions]]
 type = "MultipleChoice"
 prompt.prompt = """
-Say you are given a message-passing channel `channel()` which is non-blocking and *bounded*, 
-meaning `send` returns a future that completes once there is capacity in the channel.
-Assume you also have a function `join(a, b)` which *fairly* waits on both its arguments to completion. Then given this async code:
+Допустим, у вас есть канал передачи сообщений `channel()`, который является неблокирующим и *ограниченным*,
+то есть `send` возвращает будущее значение, которое завершается, когда в канале появляется место.
+Предположим также, что у вас есть функция `join(a, b)`, которая *честно* ожидает завершения обоих своих аргументов. Дан следующий асинхронный код:
 
 ```rust
 let (tx, mut rx) = channel(16);
@@ -76,15 +76,15 @@ let (n, _) = join(recv_fut, send_fut).await;
 println!("{}", n.unwrap());
 ```
 
-What will happen as a result of executing this code?
+Что произойдёт в результате выполнения этого кода?
 """
 prompt.distractors = [
-  "The program prints `0` and loops forever",
-  "The program prints nothing and loops forever",
-  "The program panics"
+  "Программа выведет `0` и зациклится",
+  "Программа ничего не выведет и зациклится",
+  "Программа запаникует"
 ]
-answer.answer = "The program prints `0` and exits"
+answer.answer = "Программа выведет `0` и завершится"
 context = """
-Because the channel is non-blocking, we can create a receive future before sending without looping forever.
+Поскольку канал неблокирующий, мы можем создать будущее получение до отправки, не зацикливаясь при этом.
 """
 id = "e23b7c48-3780-44e7-8ea4-df35032548a1"

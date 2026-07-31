@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - '**'
+      - main
 
 # TODO: make a version that runs on pull_request
 
@@ -81,8 +81,6 @@ jobs:
 
     - name: Install mdbook-trpl binaries
       run: cargo install --path packages/mdbook-trpl
-    - name: Install aspell
-      run: sudo apt-get install aspell
     - name: Install shellcheck
       run: sudo apt-get install shellcheck
     - name: Report versions
@@ -90,16 +88,11 @@ jobs:
         rustup --version
         rustc -Vv
         mdbook --version
-        aspell --version
         shellcheck --version
     - name: Shellcheck
       run: find ci tools -name '*.sh' -print0 | xargs -0 shellcheck
-    - name: Spellcheck
-      run: bash ci/spellcheck.sh list
     - name: Lint for local file paths
-      run: |
-        mdbook build
-        cargo run --bin lfp src
+      run: cargo run --bin lfp src
     # - name: Validate references
     #   run: bash ci/validate.sh
     # - name: Check for broken links
@@ -124,7 +117,9 @@ jobs:
         mdbook test --library-path packages/trpl/target/debug/deps
     
     - name: Build mdbook
-      run: mdbook build
+      run: |
+        mdbook build
+        python3 scripts/localize-quiz-ui.py
 
     - name: Deploy to Github Pages
       if: ${{ github.ref == 'refs/heads/main' }}
@@ -132,4 +127,3 @@ jobs:
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./book
-        cname: rust-book.cs.brown.edu

@@ -1,9 +1,9 @@
-extern crate trpl; // required for mdbook test
+extern crate trpl; // требуется для теста mdbook
 
 use trpl::Html;
 
 fn main() {
-    // TODO: we'll add this next!
+    // TODO: мы добавим это далее!
 }
 
 async fn page_title(url: &str) -> Option<String> {

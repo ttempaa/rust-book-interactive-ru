@@ -2,51 +2,23 @@
 
 <a id="managing-growing-projects-with-packages-crates-and-modules"></a>
 
-# Packages, Crates, and Modules
+# Пакеты, крейты и модули
 
-As you write large programs, organizing your code will become increasingly
-important. By grouping related functionality and separating code with distinct
-features, you’ll clarify where to find code that implements a particular
-feature and where to go to change how a feature works.
+По мере роста кодовой базы ваших программ, организация проекта будет иметь большое значение, ведь отслеживание всей программы в голове будет становиться всё более сложным. Группируя связанные функции и разделяя код по основным функциональностям, вы делаете более прозрачным понимание о том, где искать код, реализующий определённую функциональность, и где стоит вносить изменения, чтобы изменить её поведение.
 
-The programs we’ve written so far have been in one module in one file. As a
-project grows, you should organize code by splitting it into multiple modules
-and then multiple files. A package can contain multiple binary crates and
-optionally one library crate. As a package grows, you can extract parts into
-separate crates that become external dependencies. This chapter covers all
-these techniques. For very large projects comprising a set of interrelated
-packages that evolve together, Cargo provides workspaces, which we’ll cover in
-[“Cargo Workspaces”][workspaces]<!-- ignore --> in Chapter 14.
+Программы, которые мы писали до сих пор, были в одном файле одного модуля. По мере роста проекта, мы можем организовывать код иначе, разделив его на несколько модулей и несколько файлов. Пакет может содержать несколько бинарных крейтов и опционально один библиотечный крейт. По мере роста пакета вы можете извлекать части программы в отдельные крейты, которые затем станут внешними зависимостями. Эта глава охватывает все эти техники. Для очень крупных проектов, состоящих из набора взаимосвязанных пакетов, развивающихся вместе, Cargo предоставляет рабочие пространства, которые мы рассмотрим в [«Рабочие пространства Cargo»][workspaces]<!-- ignore --> в главе 14.
 
-We’ll also discuss encapsulating implementation details, which lets you reuse
-code at a higher level: Once you’ve implemented an operation, other code can
-call your code via its public interface without having to know how the
-implementation works. The way you write code defines which parts are public for
-other code to use and which parts are private implementation details that you
-reserve the right to change. This is another way to limit the amount of detail
-you have to keep in your head.
+Мы также обсудим инкапсуляцию деталей, которая позволяет использовать код повторно на более высоком уровне: единожды реализовав какую-то операцию, другой код может вызывать этот код через публичный интерфейс, не зная, как работает реализация. То, как вы пишете код, определяет, какие части общедоступны для использования другим кодом, а какие части являются закрытыми деталями реализации, которые вы оставляете за собой право изменять. Это ещё один способ ограничить количество деталей, которые вы должны держать в голове.
 
-A related concept is scope: The nested context in which code is written has a
-set of names that are defined as “in scope.” When reading, writing, and
-compiling code, programmers and compilers need to know whether a particular
-name at a particular spot refers to a variable, function, struct, enum, module,
-constant, or other item and what that item means. You can create scopes and
-change which names are in or out of scope. You can’t have two items with the
-same name in the same scope; tools are available to resolve name conflicts.
+Связанное понятие — это область видимости: вложенный контекст, в котором написан код, имеющий набор имён, определённых как «в текущей области видимости». При чтении, написании и компиляции кода программистам и компиляторам необходимо знать, относится ли конкретное имя в определённом месте к переменной, функции, структуре, перечислению, модулю, константе или другому элементу и что означает этот элемент. Можно создавать области видимости и изменять, какие имена входят или выходят за их рамки. Нельзя иметь два элемента с одинаковым именем в одной области; существуют инструменты для разрешения конфликтов имён.
 
-Rust has a number of features that allow you to manage your code’s
-organization, including which details are exposed, which details are private,
-and what names are in each scope in your programs. These features, sometimes
-collectively referred to as the _module system_, include:
+Rust имеет ряд возможностей, которые позволяют управлять организацией кода, в том числе тем, какие детали открыты, какие детали являются частными и какие имена есть в каждой области вашей программы. Эти возможности, иногда collectively называемые _модульной системой_, включают:
 
-* **Packages**: A Cargo feature that lets you build, test, and share crates
-* **Crates**: A tree of modules that produces a library or executable
-* **Modules and use**: Let you control the organization, scope, and privacy of
-paths
-* **Paths**: A way of naming an item, such as a struct, function, or module
+* **Пакеты**: Возможность Cargo, позволяющая собирать, тестировать и делиться крейтами
+* **Крейты**: Дерево модулей, которое создаёт библиотеку или исполняемый файл
+* **Модули и `use`**: Позволяют контролировать организацию, область видимости и приватность путей
+* **Пути**: Способ именования элемента, такого как структура, функция или модуль
 
-In this chapter, we’ll cover all these features, discuss how they interact, and
-explain how to use them to manage scope. By the end, you should have a solid
-understanding of the module system and be able to work with scopes like a pro!
+В этой главе мы рассмотрим все эти возможности, обсудим, как они взаимодействуют, и объясним, как использовать их для управления областью видимости. К концу у вас должно появиться солидное понимание модульной системы и умение работать с областями видимости на уровне профессионала!
 
 [workspaces]: ch14-03-cargo-workspaces.html

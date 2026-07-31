@@ -14,14 +14,14 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 6
 context = """ 
-Rust does not have null pointers, so the `null` keyword does not exist. An Option type should be used to represent the possibility of an object being null.
+В Rust нет нулевых указателей, поэтому ключевое слово `null` не существует. Тип `Option` следует использовать для представления возможности нулевого объекта.
 """
 
 [[questions]]
 id = "6226be11-31c3-4cac-b97c-515514a70af2"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider these two representations of a `Result` type that contains a value `T` if a computation succeeds, or an error `E` if it fails.
+Рассмотрите два этих представления типа `Result`, который содержит значение `T` в случае успеха вычисления или ошибку `E` в случае неудачи.
 
 ```
 struct Result1<T, E> {
@@ -35,19 +35,17 @@ enum Result2<T, E> {
 }
 ```
 
-The enum `Result2` is considered more idiomatic than the struct `Result1` in Rust. 
-Which statement below is **NOT** a valid reason why?
+Перечисление `Result2` считается более идиоматичным, чем структура `Result1`, в Rust.
+Какое утверждение ниже НЕ является корректной причиной для этого?
 """
-answer.answer = "The struct contains `Option` types, which are only intended to wrap structs"
+answer.answer = "Структура содержит типы `Option`, которые предназначены только для обёртывания структур"
 prompt.distractors = [
-  "The struct uses more space in memory at runtime than the enum",
-  "The struct could have `ok` and `err` both be `None`, while the enum must have at least one of them",
-  "The struct is more syntactically verbose to construct than the enum"
+  "Структура использует больше памяти во время выполнения, чем перечисление",
+  "Структура может иметь и `ok`, и `err` равными `None`, в то время как перечисление должно иметь хотя бы одно из них",
+  "Структура более синтаксически многословна при конструировании, чем перечисление"
 ]
 context = """
-It's perfectly fine to have structs contain `Option` types as fields (the question asked for which is **NOT** a valid reason).
-But if your data structure has invariants like "exactly one of two optional fields should be `Some`",
-then that invariant is better ensured by use of an enum.
+Нет ничего плохого в том, чтобы структуры содержали типы `Option` в качестве полей (вопрос спрашивал, что НЕ является корректной причиной).
+Но если ваша структура данных имеет инварианты вроде «ровно одно из двух опциональных полей должно быть `Some`»,
+то этот инвариант лучше обеспечивается использованием перечисления.
 """
-
-

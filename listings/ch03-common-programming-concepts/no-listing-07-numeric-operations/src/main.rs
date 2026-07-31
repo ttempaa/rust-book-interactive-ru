@@ -1,17 +1,17 @@
 fn main() {
-    // addition
+    // сложение
     let sum = 5 + 10;
 
-    // subtraction
+    // вычитание
     let difference = 95.5 - 4.3;
 
-    // multiplication
+    // умножение
     let product = 4 * 30;
 
-    // division
+    // деление
     let quotient = 56.7 / 32.2;
-    let truncated = -5 / 3; // Results in -1
+    let truncated = -5 / 3; // Результат: -1
 
-    // remainder
+    // остаток
     let remainder = 43 % 5;
 }

@@ -1,4 +1,4 @@
-extern crate trpl; // required for mdbook test
+extern crate trpl; // требуется для теста mdbook
 
 fn main() {
     trpl::block_on(async {

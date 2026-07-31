@@ -15,13 +15,13 @@ mod back_of_house {
 }
 
 pub fn eat_at_restaurant() {
-    // Order a breakfast in the summer with Rye toast.
+    // Заказываем завтрак летом с ржаным тостом.
     let mut meal = back_of_house::Breakfast::summer("Rye");
-    // Change our mind about what bread we'd like.
+    // Меняем своё мнение о том, какой хлеб мы хотим.
     meal.toast = String::from("Wheat");
     println!("I'd like {} toast please", meal.toast);
 
-    // The next line won't compile if we uncomment it; we're not allowed
-    // to see or modify the seasonal fruit that comes with the meal.
+    // Следующая строка не скомпилируется, если мы её раскомментируем; нам не разрешено
+    // видеть или изменять сезонный фрукт, который идёт с блюдом.
     // meal.seasonal_fruit = String::from("blueberries");
 }

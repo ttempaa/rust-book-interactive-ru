@@ -1,37 +1,24 @@
-## Appendix D: Useful Development Tools
+## Приложение Г: Полезные инструменты разработки
 
-In this appendix, we talk about some useful development tools that the Rust
-project provides. We’ll look at automatic formatting, quick ways to apply
-warning fixes, a linter, and integrating with IDEs.
+В этом приложении мы расскажем о некоторых полезных инструментах разработки, которые предоставляет проект Rust. Мы рассмотрим автоматическое форматирование, быстрые способы применения исправлений предупреждений, линтер и интеграцию с IDE.
 
-### Automatic Formatting with `rustfmt`
+### Автоматическое форматирование с помощью `rustfmt`
 
-The `rustfmt` tool reformats your code according to the community code style.
-Many collaborative projects use `rustfmt` to prevent arguments about which
-style to use when writing Rust: Everyone formats their code using the tool.
+Инструмент `rustfmt` переформатирует ваш код в соответствии со стилем кода сообщества. Многие совместные проекты используют `rustfmt`, чтобы предотвратить споры о том, какой стиль использовать при написании Rust: все форматируют свой код с помощью этого инструмента.
 
-Rust installations include `rustfmt` by default, so you should already have the
-programs `rustfmt` and `cargo-fmt` on your system. These two commands are
-analogous to `rustc` and `cargo` in that `rustfmt` allows finer grained control
-and `cargo-fmt` understands conventions of a project that uses Cargo. To format
-any Cargo project, enter the following:
+Установки Rust включают `rustfmt` по умолчанию, поэтому программы `rustfmt` и `cargo-fmt` уже должны быть в вашей системе. Эти две команды аналогичны `rustc` и `cargo` в том смысле, что `rustfmt` позволяет более тонко управлять форматированием, а `cargo-fmt` понимает соглашения проекта, использующего Cargo. Чтобы отформатировать любой проект Cargo, введите следующее:
 
 ```console
 $ cargo fmt
 ```
 
-Running this command reformats all the Rust code in the current crate. This
-should only change the code style, not the code semantics. For more information
-on `rustfmt`, see [its documentation][rustfmt].
+Выполнение этой команды переформатирует весь код Rust в текущем крейте. Это должно изменить только стиль кода, а не его семантику. Для получения дополнительной информации о `rustfmt` смотрите [его документацию][rustfmt].
 
-### Fix Your Code with `rustfix`
+### Исправление кода с помощью `rustfix`
 
-The `rustfix` tool is included with Rust installations and can automatically
-fix compiler warnings that have a clear way to correct the problem that’s
-likely what you want. You’ve probably seen compiler warnings before. For
-example, consider this code:
+Инструмент `rustfix` включён в установку Rust и может автоматически исправлять предупреждения компилятора, для которых есть очевидный способ исправления проблемы, скорее всего, подходящий вам. Вы, вероятно, уже видели предупреждения компилятора. Например, рассмотрим этот код:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Файл: src/main.rs</span>
 
 ```rust
 fn main() {
@@ -40,8 +27,7 @@ fn main() {
 }
 ```
 
-Here, we’re defining the variable `x` as mutable, but we never actually mutate
-it. Rust warns us about that:
+Здесь мы объявляем переменную `x` как изменяемую, но никогда её не изменяем. Rust предупреждает нас об этом:
 
 ```console
 $ cargo build
@@ -57,9 +43,7 @@ warning: variable does not need to be mutable
   = note: `#[warn(unused_mut)]` on by default
 ```
 
-The warning suggests that we remove the `mut` keyword. We can automatically
-apply that suggestion using the `rustfix` tool by running the command `cargo
-fix`:
+Предупреждение предлагает нам убрать ключевое слово `mut`. Мы можем автоматически применить это предложение с помощью инструмента `rustfix`, запустив команду `cargo fix`:
 
 ```console
 $ cargo fix
@@ -68,10 +52,9 @@ $ cargo fix
     Finished dev [unoptimized + debuginfo] target(s) in 0.59s
 ```
 
-When we look at _src/main.rs_ again, we’ll see that `cargo fix` has changed the
-code:
+Когда мы снова посмотрим на *src/main.rs*, мы увидим, что `cargo fix` изменил код:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Файл: src/main.rs</span>
 
 ```rust
 fn main() {
@@ -80,26 +63,21 @@ fn main() {
 }
 ```
 
-The variable `x` is now immutable, and the warning no longer appears.
+Переменная `x` теперь неизменяема, и предупреждение больше не появляется.
 
-You can also use the `cargo fix` command to transition your code between
-different Rust editions. Editions are covered in [Appendix E][editions]<!--
-ignore -->.
+Вы также можете использовать команду `cargo fix` для перехода вашего кода между разными редакциями Rust. Редакции рассматриваются в [приложении Д][editions].
 
-### More Lints with Clippy
+### Больше проверок с Clippy
 
-The Clippy tool is a collection of lints to analyze your code so that you can
-catch common mistakes and improve your Rust code. Clippy is included with
-standard Rust installations.
+Инструмент Clippy — это набор проверок (lints) для анализа вашего кода, чтобы вы могли находить распространённые ошибки и улучшать свой код на Rust. Clippy входит в стандартную установку Rust.
 
-To run Clippy’s lints on any Cargo project, enter the following:
+Чтобы запустить проверки Clippy для любого проекта Cargo, введите следующее:
 
 ```console
 $ cargo clippy
 ```
 
-For example, say you write a program that uses an approximation of a
-mathematical constant, such as pi, as this program does:
+Например, предположим, вы пишете программу, которая использует приближение математической константы, такой как число Пи, как в этой программе:
 
 <Listing file-name="src/main.rs">
 
@@ -113,7 +91,7 @@ fn main() {
 
 </Listing>
 
-Running `cargo clippy` on this project results in this error:
+Запуск `cargo clippy` для этого проекта приводит к следующей ошибке:
 
 ```text
 error: approximate value of `f{32, 64}::consts::PI` found
@@ -127,11 +105,9 @@ error: approximate value of `f{32, 64}::consts::PI` found
   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#approx_constant
 ```
 
-This error lets you know that Rust already has a more precise `PI` constant
-defined, and that your program would be more correct if you used the constant
-instead. You would then change your code to use the `PI` constant.
+Эта ошибка сообщает вам, что в Rust уже определена более точная константа `PI`, и ваша программа будет более корректной, если вы будете использовать эту константу. Затем вы должны изменить свой код, чтобы использовать константу `PI`.
 
-The following code doesn’t result in any errors or warnings from Clippy:
+Следующий код не вызывает ошибок или предупреждений от Clippy:
 
 <Listing file-name="src/main.rs">
 
@@ -145,21 +121,13 @@ fn main() {
 
 </Listing>
 
-For more information on Clippy, see [its documentation][clippy].
+Для получения дополнительной информации о Clippy смотрите [его документацию][clippy].
 
-### IDE Integration Using `rust-analyzer`
+### Интеграция с IDE с помощью `rust-analyzer`
 
-To help with IDE integration, the Rust community recommends using
-[`rust-analyzer`][rust-analyzer]<!-- ignore -->. This tool is a set of
-compiler-centric utilities that speak [Language Server Protocol][lsp]<!--
-ignore -->, which is a specification for IDEs and programming languages to
-communicate with each other. Different clients can use `rust-analyzer`, such as
-[the Rust analyzer plug-in for Visual Studio Code][vscode].
+Чтобы упростить интеграцию с IDE, сообщество Rust рекомендует использовать [`rust-analyzer`][rust-analyzer]. Этот инструмент представляет собой набор ориентированных на компилятор утилит, которые используют [Language Server Protocol][lsp] — спецификацию для взаимодействия IDE и языков программирования друг с другом. Различные клиенты могут использовать `rust-analyzer`, например [подключаемый модуль Rust analyzer для Visual Studio Code][vscode].
 
-Visit the `rust-analyzer` project’s [home page][rust-analyzer]<!-- ignore -->
-for installation instructions, then install the language server support in your
-particular IDE. Your IDE will gain capabilities such as autocompletion, jump to
-definition, and inline errors.
+Посетите [домашнюю страницу][rust-analyzer] проекта `rust-analyzer` для получения инструкций по установке, затем установите поддержку языкового сервера в вашей конкретной IDE. Ваша IDE получит такие возможности, как автозаполнение, переход к определению и встроенные ошибки.
 
 [rustfmt]: https://github.com/rust-lang/rustfmt
 [editions]: appendix-05-editions.md

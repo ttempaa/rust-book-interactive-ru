@@ -16,7 +16,7 @@ fn main() {
 
     let word = first_word(&s);
 
-    s.clear(); // error!
+    s.clear(); // ошибка!
 
     println!("the first word is: {word}");
 }

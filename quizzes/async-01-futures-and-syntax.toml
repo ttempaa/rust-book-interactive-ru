@@ -1,22 +1,22 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "If you want to wait on a future in non-async code, you should do which of the following?"
+prompt.prompt = "Если вы хотите ожидать будущее значение (future) в не-асинхронном коде, что из следующего следует сделать?"
 prompt.distractors = [
-  "Put an `.await` directly after the future",
-  "Give the future to Rust's built-in async runtime",
-  "Wrap the future in an `async` block and `.await` the block",  
+  "Поставить `.await` сразу после будущего значения",
+  "Передать будущее значение встроенной асинхронной среде выполнения Rust",
+  "Обернуть будущее значение в блок `async` и ожидать блок",  
 ]
-answer.answer = "Give the future to a third-party async runtime" 
+answer.answer = "Передать будущее значение сторонней асинхронной среде выполнения" 
 context = """
-Rust does not let you use `.await` outside of `async` blocks or functions. Rust also does not have a built-in async runtime.
-You should use a third-party async runtime like `tokio` or `trpl`. 
+Rust не позволяет использовать `.await` вне блоков `async` или функций. Rust также не имеет встроенной асинхронной среды выполнения.
+Вам следует использовать стороннюю асинхронную среду выполнения, например `tokio` или `trpl`.
 """
 id = "de2a5023-dd5c-412e-8425-c8ed638f18f0"
 
 [[questions]]
 type = "MultipleChoice"
 prompt.prompt = """
-The async function below desugars into which type signature?
+Приведённая ниже асинхронная функция дешугарируется в какую сигнатуру типа?
 
 ```rust
 async fn calculate(nums: &[i32]) -> i32 {
@@ -47,9 +47,9 @@ fn calculate<'a>(nums: &'a [i32]) -> impl Future<Output = i32> + 'a;
 ```
 """
 context = """
-An async function returns an anonymous type that implements the `Future` trait whose output is the function's return type. 
-So here, that is represented as `impl Future<Output = i32>`. The future captures any lifetimes in the function's arguments.
-Therefore the returned type has the bound `+ 'a` and the input slice has the type `&'a [i32]`. This indicates that the slice 
-must live at least as long as the future which captures it.
+Асинхронная функция возвращает анонимный тип, реализующий типаж `Future`, чей выход — возвращаемый тип функции.
+Поэтому здесь это представлено как `impl Future<Output = i32>`. Будущее значение захватывает все времена жизни в аргументах функции.
+Поэтому возвращаемый тип имеет границу `+ 'a`, а входной срез имеет тип `&'a [i32]`. Это указывает, что срез
+должен жить как минимум столько же, сколько будущее значение, которое его захватывает.
 """
 id = "9c000322-464b-4d34-9e30-55591f9283d2"

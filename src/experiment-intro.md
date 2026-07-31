@@ -1,8 +1,8 @@
-# What's Different About This Book?
+# Что отличает эту книгу?
 
 <div style="display: flex; gap: 2em"> 
 
-This book is an experimental fork of [*The Rust Programming Language*](http://doc.rust-lang.org/book/) created by researchers at the <a href="https://cel.cs.brown.edu/">Cognitive Engineering Lab</a> at Brown University. If you're curious, this page explains what makes this book different from the original TRPL book. But if you just want to get started learning Rust, then feel free to skip this page and come back later.
+Эта книга — экспериментальная версия [*The Rust Programming Language*](http://doc.rust-lang.org/book/), созданная исследователями из <a href="https://cel.cs.brown.edu/">Cognitive Engineering Lab</a> в Брауновском университете. Это страница объясняет, чем эта книга отличается от оригинальной TRPL. Но если вы просто хотите начать изучать Rust, можете пропустить эту страницу и вернуться позже.
 
 <div style="display: flex; flex-direction: column; justify-content: center">
   <img src="img/experiment/brown-logo.png" style="min-width: 150px" />
@@ -11,23 +11,23 @@ This book is an experimental fork of [*The Rust Programming Language*](http://do
 </div>
 
 
-## Interactive Mechanics
+## Интерактивные механики
 
-This book introduces mechanics for you to actively engage with Rust while learning. First, you'll see quizzes like the one below. Try it out by clicking "Start".
+Эта книга предлагает механики для активного взаимодействия с Rust во время обучения. Во-первых, вы увидите викторины, как показано ниже. Попробуйте, нажав "Start".
 
 {{#quiz ../quizzes/example-quiz.toml}}
 
-If you get a question incorrect, you can choose to either retry the quiz, or see the correct answers. We encourage you to retry the quiz until you get 100% &mdash; feel free to review the content before retrying the quiz. Note that once you see the correct answers, you cannot retry the quiz.
+Если вы ответите неправильно, вы можете либо повторить попытку, либо посмотреть правильные ответы. Мы рекомендуем повторять викторину, пока вы не получите 100% — не стесняйтесь перечитывать материал перед повторной попыткой. Обратите внимание: после просмотра правильных ответов повторить викторину нельзя.
 
-Second, you can also annotate any piece of text to record your thoughts about it. Once you select some text, click the ✏️ button, and leave an optional comment.
+Во-вторых, вы можете аннотировать любой фрагмент текста, чтобы записать свои мысли о нём. Выделите текст, нажмите кнопку ✏️ и оставьте необязательный комментарий.
 
-👉 Try highlighting this text! 👈
+👉 Попробуйте выделить этот текст! 👈
 
-> **Note:** your highlights will disappear if we change the content that you've highlighted. Also, your highlights are stored as a cookie. If you block cookies or change browsers, then you won't see your previous highlights.
+> **Примечание:** ваши выделения исчезнут, если мы изменим содержимое, которое вы выделили. Также ваши выделения хранятся в cookie. Если вы заблокируете cookie или смените браузер, то не увидите свои предыдущие выделения.
 
-## Content Changes
+## Изменения в содержании
 
-This book's content is mostly similar to TRPL, and we synchronize the books every few months. The biggest difference is the chapter on [Understanding Ownership][understanding-ownership]. This book explains ownership using ideas and visualizations that our research has demonstrated can better improve your understanding of Rust compared to the original book. You will see many diagrams like the ones below, which visualize the compile-time and run-time behavior of Rust using [Aquascope][aquascope]:
+Содержание этой книги в основном похоже на TRPL, и мы синхронизируем книги каждые несколько месяцев. Самое большое отличие — глава о [владении (ownership)][understanding-ownership]. В этой книге владение объясняется с помощью идей и визуализаций, которые, как показали наши исследования, могут лучше улучшить понимание Rust по сравнению с оригинальной книгой. Вы увидите много диаграмм, подобных приведённой ниже, которые визуализируют поведение Rust во время компиляции и выполнения с помощью [Aquascope][aquascope]:
 
 ```aquascope,interpreter,horizontal
 #fn main() {
@@ -38,24 +38,24 @@ drop(s);`[]`
 #}
 ```
 
-Beyond ownership, we've made a number of small edits to the book to target misconceptions observed in the quiz responses. If you spot an issue in a quiz or other part of the book, you can file an issue on our Github repository: <https://github.com/cognitive-engineering-lab/rust-book>
+Помимо владения, мы внесли ряд небольших правок в книгу, чтобы устранить заблуждения, выявленные в ответах на викторины. Если вы заметили ошибку в викторине или другой части книги, вы можете сообщить о ней в нашем репозитории Github: <https://github.com/cognitive-engineering-lab/rust-book>
 
-_Interested in participating in other experiments about making Rust easier to learn and use? Please sign up here:_ <https://forms.gle/U3jEUkb2fGXykp1DA>
+_Хотите участвовать в других экспериментах, направленных на упрощение изучения и использования Rust? Пожалуйста, зарегистрируйтесь здесь:_ <https://forms.gle/U3jEUkb2fGXykp1DA>
 
 
-## Publications
+## Публикации
 
-Thus far, this experiment has led to two open-access publications. Check them out if you're interested to see the academic research behind this book:
+На данный момент этот эксперимент привёл к двум публикациям в открытом доступе. Ознакомьтесь с ними, если вам интересна академическая работа, стоящая за этой книгой:
 
 * ["Profiling Programming Language Learning"](https://dl.acm.org/doi/10.1145/3649812) <br />
-  [Will Crichton][will] and [Shriram Krishnamurthi][shriram]. OOPSLA 2024. (Distinguished Paper.)
+  [Will Crichton][will] и [Shriram Krishnamurthi][shriram]. OOPSLA 2024. (Выдающаяся статья.)
 
 * ["A Grounded Conceptual Model for Ownership Types in Rust"](https://dl.acm.org/doi/10.1145/3622841) <br />
-  [Will Crichton][will], [Gavin Gray][gavin], and [Shriram Krishnamurthi][shriram]. OOPSLA 2023. (SIGPLAN Research Highlight and Communications of the ACM Research Highlight.)
+  [Will Crichton][will], [Gavin Gray][gavin] и [Shriram Krishnamurthi][shriram]. OOPSLA 2023. (Выдающаяся статья SIGPLAN и выдающаяся статья Communications of the ACM Research Highlight.)
 
-## Acknowledgments
+## Благодарности
 
-This work was partially supported by the DARPA under Agreement No. HR00112420354, partially supported by the NSF under Award No. CCF-2227863, and partially supported by Amazon Web Services. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the authors and do not reflect the views of our funders. We are grateful to Carol Nichols and the Rust Foundation for helping publicize the experiment. TRPL is the product of many people's hard work before we started this experiment.
+Эта работа частично финансировалась DARPA в рамках Соглашения № HR00112420354, частично NSF в рамках Премии № CCF-2227863 и частично Amazon Web Services. Любые мнения, выводы и заключения или рекомендации, выраженные в этом материале, принадлежат авторам и не отражают точку зрения наших спонсоров. Мы благодарны Carol Nichols и Rust Foundation за помощь в продвижении эксперимента. TRPL — это результат упорной работы многих людей до начала этого эксперимента.
 
 [understanding-ownership]: ch04-00-understanding-ownership.html
 [aquascope]: https://cognitive-engineering-lab.github.io/aquascope/

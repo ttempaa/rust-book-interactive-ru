@@ -1,6 +1,6 @@
 // ANCHOR: here
 fn foo(x: i32) {
-    // code goes here
+    // здесь находится код
 }
 // ANCHOR_END: here
 

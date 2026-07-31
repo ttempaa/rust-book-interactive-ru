@@ -1,7 +1,6 @@
-## Appendix F: Translations of the Book
+## Приложение Е: Переводы книги
 
-For resources in languages other than English. Most are still in progress; see
-[the Translations label][label] to help or let us know about a new translation!
+Ресурсы на языках, отличных от английского. Большинство из них всё ещё в разработке; смотрите [ярлык «Translations»][label], чтобы помочь или сообщить нам о новом переводе!
 
 [label]: https://github.com/rust-lang/book/issues?q=is%3Aopen+is%3Aissue+label%3ATranslations
 

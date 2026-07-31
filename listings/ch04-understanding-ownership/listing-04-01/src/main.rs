@@ -1,9 +1,9 @@
 fn main() {
     // ANCHOR: here
-    {                      // s is not valid here, since it's not yet declared
-        let s = "hello";   // s is valid from this point forward
+    {                      // s здесь недействителен, так как он ещё не объявлен
+        let s = "hello";   // s действителен с этого момента
 
-        // do stuff with s
-    }                      // this scope is now over, and s is no longer valid
+        // делаем что-то с s
+    }                      // эта область видимости закончилась, и s больше недействителен
     // ANCHOR_END: here
 }

@@ -1,50 +1,30 @@
-## Appendix G - How Rust is Made and “Nightly Rust”
+## Приложение Ё — Как создаётся Rust и «Nightly Rust»
 
-This appendix is about how Rust is made and how that affects you as a Rust
-developer.
+Это приложение рассказывает о том, как создаётся Rust и как это влияет на вас как разработчика на Rust.
 
-### Stability Without Stagnation
+### Стабильность без стагнации
 
-As a language, Rust cares a _lot_ about the stability of your code. We want
-Rust to be a rock-solid foundation you can build on, and if things were
-constantly changing, that would be impossible. At the same time, if we can’t
-experiment with new features, we may not find out important flaws until after
-their release, when we can no longer change things.
+Как язык, Rust очень _сильно_ заботится о стабильности вашего кода. Мы хотим, чтобы Rust был прочным фундаментом, на котором вы можете строить, и если бы всё постоянно менялось, это было бы невозможно. В то же время, если мы не можем экспериментировать с новыми возможностями, мы можем не обнаружить важные недостатки до их релиза, когда мы уже не сможем ничего изменить.
 
-Our solution to this problem is what we call “stability without stagnation”,
-and our guiding principle is this: you should never have to fear upgrading to a
-new version of stable Rust. Each upgrade should be painless, but should also
-bring you new features, fewer bugs, and faster compile times.
+Наше решение этой проблемы — то, что мы называем «стабильность без стагнации», и наш руководящий принцип таков: вы никогда не должны бояться обновления до новой версии стабильного Rust. Каждое обновление должно быть безболезненным, но также должно приносить новые возможности, меньше ошибок и более быстрое время компиляции.
 
-### Choo, Choo! Release Channels and Riding the Trains
+### Ту-ту! Каналы выпуска и поездка на поезде
 
-Rust development operates on a _train schedule_. That is, all development is
-done in the main branch of the Rust repository. Releases follow a software
-release train model, which has been used by Cisco IOS and other software
-projects. There are three _release channels_ for Rust:
+Разработка Rust работает по _расписанию поездов_. То есть вся разработка ведётся в главной ветке репозитория Rust. Релизы следуют модели программного обеспечения «release train», которая использовалась в Cisco IOS и других программных проектах. Существует три _канала выпуска_ Rust:
 
 - Nightly
 - Beta
 - Stable
 
-Most Rust developers primarily use the stable channel, but those who want to
-try out experimental new features may use nightly or beta.
+Большинство разработчиков Rust в основном используют стабильный канал, но те, кто хочет попробовать экспериментальные новые возможности, могут использовать nightly или beta.
 
-Here’s an example of how the development and release process works: let’s
-assume that the Rust team is working on the release of Rust 1.5. That release
-happened in December of 2015, but it will provide us with realistic version
-numbers. A new feature is added to Rust: a new commit lands on the main
-branch. Each night, a new nightly version of Rust is produced. Every day is a
-release day, and these releases are created by our release infrastructure
-automatically. So as time passes, our releases look like this, once a night:
+Вот пример того, как работает процесс разработки и выпуска: предположим, что команда Rust работает над выпуском Rust 1.5. Этот выпуск состоялся в декабре 2015 года, но это даст нам реалистичные номера версий. В Rust добавляется новая возможность: новый коммит попадает в главную ветку. Каждую ночь создаётся новая ночная версия Rust. Каждый день — это день релиза, и эти релизы создаются нашей инфраструктурой автоматически. Так что со временем наши релизы выглядят так, один раз за ночь:
 
 ```text
 nightly: * - - * - - *
 ```
 
-Every six weeks, it’s time to prepare a new release! The `beta` branch of the
-Rust repository branches off from the main branch used by nightly. Now,
-there are two releases:
+Каждые шесть недель наступает время подготовки нового релиза! Ветка `beta` репозитория Rust ответвляется от главной ветки, используемой nightly. Теперь у нас есть два релиза:
 
 ```text
 nightly: * - - * - - *
@@ -52,9 +32,7 @@ nightly: * - - * - - *
 beta:                *
 ```
 
-Most Rust users do not use beta releases actively, but test against beta in
-their CI system to help Rust discover possible regressions. In the meantime,
-there’s still a nightly release every night:
+Большинство пользователей Rust не используют бета-релизы активно, но тестируют их в своей системе CI, чтобы помочь Rust обнаружить возможные регрессии. Тем временем каждую ночь всё ещё выходит ночной релиз:
 
 ```text
 nightly: * - - * - - * - - * - - *
@@ -62,10 +40,7 @@ nightly: * - - * - - * - - * - - *
 beta:                *
 ```
 
-Let’s say a regression is found. Good thing we had some time to test the beta
-release before the regression snuck into a stable release! The fix is applied
-to the main branch, so that nightly is fixed, and then the fix is backported to
-the `beta` branch, and a new release of beta is produced:
+Допустим, была найдена регрессия. Хорошо, что у нас было время протестировать бета-релиз до того, как регрессия попала в стабильный релиз! Исправление применяется к главной ветке, так что nightly исправлен, а затем исправление переносится в ветку `beta`, и выпускается новый бета-релиз:
 
 ```text
 nightly: * - - * - - * - - * - - * - - *
@@ -73,8 +48,7 @@ nightly: * - - * - - * - - * - - * - - *
 beta:                * - - - - - - - - *
 ```
 
-Six weeks after the first beta was created, it’s time for a stable release! The
-`stable` branch is produced from the `beta` branch:
+Через шесть недель после создания первой бета-версии наступает время стабильного релиза! Ветка `stable` создаётся из ветки `beta`:
 
 ```text
 nightly: * - - * - - * - - * - - * - - * - * - *
@@ -84,10 +58,7 @@ beta:                * - - - - - - - - *
 stable:                                *
 ```
 
-Hooray! Rust 1.5 is done! However, we’ve forgotten one thing: because the six
-weeks have gone by, we also need a new beta of the _next_ version of Rust, 1.6.
-So after `stable` branches off of `beta`, the next version of `beta` branches
-off of `nightly` again:
+Ура! Rust 1.5 готов! Однако мы забыли одну вещь: так как прошло шесть недель, нам также нужна новая бета-версия _следующей_ версии Rust, 1.6. Итак, после того, как `stable` ответвляется от `beta`, следующая версия `beta` снова ответвляется от `nightly`:
 
 ```text
 nightly: * - - * - - * - - * - - * - - * - * - *
@@ -97,63 +68,33 @@ beta:                * - - - - - - - - *       *
 stable:                                *
 ```
 
-This is called the “train model” because every six weeks, a release “leaves the
-station”, but still has to take a journey through the beta channel before it
-arrives as a stable release.
+Это называется «модель поезда», потому что каждые шесть недель релиз «покидает станцию», но ему всё ещё нужно проехать через бета-канал, прежде чем он прибудет как стабильный релиз.
 
-Rust releases every six weeks, like clockwork. If you know the date of one Rust
-release, you can know the date of the next one: it’s six weeks later. A nice
-aspect of having releases scheduled every six weeks is that the next train is
-coming soon. If a feature happens to miss a particular release, there’s no need
-to worry: another one is happening in a short time! This helps reduce pressure
-to sneak possibly unpolished features in close to the release deadline.
+Rust выпускается каждые шесть недель, как часы. Если вы знаете дату одного релиза Rust, вы можете узнать дату следующего: это шесть недель спустя. Приятным аспектом релизов, запланированных каждые шесть недель, является то, что следующий поезд скоро придёт. Если возможность не успевает на конкретный релиз, не нужно беспокоиться: следующий будет скоро! Это помогает снизить давление, чтобы не протаскивать возможно неотшлифованные возможности перед крайним сроком релиза.
 
-Thanks to this process, you can always check out the next build of Rust and
-verify for yourself that it’s easy to upgrade to: if a beta release doesn’t
-work as expected, you can report it to the team and get it fixed before the
-next stable release happens! Breakage in a beta release is relatively rare, but
-`rustc` is still a piece of software, and bugs do exist.
+Благодаря этому процессу вы всегда можете проверить следующую сборку Rust и убедиться, что на неё легко обновиться: если бета-релиз работает не так, как ожидалось, вы можете сообщить об этом команде, и это будет исправлено до следующего стабильного релиза! Поломки в бета-релизе относительно редки, но `rustc` всё ещё является программным обеспечением, и ошибки существуют.
 
-### Maintenance time
+### Время поддержки
 
-The Rust project supports the most recent stable version. When a new stable
-version is released, the old version reaches its end of life (EOL). This means
-each version is supported for six weeks.
+Проект Rust поддерживает самую последнюю стабильную версию. Когда выпускается новая стабильная версия, старая версия достигает конца своего жизненного цикла (EOL). Это означает, что каждая версия поддерживается в течение шести недель.
 
-### Unstable Features
+### Нестабильные возможности
 
-There’s one more catch with this release model: unstable features. Rust uses a
-technique called “feature flags” to determine what features are enabled in a
-given release. If a new feature is under active development, it lands on the
-main branch, and therefore, in nightly, but behind a _feature flag_. If you, as
-a user, wish to try out the work-in-progress feature, you can, but you must be
-using a nightly release of Rust and annotate your source code with the
-appropriate flag to opt in.
+Есть ещё одна особенность этой модели релизов: нестабильные возможности. Rust использует технику под названием «флаги возможностей», чтобы определить, какие возможности включены в данном релизе. Если новая возможность находится в активной разработке, она попадает в главную ветку и, следовательно, в nightly, но за _флагом возможности_. Если вы, как пользователь, хотите попробовать разрабатываемую возможность, вы можете это сделать, но вы должны использовать ночной релиз Rust и аннотировать свой исходный код соответствующим флагом.
 
-If you’re using a beta or stable release of Rust, you can’t use any feature
-flags. This is the key that allows us to get practical use with new features
-before we declare them stable forever. Those who wish to opt into the bleeding
-edge can do so, and those who want a rock-solid experience can stick with
-stable and know that their code won’t break. Stability without stagnation.
+Если вы используете бета-или стабильный релиз Rust, вы не можете использовать никакие флаги возможностей. Это ключевой момент, который позволяет нам получить практическое применение новых возможностей до того, как мы объявим их стабильными навсегда. Те, кто хочет быть на переднем крае, могут это сделать, а те, кто хочет получить надёжный опыт, могут придерживаться стабильной версии и знать, что их код не сломается. Стабильность без стагнации.
 
-This book only contains information about stable features, as in-progress
-features are still changing, and surely they’ll be different between when this
-book was written and when they get enabled in stable builds. You can find
-documentation for nightly-only features online.
+Эта книга содержит информацию только о стабильных возможностях, поскольку разрабатываемые возможности всё ещё меняются, и они наверняка будут отличаться между моментом написания этой книги и моментом их включения в стабильные сборки. Вы можете найти документацию для nightly-only возможностей в интернете.
 
-### Rustup and the Role of Rust Nightly
+### Rustup и роль ночной версии Rust
 
-Rustup makes it easy to change between different release channels of Rust, on a
-global or per-project basis. By default, you’ll have stable Rust installed. To
-install nightly, for example:
+Rustup позволяет легко переключаться между различными каналами выпуска Rust глобально или для каждого проекта. По умолчанию у вас установлена стабильная версия Rust. Чтобы установить nightly, например:
 
 ```console
 $ rustup toolchain install nightly
 ```
 
-You can see all of the _toolchains_ (releases of Rust and associated
-components) you have installed with `rustup` as well. Here’s an example on one
-of your authors’ Windows computer:
+Вы также можете просмотреть все _инструментальные наборы_ (релизы Rust и связанные компоненты), установленные у вас, с помощью `rustup`. Вот пример на одном из компьютеров ваших авторов под управлением Windows:
 
 ```powershell
 > rustup toolchain list
@@ -162,45 +103,21 @@ beta-x86_64-pc-windows-msvc
 nightly-x86_64-pc-windows-msvc
 ```
 
-As you can see, the stable toolchain is the default. Most Rust users use stable
-most of the time. You might want to use stable most of the time, but use
-nightly on a specific project, because you care about a cutting-edge feature.
-To do so, you can use `rustup override` in that project’s directory to set the
-nightly toolchain as the one `rustup` should use when you’re in that directory:
+Как видите, стабильный инструментальный набор используется по умолчанию. Большинство пользователей Rust используют стабильную версию большую часть времени. Возможно, вы захотите использовать стабильную версию большую часть времени, но использовать nightly для конкретного проекта, потому что вам важна передовая возможность. Для этого вы можете использовать `rustup override` в каталоге этого проекта, чтобы установить ночной инструментальный набор как тот, который `rustup` должен использовать, когда вы находитесь в этом каталоге:
 
 ```console
 $ cd ~/projects/needs-nightly
 $ rustup override set nightly
 ```
 
-Now, every time you call `rustc` or `cargo` inside of
-_~/projects/needs-nightly_, `rustup` will make sure that you are using nightly
-Rust, rather than your default of stable Rust. This comes in handy when you
-have a lot of Rust projects!
+Теперь каждый раз, когда вы вызываете `rustc` или `cargo` внутри *~/projects/needs-nightly*, `rustup` будет следить за тем, чтобы вы использовали ночную версию Rust, а не стабильную по умолчанию. Это очень удобно, когда у вас много проектов на Rust!
 
-### The RFC Process and Teams
+### Процесс RFC и команды
 
-So how do you learn about these new features? Rust’s development model follows
-a _Request For Comments (RFC) process_. If you’d like an improvement in Rust,
-you can write up a proposal, called an RFC.
+Итак, как вы узнаёте об этих новых возможностях? Модель разработки Rust следует _процессу запроса комментариев (RFC)_. Если вы хотите улучшить Rust, вы можете написать предложение, называемое RFC.
 
-Anyone can write RFCs to improve Rust, and the proposals are reviewed and
-discussed by the Rust team, which is comprised of many topic subteams. There’s
-a full list of the teams [on Rust’s website](https://www.rust-lang.org/governance), which includes teams for
-each area of the project: language design, compiler implementation,
-infrastructure, documentation, and more. The appropriate team reads the
-proposal and the comments, writes some comments of their own, and eventually,
-there’s consensus to accept or reject the feature.
+Любой может написать RFC для улучшения Rust, и предложения рассматриваются и обсуждаются командой Rust, которая состоит из множества тематических подгрупп. На [веб-сайте Rust](https://www.rust-lang.org/governance) есть полный список команд, который включает команды для каждой области проекта: дизайн языка, реализация компилятора, инфраструктура, документация и многое другое. Соответствующая команда читает предложение и комментарии, пишет свои собственные комментарии, и в конечном итоге достигается консенсус по принятию или отклонению возможности.
 
-If the feature is accepted, an issue is opened on the Rust repository, and
-someone can implement it. The person who implements it very well may not be the
-person who proposed the feature in the first place! When the implementation is
-ready, it lands on the main branch behind a feature gate, as we discussed in
-the [“Unstable Features”](#unstable-features)<!-- ignore --> section.
+Если возможность принята, в репозитории Rust открывается задача, и кто-то может её реализовать. Человек, который её реализует, вполне может быть не тем, кто изначально предложил эту возможность! Когда реализация готова, она попадает в главную ветку под флагом возможности, как мы обсуждали в разделе [«Нестабильные возможности»](#unstable-features).
 
-After some time, once Rust developers who use nightly releases have been able
-to try out the new feature, team members will discuss the feature, how it’s
-worked out on nightly, and decide if it should make it into stable Rust or not.
-If the decision is to move forward, the feature gate is removed, and the
-feature is now considered stable! It rides the trains into a new stable release
-of Rust.
+Через некоторое время, когда разработчики Rust, использующие ночные релизы, смогут попробовать новую возможность, члены команды обсудят её, как она показала себя в nightly, и решат, должна ли она попасть в стабильный Rust или нет. Если принято решение двигаться дальше, флаг возможности удаляется, и возможность теперь считается стабильной! Она едет на поезде в новый стабильный релиз Rust.

@@ -1,22 +1,13 @@
-# Advanced Features
+# Продвинутые возможности
 
-By now, you’ve learned the most commonly used parts of the Rust programming
-language. Before we do one more project, in Chapter 21, we’ll look at a few
-aspects of the language you might run into every once in a while but may not
-use every day. You can use this chapter as a reference for when you encounter
-any unknowns. The features covered here are useful in very specific situations.
-Although you might not reach for them often, we want to make sure you have a
-grasp of all the features Rust has to offer.
+К настоящему моменту вы изучили наиболее часто используемые части языка программирования Rust. Прежде чем мы сделаем ещё один проект в Главе 21, мы рассмотрим несколько аспектов языка, с которыми вы можете время от времени сталкиваться, но не используете каждый день. Вы можете использовать эту главу как справочник, когда столкнётесь с чем-то незнакомым. Рассмотренные здесь возможности полезны в очень специфических ситуациях. Хотя вы, возможно, не будете часто к ним обращаться, мы хотим убедиться, что вы имеете представление обо всех возможностях, которые предлагает Rust.
 
-In this chapter, we’ll cover:
+В этой главе мы рассмотрим:
 
-- Unsafe Rust: How to opt out of some of Rust’s guarantees and take
-  responsibility for manually upholding those guarantees
-- Advanced traits: Associated types, default type parameters, fully qualified
-  syntax, supertraits, and the newtype pattern in relation to traits
-- Advanced types: More about the newtype pattern, type aliases, the never type,
-  and dynamically sized types
-- Advanced functions and closures: Function pointers and returning closures
-- Macros: Ways to define code that defines more code at compile time
+- Небезопасный Rust: как отказаться от некоторых гарантий Rust и взять на себя ответственность за ручное соблюдение этих гарантий
+- Продвинутые типажи: ассоциированные типы, параметры типа по умолчанию, полностью квалифицированный синтаксис, супертипажи и шаблон newtype применительно к типажам
+- Продвинутые типы: подробнее о шаблоне newtype, псевдонимах типов, never-типе и типах динамического размера
+- Продвинутые функции и замыкания: указатели на функции и возврат замыканий
+- Макросы: способы определения кода, который генерирует больше кода во время компиляции
 
-It’s a panoply of Rust features with something for everyone! Let’s dive in!
+Это настоящая панорама возможностей Rust, где каждый найдёт что-то для себя! Давайте погрузимся!

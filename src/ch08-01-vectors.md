@@ -1,17 +1,17 @@
-## Storing Lists of Values with Vectors
+## Хранение списков значений с помощью векторов
 
-The first collection type we’ll look at is `Vec<T>`, also known as a vector.
-Vectors allow you to store more than one value in a single data structure that
-puts all the values next to each other in memory. Vectors can only store values
-of the same type. They are useful when you have a list of items, such as the
-lines of text in a file or the prices of items in a shopping cart.
+Первый тип коллекции, который мы рассмотрим, — это `Vec<T>`, также известный как вектор.
+Векторы позволяют хранить более одного значения в одной структуре данных,
+которая размещает все значения рядом друг с другом в памяти. Векторы могут хранить только значения
+одного типа. Они полезны, когда у вас есть список элементов, например,
+строки текста в файле или цены товаров в корзине покупок.
 
-### Creating a New Vector
+### Создание нового вектора
 
-To create a new, empty vector, we call the `Vec::new` function, as shown in
-Listing 8-1.
+Чтобы создать новый пустой вектор, мы вызываем функцию `Vec::new`, как показано в
+Листинге 8-1.
 
-<Listing number="8-1" caption="Creating a new, empty vector to hold values of type `i32`">
+<Listing number="8-1" caption="Создание нового пустого вектора для хранения значений типа `i32`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-01/src/main.rs:here}}
@@ -19,24 +19,24 @@ Listing 8-1.
 
 </Listing>
 
-Note that we added a type annotation here. Because we aren’t inserting any
-values into this vector, Rust doesn’t know what kind of elements we intend to
-store. This is an important point. Vectors are implemented using generics;
-we’ll cover how to use generics with your own types in Chapter 10. For now,
-know that the `Vec<T>` type provided by the standard library can hold any type.
-When we create a vector to hold a specific type, we can specify the type within
-angle brackets. In Listing 8-1, we’ve told Rust that the `Vec<T>` in `v` will
-hold elements of the `i32` type.
+Обратите внимание, что мы добавили аннотацию типа. Поскольку мы не вставляем никаких
+значений в этот вектор, Rust не знает, какие элементы мы собираемся
+хранить. Это важный момент. Векторы реализованы с использованием обобщений;
+мы рассмотрим, как использовать обобщения с вашими собственными типами, в Главе 10. А пока
+знайте, что тип `Vec<T>`, предоставляемый стандартной библиотекой, может хранить любой тип.
+Когда мы создаём вектор для хранения определённого типа, мы можем указать тип в
+угловых скобках. В Листинге 8-1 мы сказали Rust, что `Vec<T>` в `v` будет
+хранить элементы типа `i32`.
 
-More often, you’ll create a `Vec<T>` with initial values, and Rust will infer
-the type of value you want to store, so you rarely need to do this type
-annotation. Rust conveniently provides the `vec!` macro, which will create a
-new vector that holds the values you give it. Listing 8-2 creates a new
-`Vec<i32>` that holds the values `1`, `2`, and `3`. The integer type is `i32`
-because that’s the default integer type, as we discussed in the [“Data
-Types”][data-types]<!-- ignore --> section of Chapter 3.
+Чаще вы будете создавать `Vec<T>` с начальными значениями, и Rust выведет
+тип значения, которое вы хотите хранить, так что вам редко нужно будет указывать эту аннотацию
+типа. Rust удобно предоставляет макрос `vec!`, который создаёт
+новый вектор, содержащий переданные ему значения. Листинг 8-2 создаёт новый
+`Vec<i32>`, содержащий значения `1`, `2` и `3`. Целочисленный тип — `i32`,
+потому что это целочисленный тип по умолчанию, как мы обсуждали в разделе [“Типы
+данных”][data-types]<!-- ignore --> Главы 3.
 
-<Listing number="8-2" caption="Creating a new vector containing values">
+<Listing number="8-2" caption="Создание нового вектора, содержащего значения">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-02/src/main.rs:here}}
@@ -44,16 +44,16 @@ Types”][data-types]<!-- ignore --> section of Chapter 3.
 
 </Listing>
 
-Because we’ve given initial `i32` values, Rust can infer that the type of `v`
-is `Vec<i32>`, and the type annotation isn’t necessary. Next, we’ll look at how
-to modify a vector.
+Поскольку мы указали начальные значения `i32`, Rust может вывести, что тип `v`
+— `Vec<i32>`, и аннотация типа не нужна. Далее мы рассмотрим, как
+изменять вектор.
 
-### Updating a Vector
+### Обновление вектора
 
-To create a vector and then add elements to it, we can use the `push` method,
-as shown in Listing 8-3.
+Чтобы создать вектор и затем добавлять в него элементы, мы можем использовать метод `push`,
+как показано в Листинге 8-3.
 
-<Listing number="8-3" caption="Using the `push` method to add values to a vector">
+<Listing number="8-3" caption="Использование метода `push` для добавления значений в вектор">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-03/src/main.rs:here}}
@@ -61,21 +61,21 @@ as shown in Listing 8-3.
 
 </Listing>
 
-As with any variable, if we want to be able to change its value, we need to
-make it mutable using the `mut` keyword, as discussed in Chapter 3. The numbers
-we place inside are all of type `i32`, and Rust infers this from the data, so
-we don’t need the `Vec<i32>` annotation.
+Как и с любой переменной, если мы хотим иметь возможность изменять её значение, нам нужно
+сделать её изменяемой с помощью ключевого слова `mut`, как обсуждалось в Главе 3. Числа,
+которые мы помещаем внутрь, все имеют тип `i32`, и Rust выводит это из данных, так что
+нам не нужна аннотация `Vec<i32>`.
 
-### Reading Elements of Vectors
+### Чтение элементов вектора
 
-There are two ways to reference a value stored in a vector: via indexing or by
-using the `get` method. In the following examples, we’ve annotated the types of
-the values that are returned from these functions for extra clarity.
+Есть два способа сослаться на значение, хранящееся в векторе: через индексацию или с помощью
+метода `get`. В следующих примерах мы аннотировали типы
+значений, возвращаемых этими функциями, для большей ясности.
 
-Listing 8-4 shows both methods of accessing a value in a vector, with indexing
-syntax and the `get` method.
+Листинг 8-4 показывает оба метода доступа к значению в векторе: с помощью синтаксиса
+индексации и метода `get`.
 
-<Listing number="8-4" caption="Using indexing syntax and using the `get` method to access an item in a vector">
+<Listing number="8-4" caption="Использование синтаксиса индексации и метода `get` для доступа к элементу в векторе">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-04/src/main.rs:here}}
@@ -83,19 +83,19 @@ syntax and the `get` method.
 
 </Listing>
 
-Note a few details here. We use the index value of `2` to get the third element
-because vectors are indexed by number, starting at zero. Using `&` and `[]`
-gives us a reference to the element at the index value. When we use the `get`
-method with the index passed as an argument, we get an `Option<&T>` that we can
-use with `match`.
+Обратите внимание на несколько деталей. Мы используем значение индекса `2` для получения третьего элемента,
+потому что векторы индексируются по номерам, начиная с нуля. Использование `&` и `[]`
+даёт нам ссылку на элемент по указанному индексу. Когда мы используем метод
+`get` с переданным индексом в качестве аргумента, мы получаем `Option<&T>`, который можно
+использовать с `match`.
 
-Rust provides these two ways to reference an element so that you can choose how
-the program behaves when you try to use an index value outside the range of
-existing elements. As an example, let’s see what happens when we have a vector
-of five elements and then we try to access an element at index 100 with each
-technique, as shown in Listing 8-5.
+Rust предоставляет эти два способа ссылаться на элемент, чтобы вы могли выбрать, как
+программа будет себя вести, когда вы попытаетесь использовать значение индекса за пределами
+существующих элементов. В качестве примера давайте посмотрим, что происходит, когда у нас есть вектор
+из пяти элементов, и мы пытаемся получить доступ к элементу с индексом 100 с помощью каждого
+метода, как показано в Листинге 8-5.
 
-<Listing number="8-5" caption="Attempting to access the element at index 100 in a vector containing five elements">
+<Listing number="8-5" caption="Попытка доступа к элементу с индексом 100 в векторе, содержащем пять элементов">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-05/src/main.rs:here}}
@@ -103,32 +103,32 @@ technique, as shown in Listing 8-5.
 
 </Listing>
 
-When we run this code, the first `[]` method will cause the program to panic
-because it references a nonexistent element. This method is best used when you
-want your program to crash if there’s an attempt to access an element past the
-end of the vector.
+Когда мы запускаем этот код, первый метод `[]` вызовет панику программы,
+потому что он ссылается на несуществующий элемент. Этот метод лучше всего использовать, когда
+вы хотите, чтобы ваша программа аварийно завершалась при попытке доступа к элементу за
+пределами вектора.
 
-When the `get` method is passed an index that is outside the vector, it returns
-`None` without panicking. You would use this method if accessing an element
-beyond the range of the vector may happen occasionally under normal
-circumstances. Your code will then have logic to handle having either
-`Some(&element)` or `None`, as discussed in Chapter 6. For example, the index
-could be coming from a person entering a number. If they accidentally enter a
-number that’s too large and the program gets a `None` value, you could tell the
-user how many items are in the current vector and give them another chance to
-enter a valid value. That would be more user-friendly than crashing the program
-due to a typo!
+Когда методу `get` передаётся индекс, выходящий за пределы вектора, он возвращает
+`None` без паники. Вы бы использовали этот метод, если доступ к элементу
+за пределами диапазона вектора может иногда происходить при нормальных
+обстоятельствах. Ваш код будет иметь логику для обработки либо
+`Some(&element)`, либо `None`, как обсуждалось в Главе 6. Например, индекс
+может быть получен от человека, вводящего число. Если он случайно введёт
+слишком большое число и программа получит значение `None`, вы могли бы сообщить
+пользователю, сколько элементов в текущем векторе, и дать ему ещё один шанс
+ввести допустимое значение. Это было бы более удобно для пользователя, чем аварийное завершение программы
+из-за опечатки!
 
-When the program has a valid reference, the borrow checker enforces the
-ownership and borrowing rules (covered in Chapter 4) to ensure that this
-reference and any other references to the contents of the vector remain valid.
-Recall the rule that states you can’t have mutable and immutable references in
-the same scope. That rule applies in Listing 8-6, where we hold an immutable
-reference to the first element in a vector and try to add an element to the
-end. This program won’t work if we also try to refer to that element later in
-the function.
+Когда у программы есть допустимая ссылка, проверщик заимствований обеспечивает соблюдение
+правил владения и заимствования (рассмотренных в Главе 4), чтобы гарантировать, что эта
+ссылка и любые другие ссылки на содержимое вектора остаются действительными.
+Вспомните правило, которое гласит, что вы не можете иметь изменяемые и неизменяемые ссылки в
+одной области видимости. Это правило применяется в Листинге 8-6, где мы храним неизменяемую
+ссылку на первый элемент вектора и пытаемся добавить элемент в
+конец. Эта программа не будет работать, если мы также попытаемся сослаться на этот элемент позже в
+функции.
 
-<Listing number="8-6" caption="Attempting to add an element to a vector while holding a reference to an item">
+<Listing number="8-6" caption="Попытка добавить элемент в вектор, удерживая ссылку на элемент">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-06/src/main.rs:here}}
@@ -136,33 +136,33 @@ the function.
 
 </Listing>
 
-Compiling this code will result in this error:
+Компиляция этого кода приведёт к следующей ошибке:
 
 ```console
 {{#include ../listings/ch08-common-collections/listing-08-06/output.txt}}
 ```
 
-The code in Listing 8-6 might look like it should work: Why should a reference
-to the first element care about changes at the end of the vector? This error is
-due to the way vectors work: Because vectors put the values next to each other
-in memory, adding a new element onto the end of the vector might require
-allocating new memory and copying the old elements to the new space, if there
-isn’t enough room to put all the elements next to each other where the vector
-is currently stored. In that case, the reference to the first element would be
-pointing to deallocated memory. The borrowing rules prevent programs from
-ending up in that situation.
+Код в Листинге 8-6 может выглядеть так, как будто он должен работать: почему ссылка
+на первый элемент должна заботиться об изменениях в конце вектора? Эта ошибка связана
+с тем, как работают векторы: поскольку векторы размещают значения рядом друг с другом
+в памяти, добавление нового элемента в конец вектора может потребовать
+выделения новой памяти и копирования старых элементов в новое пространство, если
+недостаточно места для размещения всех элементов рядом друг с другом там, где вектор
+находится в данный момент. В этом случае ссылка на первый элемент будет
+указывать на освобождённую память. Правила заимствования предотвращают попадание программ
+в такую ситуацию.
 
-> Note: For more on the implementation details of the `Vec<T>` type, see [“The
+> Примечание: Для получения дополнительной информации о деталях реализации типа `Vec<T>` см. [“The
 > Rustonomicon”][nomicon].
 
-### Iterating Over the Values in a Vector
+### Перебор значений в векторе
 
-To access each element in a vector in turn, we would iterate through all of the
-elements rather than use indices to access one at a time. Listing 8-7 shows how
-to use a `for` loop to get immutable references to each element in a vector of
-`i32` values and print them.
+Чтобы получить доступ к каждому элементу в векторе по очереди, мы можем перебирать все
+элементы, а не использовать индексы для доступа по одному. Листинг 8-7 показывает, как
+использовать цикл `for` для получения неизменяемых ссылок на каждый элемент в векторе
+значений `i32` и их вывода.
 
-<Listing number="8-7" caption="Printing each element in a vector by iterating over the elements using a `for` loop">
+<Listing number="8-7" caption="Вывод каждого элемента вектора путём перебора элементов с помощью цикла `for`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-07/src/main.rs:here}}
@@ -170,13 +170,13 @@ to use a `for` loop to get immutable references to each element in a vector of
 
 </Listing>
 
-To read the number that `i` refers to, we have to use the `*` dereference operator to get to the value in `i` before we can add 1 to it, as covered in ["Dereferencing a Pointer Accesses Its Data"][deref].
+Чтобы прочитать число, на которое ссылается `i`, мы должны использовать оператор разыменования `*`, чтобы получить значение в `i`, прежде чем мы сможем добавить к нему 1, как описано в [“Разыменование указателя для доступа к его данным”][deref].
 
-We can also iterate over mutable references to each element in a mutable vector
-in order to make changes to all the elements. The `for` loop in Listing 8-8
-will add `50` to each element.
+Мы также можем перебирать изменяемые ссылки на каждый элемент в изменяемом векторе,
+чтобы вносить изменения во все элементы. Цикл `for` в Листинге 8-8
+добавит `50` к каждому элементу.
 
-<Listing number="8-8" caption="Iterating over mutable references to elements in a vector">
+<Listing number="8-8" caption="Перебор изменяемых ссылок на элементы вектора">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-08/src/main.rs:here}}
@@ -184,15 +184,15 @@ will add `50` to each element.
 
 </Listing>
 
-To change the value that the mutable reference refers to, we again use the `*` dereference operator to get to the value in `i` before we can use the `+=` operator. 
+Чтобы изменить значение, на которое ссылается изменяемая ссылка, мы снова используем оператор разыменования `*`, чтобы получить значение в `i`, прежде чем мы сможем использовать оператор `+=`.
 
 {{#quiz ../quizzes/ch08-01-vec-sec1.toml}}
 
-### Safely Using Iterators
+### Безопасное использование итераторов
 
-We will discuss more about how iterators work in Chapter 13.2 ["Processing a Series of Items with Iterators"](ch13-02-iterators.html).
-For now, one important detail is that iterators contain a pointer to data within the vector. We can see how
-iterators work by desugaring a for-loop into the corresponding method calls of [`Vec::iter`] and [`Iterator::next`]:
+Мы обсудим подробнее, как работают итераторы, в Главе 13.2 ["Обработка серии элементов с помощью итераторов"](ch13-02-iterators.html).
+А пока одна важная деталь: итераторы содержат указатель на данные внутри вектора. Мы можем увидеть, как
+работают итераторы, развернув цикл for в соответствующие вызовы методов [`Vec::iter`] и [`Iterator::next`]:
 
 ```aquascope,interpreter,horizontal
 #fn main() {
@@ -205,11 +205,11 @@ let end: Option<&i32>       = iter.next();`[]`
 #}
 ```
 
-Observe that the iterator `iter` is a pointer that moves through each element of the vector. The `next` method advances
-the iterator and returns an optional reference to the previous element, either `Some` (which we unwrap) or `None` at the end of the vector.
+Обратите внимание, что итератор `iter` — это указатель, который перемещается по каждому элементу вектора. Метод `next` продвигает
+итератор и возвращает опциональную ссылку на предыдущий элемент: либо `Some` (который мы разворачиваем через unwrap), либо `None` в конце вектора.
 
-This detail is relevant to safely using vectors. For example, say we wanted to duplicate a vector in-place, such as `[1, 2]` becoming `[1, 2, 1, 2]`.
-A naive implementation might look like this, annotated with the permissions inferred by the compiler:
+Эта деталь важна для безопасного использования векторов. Например, предположим, мы хотим продублировать вектор на месте, чтобы `[1, 2]` стал `[1, 2, 1, 2]`.
+Наивная реализация может выглядеть так, с аннотациями разрешений, выведенными компилятором:
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 fn dup_in_place(v: &mut Vec<i32>) {
@@ -219,7 +219,7 @@ fn dup_in_place(v: &mut Vec<i32>) {
 }
 ```
 
-Notice that `v.iter()` removes the @Perm{write} permission from `*v`. Therefore the `v.push(..)` operation is missing the expected @Perm{write} permission. The Rust compiler will reject this program with a corresponding error message:
+Обратите внимание, что `v.iter()` удаляет разрешение @Perm{write} из `*v`. Поэтому операция `v.push(..)` не имеет ожидаемого разрешения @Perm{write}. Компилятор Rust отклонит эту программу с соответствующим сообщением об ошибке:
 
 ```text
 error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable
@@ -234,7 +234,7 @@ error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immut
   |         ^^^^^^^^^^^^^^ mutable borrow occurs here
 ```
 
-As we discussed in Chapter 4, the safety issue beneath this error is reading deallocated memory. As soon as `v.push(1)` happens, the vector will reallocate its contents and invalidate the iterator's pointer. So to use iterators safely, Rust does not allow you to add or remove elements from the vector during iteration.
+Как мы обсуждали в Главе 4, проблема безопасности, скрывающаяся за этой ошибкой, — это чтение освобождённой памяти. Как только происходит `v.push(1)`, вектор перераспределяет своё содержимое и делает недействительным указатель итератора. Поэтому, чтобы безопасно использовать итераторы, Rust не позволяет добавлять или удалять элементы из вектора во время итерации.
 
 <!-- TODO: add loop support and make this diagram look reasonable -->
 <!-- ```aquascope,interpreter,shouldFail,horizontal
@@ -249,7 +249,7 @@ fn main() {
 }
 ``` -->
 
-One way to iterate over a vector without using a pointer is with a range, like we used for string slices in [Chapter 4.4](ch04-04-slices.html#range-syntax). For example, the range `0 .. v.len()` is an iterator over all indices of a vector `v`, as seen here:
+Один из способов перебора вектора без использования указателя — это диапазон, как мы использовали для срезов строк в [Главе 4.4](ch04-04-slices.html#range-syntax). Например, диапазон `0 .. v.len()` — это итератор по всем индексам вектора `v`, как показано здесь:
 
 ```aquascope,interpreter,horizontal
 #fn main() {
@@ -261,22 +261,22 @@ let n1: &i32               = &v[i1];`[]`
 #}
 ```
 
-### Using an Enum to Store Multiple Types
+### Использование перечисления для хранения нескольких типов
 
-Vectors can only store values that are of the same type. This can be
-inconvenient; there are definitely use cases for needing to store a list of
-items of different types. Fortunately, the variants of an enum are defined
-under the same enum type, so when we need one type to represent elements of
-different types, we can define and use an enum!
+Векторы могут хранить только значения одного типа. Это может быть
+неудобно; определённо есть случаи использования, когда необходимо хранить список
+элементов разных типов. К счастью, варианты перечисления определяются
+в рамках одного и того же типа перечисления, поэтому, когда нам нужен один тип для представления элементов
+разных типов, мы можем определить и использовать перечисление!
 
-For example, say we want to get values from a row in a spreadsheet in which
-some of the columns in the row contain integers, some floating-point numbers,
-and some strings. We can define an enum whose variants will hold the different
-value types, and all the enum variants will be considered the same type: that
-of the enum. Then, we can create a vector to hold that enum and so, ultimately,
-hold different types. We’ve demonstrated this in Listing 8-9.
+Например, предположим, мы хотим получить значения из строки в электронной таблице, в которой
+некоторые столбцы строки содержат целые числа, некоторые — числа с плавающей запятой,
+а некоторые — строки. Мы можем определить перечисление, варианты которого будут содержать разные
+типы значений, и все варианты перечисления будут считаться одним и тем же типом:
+типом перечисления. Затем мы можем создать вектор для хранения этого перечисления и, в конечном счёте,
+хранить разные типы. Мы продемонстрировали это в Листинге 8-9.
 
-<Listing number="8-9" caption="Defining an enum to store values of different types in one vector">
+<Listing number="8-9" caption="Определение перечисления для хранения значений разных типов в одном векторе">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-09/src/main.rs:here}}
@@ -284,29 +284,29 @@ hold different types. We’ve demonstrated this in Listing 8-9.
 
 </Listing>
 
-Rust needs to know what types will be in the vector at compile time so that it
-knows exactly how much memory on the heap will be needed to store each element.
-We must also be explicit about what types are allowed in this vector. If Rust
-allowed a vector to hold any type, there would be a chance that one or more of
-the types would cause errors with the operations performed on the elements of
-the vector. Using an enum plus a `match` expression means that Rust will ensure
-at compile time that every possible case is handled, as discussed in Chapter 6.
+Rust должен знать, какие типы будут в векторе во время компиляции, чтобы
+точно знать, сколько памяти в куче потребуется для хранения каждого элемента.
+Мы также должны явно указать, какие типы разрешены в этом векторе. Если бы Rust
+позволил вектору хранить любой тип, существовала бы вероятность, что один или несколько
+типов вызовут ошибки при выполнении операций над элементами
+вектора. Использование перечисления вместе с выражением `match` означает, что Rust гарантирует
+во время компиляции, что каждый возможный случай будет обработан, как обсуждалось в Главе 6.
 
-If you don’t know the exhaustive set of types a program will get at runtime to
-store in a vector, the enum technique won’t work. Instead, you can use a trait
-object, which we’ll cover in Chapter 18.
+Если вы не знаете исчерпывающий набор типов, которые программа получит во время выполнения для
+хранения в векторе, техника с перечислением не сработает. Вместо этого вы можете использовать объект
+типажа (trait object), который мы рассмотрим в Главе 18.
 
-Now that we’ve discussed some of the most common ways to use vectors, be sure
-to review [the API documentation][vec-api]<!-- ignore --> for all of the many
-useful methods defined on `Vec<T>` by the standard library. For example, in
-addition to `push`, a `pop` method removes and returns the last element.
+Теперь, когда мы обсудили некоторые из наиболее распространённых способов использования векторов, обязательно
+просмотрите [документацию API][vec-api]<!-- ignore --> для всех множества
+полезных методов, определённых для `Vec<T>` стандартной библиотекой. Например, в
+дополнение к `push`, метод `pop` удаляет и возвращает последний элемент.
 
-### Dropping a Vector Drops Its Elements
+### Удаление вектора удаляет его элементы
 
-Like any other `struct`, a vector is freed when it goes out of scope, as
-annotated in Listing 8-10.
+Как и любой другой `struct`, вектор освобождается, когда выходит из области видимости, как
+аннотировано в Листинге 8-10.
 
-<Listing number="8-10" caption="Showing where the vector and its elements are dropped">
+<Listing number="8-10" caption="Показано, где вектор и его элементы удаляются">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-10/src/main.rs:here}}
@@ -314,12 +314,11 @@ annotated in Listing 8-10.
 
 </Listing>
 
-When the vector gets dropped, all of its contents are also dropped, meaning the
-integers it holds will be cleaned up. The borrow checker ensures that any
-references to contents of a vector are only used while the vector itself is
-valid.
+Когда вектор удаляется, всё его содержимое также удаляется, то есть целые числа,
+которые он содержит, будут очищены. Проверщик заимствований гарантирует, что любые
+ссылки на содержимое вектора используются только тогда, когда сам вектор действителен.
 
-Let’s move on to the next collection type: `String`!
+Давайте перейдём к следующему типу коллекции: `String`!
 
 {{#quiz ../quizzes/ch08-01-vec-sec2.toml}}
 

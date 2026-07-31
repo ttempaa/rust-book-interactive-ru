@@ -1,20 +1,19 @@
-## Ownership Inventory #1
+## Инвентаризация владения #1
 
-The Ownership Inventory is a series of quizzes that check your understanding of ownership in real-world scenarios. These scenarios are inspired by common StackOverflow questions about Rust. You can use these questions to test how well you understand ownership so far.
+Инвентаризация владения — это серия викторин, которые проверяют ваше понимание владения в реальных сценариях. Эти сценарии вдохновлены распространёнными вопросами о Rust на StackOverflow. Вы можете использовать эти вопросы, чтобы проверить, насколько хорошо вы понимаете владение на данный момент.
 
-### A new technology: the in-browser IDE
+### Новая технология: IDE в браузере
 
-These questions will involve Rust programs which use functions you haven't seen before. Therefore we will use an experimental technology that supports IDE features in the browser. The IDE lets you get information about unfamiliar functions and types. For example, try doing the following actions in the program below:
+Эти вопросы будут включать программы на Rust, которые используют функции, которых вы раньше не видели. Поэтому мы будем использовать экспериментальную технологию, которая поддерживает возможности IDE в браузере. IDE позволяет вам получать информацию о незнакомых функциях и типах. Например, попробуйте выполнить следующие действия в программе ниже:
 
-* Hover your mouse over `replace` to see its type and description.
-* Hover your mouse over `s2` to see its inferred type.
+* Наведите курсор мыши на `replace`, чтобы увидеть его тип и описание.
+* Наведите курсор мыши на `s2`, чтобы увидеть его выведенный тип.
 
 ---------
 
-
 <pre>
 <code class="ide">
-/// Turns a string into a far more exciting string
+/// Превращает строку в гораздо более захватывающую строку
 fn make_exciting(s: &str) -> String {
   let s2 = s.replace(".", "!");
   let s3 = s2.replace("?", "‽");
@@ -25,16 +24,16 @@ fn make_exciting(s: &str) -> String {
 
 ---------
 
-A few important caveats about this experimental technology:
+Несколько важных замечаний об этой экспериментальной технологии:
 
-**PLATFORM COMPATIBILITY:** the in-browser IDE does not work on touch-screens. The in-browser IDE has only been tested to work on Google Chrome 109 and Firefox 107. It might not work in older versions of Safari.
+**СОВМЕСТИМОСТЬ С ПЛАТФОРМАМИ:** IDE в браузере не работает на сенсорных экранах. IDE в браузере была протестирована только в Google Chrome 109 и Firefox 107. Она может не работать в старых версиях Safari.
 
-**MEMORY USAGE:** the in-browser IDE uses a [WebAssembly](https://rustwasm.github.io/book/) build of [rust-analyzer](https://github.com/rust-lang/rust-analyzer), which can take up a fair amount of memory. Each instance of the IDE appears to take around ~300 MB. (Note: we have also received some reports of >10GB memory usage.)
+**ИСПОЛЬЗОВАНИЕ ПАМЯТИ:** IDE в браузере использует [WebAssembly](https://rustwasm.github.io/book/) сборку [rust-analyzer](https://github.com/rust-lang/rust-analyzer), которая может потреблять значительный объём памяти. Каждый экземпляр IDE занимает около ~300 МБ. (Примечание: мы также получали сообщения об использовании памяти >10 ГБ.)
 
-**SCROLLING:** the in-browser IDE will "eat" your cursor if your cursor intersects with the editor while scrolling. If you're having trouble scrolling the page, try moving your cursor onto the rightmost scrollbar.
+**ПРОКРУТКА:** IDE в браузере будет «съедать» ваш курсор, если ваш курсор пересекается с редактором во время прокрутки. Если у вас возникли проблемы с прокруткой страницы, попробуйте переместить курсор на самую правую полосу прокрутки.
 
-**LOAD TIMES:** the IDE may take up to 15 seconds to initialize for a new program. It will say "Loading..." as you interact with code in the editor.
+**ВРЕМЯ ЗАГРУЗКИ:** IDE может потребоваться до 15 секунд для инициализации новой программы. При взаимодействии с кодом в редакторе будет отображаться «Loading...».
 
-### The Quiz
+### Викторина
 
 {{#quiz ../quizzes/ch06-04-inventory.toml}}

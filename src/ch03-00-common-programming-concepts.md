@@ -1,23 +1,11 @@
-# Common Programming Concepts
+# Общие концепции программирования
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+В этой главе рассматриваются концепции, присутствующие почти в каждом языке программирования, и то, как они работают в Rust. В основе большинства языков программирования есть много общего. Все концепции, представленные в этой главе, не являются уникальными для Rust, но мы обсудим их в контексте Rust и разъясним правила использования этих концепций.
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+В частности, вы изучите переменные, основные типы, функции, комментарии и управляющие конструкции. Эти фундаментальные понятия будут присутствовать в каждой программе на Rust, и их изучение на раннем этапе даст вам прочную основу для начала работы.
 
-> #### Keywords
+> #### Ключевые слова
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> В языке Rust, как и в других языках, есть набор _ключевых слов_, зарезервированных только для использования в языке. Помните, что нельзя использовать эти слова в качестве имён переменных или функций. Большинство ключевых слов имеют специальное назначение, и вы будете использовать их для выполнения различных задач в своих программах на Rust; некоторые из них сейчас не имеют функционального назначения, но зарезервированы для функциональности, которая может быть добавлена в Rust в будущем. Список ключевых слов вы можете найти в [Приложении A][appendix_a]<!-- ignore -->.
 
 [appendix_a]: appendix-01-keywords.md

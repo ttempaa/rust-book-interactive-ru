@@ -1,28 +1,16 @@
-
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="yielding"></a>
 
-### Yielding Control to the Runtime
+### Передача управления среде выполнения
 
-Recall from the [“Our First Async Program”][async-program]<!-- ignore -->
-section that at each await point, Rust gives a runtime a chance to pause the
-task and switch to another one if the future being awaited isn’t ready. The
-inverse is also true: Rust _only_ pauses async blocks and hands control back to
-a runtime at an await point. Everything between await points is synchronous.
+Напомним из раздела [«Наша первая асинхронная программа»][async-program], что в каждой точке ожидания Rust даёт среде выполнения шанс приостановить задачу и переключиться на другую, если ожидаемый фьючерс не готов. Обратное также верно: Rust _только_ приостанавливает async-блоки и передаёт управление обратно среде выполнения в точке ожидания. Всё между точками ожидания является синхронным.
 
-That means if you do a bunch of work in an async block without an await point,
-that future will block any other futures from making progress. You may sometimes
-hear this referred to as one future _starving_ other futures. In some cases,
-that may not be a big deal. However, if you are doing some kind of expensive
-setup or long-running work, or if you have a future that will keep doing some
-particular task indefinitely, you’ll need to think about when and where to hand
-control back to the runtime.
+Это означает, что если вы выполняете много работы в async-блоке без точки ожидания, этот фьючерс будет блокировать продвижение других фьючерсов. Вы иногда можете слышать, как это называют _голоданием (starving)_ одного фьючерса другими. В некоторых случаях это может не иметь большого значения. Однако, если вы выполняете какую-то дорогостоящую настройку или длительную работу, или если у вас есть фьючерс, который будет бесконечно выполнять определённую задачу, вам нужно подумать о том, когда и где передавать управление обратно среде выполнения.
 
-Let’s simulate a long-running operation to illustrate the starvation problem,
-then explore how to solve it. Listing 17-14 introduces a `slow` function.
+Давайте смоделируем длительную операцию, чтобы проиллюстрировать проблему голодания, а затем изучим, как её решить. Листинг 17-14 представляет функцию `slow`.
 
-<Listing number="17-14" caption="Using `thread::sleep` to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-14" caption="Использование `thread::sleep` для имитации медленных операций" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-14/src/main.rs:slow}}
@@ -30,15 +18,11 @@ then explore how to solve it. Listing 17-14 introduces a `slow` function.
 
 </Listing>
 
-This code uses `std::thread::sleep` instead of `trpl::sleep` so that calling
-`slow` will block the current thread for some number of milliseconds. We can
-use `slow` to stand in for real-world operations that are both long-running and
-blocking.
+Этот код использует `std::thread::sleep` вместо `trpl::sleep`, чтобы вызов `slow` блокировал текущий поток на некоторое количество миллисекунд. Мы можем использовать `slow` для имитации реальных операций, которые являются как длительными, так и блокирующими.
 
-In Listing 17-15, we use `slow` to emulate doing this kind of CPU-bound work in
-a pair of futures.
+В Листинге 17-15 мы используем `slow` для имитации выполнения такого рода CPU-связанной работы в паре фьючерсов.
 
-<Listing number="17-15" caption="Calling the `slow` function to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-15" caption="Вызов функции `slow` для имитации медленных операций" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-15/src/main.rs:slow-futures}}
@@ -46,8 +30,7 @@ a pair of futures.
 
 </Listing>
 
-Each future hands control back to the runtime only _after_ carrying out a bunch
-of slow operations. If you run this code, you will see this output:
+Каждый фьючерс передаёт управление обратно среде выполнения только _после_ выполнения набора медленных операций. Если вы запустите этот код, вы увидите следующий вывод:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-15/
@@ -68,22 +51,11 @@ copy just the output
 'a' finished.
 ```
 
-As with Listing 17-5 where we used `trpl::select` to race futures fetching two
-URLs, `select` still finishes as soon as `a` is done. There’s no interleaving
-between the calls to `slow` in the two futures, though. The `a` future does all
-of its work until the `trpl::sleep` call is awaited, then the `b` future does
-all of its work until its own `trpl::sleep` call is awaited, and finally the
-`a` future completes. To allow both futures to make progress between their slow
-tasks, we need await points so we can hand control back to the runtime. That
-means we need something we can await!
+Как и в Листинге 17-5, где мы использовали `trpl::select` для соревнования фьючерсов, загружающих два URL, `select` всё равно завершается, как только `a` заканчивает. Однако нет чередования между вызовами `slow` в двух фьючерсах. Фьючерс `a` выполняет всю свою работу до тех пор, пока не будет ожидаться вызов `trpl::sleep`, затем фьючерс `b` выполняет всю свою работу до тех пор, пока не будет ожидаться его собственный вызов `trpl::sleep`, и, наконец, фьючерс `a` завершается. Чтобы позволить обоим фьючерсам продвигаться между их медленными задачами, нам нужны точки ожидания, чтобы мы могли передать управление обратно среде выполнения. Это означает, что нам нужно то, что мы можем ожидать!
 
-We can already see this kind of handoff happening in Listing 17-15: if we
-removed the `trpl::sleep` at the end of the `a` future, it would complete
-without the `b` future running _at all_. Let’s try using the `trpl::sleep`
-function as a starting point for letting operations switch off making progress,
-as shown in Listing 17-16.
+Мы уже можем видеть такой вид передачи управления в Листинге 17-15: если бы мы удалили `trpl::sleep` в конце фьючерса `a`, он завершился бы без выполнения фьючерса `b` _вообще_. Давайте попробуем использовать функцию `trpl::sleep` в качестве отправной точки для переключения операций, как показано в Листинге 17-16.
 
-<Listing number="17-16" caption="Using `trpl::sleep` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-16" caption="Использование `trpl::sleep`, чтобы позволить операциям переключаться" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-16/src/main.rs:here}}
@@ -91,8 +63,7 @@ as shown in Listing 17-16.
 
 </Listing>
 
-We’ve added `trpl::sleep` calls with await points between each call to `slow`.
-Now the two futures’ work is interleaved:
+Мы добавили вызовы `trpl::sleep` с точками ожидания между каждым вызовом `slow`. Теперь работа двух фьючерсов чередуется:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-16
@@ -112,18 +83,11 @@ copy just the output
 'a' finished.
 ```
 
-The `a` future still runs for a bit before handing off control to `b`, because
-it calls `slow` before ever calling `trpl::sleep`, but after that the futures
-swap back and forth each time one of them hits an await point. In this case, we
-have done that after every call to `slow`, but we could break up the work in
-whatever way makes the most sense to us.
+Фьючерс `a` всё ещё работает некоторое время, прежде чем передать управление `b`, потому что он вызывает `slow` до вызова `trpl::sleep`, но после этого фьючерсы переключаются каждый раз, когда один из них достигает точки ожидания. В этом случае мы сделали это после каждого вызова `slow`, но мы можем разбить работу любым наиболее подходящим для нас способом.
 
-We don’t really want to _sleep_ here, though: we want to make progress as fast
-as we can. We just need to hand back control to the runtime. We can do that
-directly, using the `trpl::yield_now` function. In Listing 17-17, we replace
-all those `trpl::sleep` calls with `trpl::yield_now`.
+Однако мы не хотим здесь _спать_; мы хотим продвигаться так быстро, как только можем. Нам просто нужно передать управление обратно среде выполнения. Мы можем сделать это напрямую, используя функцию `trpl::yield_now`. В Листинге 17-17 мы заменяем все вызовы `trpl::sleep` на `trpl::yield_now`.
 
-<Listing number="17-17" caption="Using `yield_now` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-17" caption="Использование `yield_now`, чтобы позволить операциям переключаться" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-17/src/main.rs:yields}}
@@ -131,42 +95,19 @@ all those `trpl::sleep` calls with `trpl::yield_now`.
 
 </Listing>
 
-This code is both clearer about the actual intent and can be significantly
-faster than using `sleep`, because timers such as the one used by `sleep` often
-have limits on how granular they can be. The version of `sleep` we are using,
-for example, will always sleep for at least a millisecond, even if we pass it a
-`Duration` of one nanosecond. Again, modern computers are _fast_: they can do a
-lot in one millisecond!
+Этот код более ясно выражает фактическое намерение и может быть значительно быстрее, чем использование `sleep`, потому что таймеры, такие как используемый `sleep`, часто имеют ограничения на то, насколько детализированными они могут быть. Версия `sleep`, которую мы используем, например, всегда будет спать как минимум одну миллисекунду, даже если мы передадим ей `Duration` в одну наносекунду. И снова современные компьютеры _быстры_: они могут сделать многое за одну миллисекунду!
 
-This means that async can be useful even for compute-bound tasks, depending on
-what else your program is doing, because it provides a useful tool for
-structuring the relationships between different parts of the program (but at a
-cost of the overhead of the async state machine). This is a form of
-_cooperative multitasking_, where each future has the power to determine when
-it hands over control via await points. Each future therefore also has the
-responsibility to avoid blocking for too long. In some Rust-based embedded
-operating systems, this is the _only_ kind of multitasking!
+Это означает, что async может быть полезен даже для вычислительно-затратных задач, в зависимости от того, что ещё делает ваша программа, поскольку он предоставляет полезный инструмент для структурирования отношений между различными частями программы (но ценой накладных расходов асинхронного конечного автомата). Это форма _кооперативной многозадачности_, где каждый фьючерс имеет возможность определять, когда он передаёт управление через точки ожидания. Таким образом, каждый фьючерс также несёт ответственность за то, чтобы не блокироваться слишком долго. В некоторых операционных системах для встраиваемых систем на Rust это _единственный_ вид многозадачности!
 
-In real-world code, you won’t usually be alternating function calls with await
-points on every single line, of course. While yielding control in this way is
-relatively inexpensive, it’s not free. In many cases, trying to break up a
-compute-bound task might make it significantly slower, so sometimes it’s better
-for _overall_ performance to let an operation block briefly. Always
-measure to see what your code’s actual performance bottlenecks are. The
-underlying dynamic is important to keep in mind, though, if you _are_ seeing a
-lot of work happening in serial that you expected to happen concurrently!
+В реальном коде вы, конечно, не будете обычно чередовать вызовы функций с точками ожидания на каждой строке. Хотя передача управления таким образом относительно недорога, она не бесплатна. Во многих случаях попытка разбить вычислительно-затратную задачу может сделать её значительно медленнее, поэтому иногда для _общей_ производительности лучше позволить операции кратковременно блокироваться. Всегда измеряйте, чтобы увидеть, каковы реальные узкие места производительности вашего кода. Однако важно помнить о базовой динамике, если вы _видите_ много последовательной работы там, где ожидали конкурентной!
 
-### Building Our Own Async Abstractions
+### Создание собственных асинхронных абстракций
 
-We can also compose futures together to create new patterns. For example, we can
-build a `timeout` function with async building blocks we already have. When
-we’re done, the result will be another building block we could use to create
-still more async abstractions.
+Мы также можем комбинировать фьючерсы для создания новых шаблонов. Например, мы можем построить функцию `timeout` с помощью уже имеющихся асинхронных строительных блоков. Когда мы закончим, результатом будет ещё один строительный блок, который мы могли бы использовать для создания ещё более сложных асинхронных абстракций.
 
-Listing 17-18 shows how we would expect this `timeout` to work with a slow
-future.
+Листинг 17-18 показывает, как мы ожидаем, что этот `timeout` будет работать с медленным фьючерсом.
 
-<Listing number="17-18" caption="Using our imagined `timeout` to run a slow operation with a time limit" file-name="src/main.rs">
+<Listing number="17-18" caption="Использование нашего воображаемого `timeout` для выполнения медленной операции с ограничением по времени" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-18/src/main.rs:here}}
@@ -174,23 +115,18 @@ future.
 
 </Listing>
 
-Let’s implement this! To begin, let’s think about the API for `timeout`:
+Давайте реализуем это! Для начала подумаем об API для `timeout`:
 
-- It needs to be an async function itself so we can await it.
-- Its first parameter should be a future to run. We can make it generic to allow
-  it to work with any future.
-- Its second parameter will be the maximum time to wait. If we use a `Duration`,
-  that will make it easy to pass along to `trpl::sleep`.
-- It should return a `Result`. If the future completes successfully, the
-  `Result` will be `Ok` with the value produced by the future. If the timeout
-  elapses first, the `Result` will be `Err` with the duration that the timeout
-  waited for.
+- Он сам должен быть асинхронной функцией, чтобы мы могли его ожидать.
+- Его первый параметр должен быть фьючерсом для выполнения. Мы можем сделать его обобщённым, чтобы он работал с любым фьючерсом.
+- Его второй параметр будет максимальным временем ожидания. Если мы используем `Duration`, это позволит легко передать его в `trpl::sleep`.
+- Он должен возвращать `Result`. Если фьючерс завершается успешно, `Result` будет `Ok` со значением, произведённым фьючерсом. Если сначала истекает время, `Result` будет `Err` с длительностью, которую ожидал таймаут.
 
-Listing 17-19 shows this declaration.
+Листинг 17-19 показывает это объявление.
 
 <!-- This is not tested because it intentionally does not compile. -->
 
-<Listing number="17-19" caption="Defining the signature of `timeout`" file-name="src/main.rs">
+<Listing number="17-19" caption="Определение сигнатуры `timeout`" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-19/src/main.rs:declaration}}
@@ -198,15 +134,11 @@ Listing 17-19 shows this declaration.
 
 </Listing>
 
-That satisfies our goals for the types. Now let’s think about the _behavior_ we
-need: we want to race the future passed in against the duration. We can use
-`trpl::sleep` to make a timer future from the duration, and use `trpl::select`
-to run that timer with the future the caller passes in.
+Это удовлетворяет нашим целям в отношении типов. Теперь подумаем о _поведении_, которое нам нужно: мы хотим соревновать переданный фьючерс с длительностью. Мы можем использовать `trpl::sleep` для создания фьючерса таймера из длительности и использовать `trpl::select` для запуска этого таймера вместе с фьючерсом, переданным вызывающим кодом.
 
-In Listing 17-20, we implement `timeout` by matching on the result of awaiting
-`trpl::select`.
+В Листинге 17-20 мы реализуем `timeout`, сопоставляя результат ожидания `trpl::select`.
 
-<Listing number="17-20" caption="Defining `timeout` with `select` and `sleep`" file-name="src/main.rs">
+<Listing number="17-20" caption="Определение `timeout` с помощью `select` и `sleep`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-20/src/main.rs:implementation}}
@@ -214,37 +146,21 @@ In Listing 17-20, we implement `timeout` by matching on the result of awaiting
 
 </Listing>
 
-The implementation of `trpl::select` is not fair: it always polls arguments in
-the order in which they are passed (other `select` implementations will
-randomly choose which argument to poll first). Thus, we pass `future_to_try` to
-`select` first so it gets a chance to complete even if `max_time` is a very
-short duration. If `future_to_try` finishes first, `select` will return `Left`
-with the output from `future_to_try`. If `timer` finishes first, `select` will
-return `Right` with the timer’s output of `()`.
+Реализация `trpl::select` не является справедливой: она всегда опрашивает аргументы в том порядке, в котором они переданы (другие реализации `select` будут случайным образом выбирать, какой аргумент опрашивать первым). Таким образом, мы передаём `future_to_try` в `select` первым, чтобы у него был шанс завершиться, даже если `max_time` очень короткий. Если `future_to_try` завершается первым, `select` вернёт `Left` с выводом от `future_to_try`. Если `timer` завершается первым, `select` вернёт `Right` с выводом таймера `()`.
 
-If the `future_to_try` succeeds and we get a `Left(output)`, we return
-`Ok(output)`. If the sleep timer elapses instead and we get a `Right(())`, we
-ignore the `()` with `_` and return `Err(max_time)` instead.
+Если `future_to_try` завершается успешно и мы получаем `Left(output)`, мы возвращаем `Ok(output)`. Если вместо этого истекает таймер сна и мы получаем `Right(())`, мы игнорируем `()` с помощью `_` и вместо этого возвращаем `Err(max_time)`.
 
-With that, we have a working `timeout` built out of two other async helpers. If
-we run our code, it will print the failure mode after the timeout:
+С этим у нас есть рабочий `timeout`, построенный из двух других асинхронных помощников. Если мы запустим наш код, он выведет режим ошибки после таймаута:
 
 ```text
 Failed after 2 seconds
 ```
 
-Because futures compose with other futures, you can build really powerful tools
-using smaller async building blocks. For example, you can use this same
-approach to combine timeouts with retries, and in turn use those with
-operations such as network calls (such as those in Listing 17-5).
+Поскольку фьючерсы компонуются с другими фьючерсами, вы можете создавать действительно мощные инструменты, используя более мелкие асинхронные строительные блоки. Например, вы можете использовать тот же подход для комбинирования таймаутов с повторными попытками и, в свою очередь, использовать их с такими операциями, как сетевые вызовы (например, в Листинге 17-5).
 
-In practice, you’ll usually work directly with `async` and `await`, and
-secondarily with functions such as `select` and macros such as the `join!`
-macro to control how the outermost futures are executed.
+На практике вы обычно будете работать напрямую с `async` и `await` и, во вторую очередь, с такими функциями, как `select`, и макросами, такими как `join!`, для управления выполнением самых внешних фьючерсов.
 
-We’ve now seen a number of ways to work with multiple futures at the same time.
-Up next, we’ll look at how we can work with multiple futures in a sequence over
-time with _streams_.
+Теперь мы рассмотрели несколько способов работы с несколькими фьючерсами одновременно. Далее мы посмотрим, как мы можем работать с несколькими фьючерсами последовательно во времени с помощью _потоков (streams)_.
 
 {{#quiz ../quizzes/async-03-more-futures.toml}}
 

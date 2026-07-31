@@ -1,8 +1,7 @@
-# Getting Started
+# Начало работы
 
-Let’s start your Rust journey! There’s a lot to learn, but every journey starts
-somewhere. In this chapter, we’ll discuss:
+Давайте начнём ваше путешествие в Rust! Нужно много всего изучить, но каждое путешествие с чего-то начинается. В этой главе мы обсудим:
 
-- Installing Rust on Linux, macOS, and Windows
-- Writing a program that prints `Hello, world!`
-- Using `cargo`, Rust’s package manager and build system
+- Установку Rust на Linux, macOS и Windows
+- Написание программы, печатающей `Hello, world!`
+- Использование `cargo`, менеджера пакетов и системы сборки Rust

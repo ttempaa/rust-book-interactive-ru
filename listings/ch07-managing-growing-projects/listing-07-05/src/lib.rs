@@ -8,9 +8,9 @@ mod front_of_house {
 // -- snip --
 // ANCHOR_END: here
 pub fn eat_at_restaurant() {
-    // Absolute path
+    // Абсолютный путь
     crate::front_of_house::hosting::add_to_waitlist();
 
-    // Relative path
+    // Относительный путь
     front_of_house::hosting::add_to_waitlist();
 }

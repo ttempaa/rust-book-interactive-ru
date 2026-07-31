@@ -1,72 +1,67 @@
-# The Rust Programming Language
+# Язык программирования Rust
 
 ![Build Status](https://github.com/rust-lang/book/workflows/CI/badge.svg)
 
-This repository contains the source of "The Rust Programming Language" book, specifically an experimental branch that supports interactive features like quizzes.
+> **⚠️ Внимание:** это автоматический перевод книги «The Rust Programming Language» — экспериментальной интерактивной версии с квизами, — выполненный языковой моделью (LLM). Качество перевода не проверялось: возможны ошибки, неточности, стилистические огрехи и пропущенные фрагменты. Этот перевод не является официальным.
 
-**If you discovered an issue in at <https://rust-book.cs.brown.edu/>, PLEASE report the issue on THIS REPOSITORY and not elsewhere.**
+Этот репозиторий содержит исходники книги «The Rust Programming Language», а именно экспериментальную ветку, которая поддерживает интерактивные возможности, такие как квизы.
 
-[The book is available in dead-tree form from No Starch Press][nostarch].
+**Если вы обнаружили проблему на <https://rust-book.cs.brown.edu/>, пожалуйста, сообщайте о ней в ЭТОТ репозиторий, а не куда-либо ещё.**
+
+[Книга также доступна в бумажном виде от No Starch Press][nostarch].
 
 [nostarch]: https://nostarch.com/rust-programming-language-2nd-edition
 
-You can also read the book for free online. Please see the book as shipped with
-the latest [stable], [beta], or [nightly] Rust releases. Be aware that issues
-in those versions may have been fixed in this repository already, as those
-releases are updated less frequently.
+Вы также можете читать книгу бесплатно в интернете. Смотрите книгу в составе последних [stable], [beta] или [nightly] выпусков Rust. Имейте в виду, что проблемы в этих версиях могут быть уже исправлены в этом репозитории, так как эти выпуски обновляются реже.
 
 [stable]: https://doc.rust-lang.org/stable/book/
 [beta]: https://doc.rust-lang.org/beta/book/
 [nightly]: https://doc.rust-lang.org/nightly/book/
 
-See the [releases] to download just the code of all the code listings that appear in the book.
+Смотрите [releases], чтобы скачать только код всех листингов, приведённых в книге.
 
 [releases]: https://github.com/rust-lang/book/releases
 
-## Requirements
+## Требования
 
-Building the book requires [mdBook], ideally the same version that
-rust-lang/rust uses in [this file][rust-mdbook]. To get it:
+Для сборки книги нужен [mdBook], желательно та же версия, которую rust-lang/rust использует в [этом файле][rust-mdbook]. Чтобы установить его:
 
 [mdBook]: https://github.com/rust-lang/mdBook
 [rust-mdbook]: https://github.com/rust-lang/rust/blob/HEAD/src/tools/rustbook/Cargo.toml
 
 ```bash
-$ cargo install mdbook --locked --version <version_num>
+$ cargo install mdbook --locked --version <номер_версии>
 ```
 
-This fork also requires a few mdBook preprocessors to support our experimental extensions. Follow the installation instructions at each link below.
+Эта ветка также требует несколько препроцессоров mdBook для поддержки наших экспериментальных расширений. Следуйте инструкциям по установке по каждой ссылке ниже.
 
 * `mdbook-aquascope`: <https://github.com/cognitive-engineering-lab/aquascope#installation>
 * `mdbook-quiz`: <https://github.com/cognitive-engineering-lab/mdbook-quiz#installation>
 
-You should install the same version of each preprocessor [used in CI](https://github.com/cognitive-engineering-lab/rust-book/blob/main/.github/workflows/main.yml).
+Установите ту же версию каждого препроцессора, что и [в CI](https://github.com/cognitive-engineering-lab/rust-book/blob/main/.github/workflows/main.yml).
 
-Finally, you need [pnpm](https://pnpm.io/installation).
+Наконец, вам понадобится [pnpm](https://pnpm.io/installation).
 
-The book also uses two mdbook plugins which are part of this repository. If you
-do not install them, you will see warnings when building and the output will not
-look right, but you *will* still be able to build the book. To use the plugins,
-you should run:
+Книга также использует два плагина mdBook, которые являются частью этого репозитория. Если вы их не установите, при сборке будут появляться предупреждения, а вывод будет выглядеть некорректно, но собрать книгу всё равно *можно*. Чтобы использовать плагины, выполните:
 
 ```bash
 $ cargo install --locked --path packages/mdbook-trpl-listing
 $ cargo install --locked --path packages/mdbook-trpl-note
 ```
 
-## Building
+## Сборка
 
-### With cargo-make
+### С помощью cargo-make
 
-If you have [`cargo-make`] installed, then run:
+Если у вас установлен [`cargo-make`], выполните:
 
 ```bash
 $ cargo make build
 ```
 
-### Without cargo-make
+### Без cargo-make
 
-First, build the Javascript extensions.
+Сначала соберите JavaScript-расширения.
 
 ```bash
 $ cd js-extensions
@@ -74,16 +69,15 @@ $ pnpm init-repo
 $ cd ..
 ```
 
-Then to build the book, type:
+Затем соберите книгу:
 
 ```bash
 $ mdbook build
 ```
 
-### Output
+### Результат
 
-The output will be in the `book` subdirectory. To check it out, open it in
-your web browser.
+Результат будет находиться в подкаталоге `book`. Чтобы посмотреть его, откройте его в своём браузере.
 
 _Firefox:_
 ```bash
@@ -101,49 +95,36 @@ $ Start-Process "chrome.exe" .\book\index.html  # Windows (PowerShell)
 $ start chrome.exe .\book\index.html            # Windows (Cmd)
 ```
 
-To run the tests:
+Для запуска тестов:
 
 ```bash
 $ cd packages/trpl
 $ mdbook test --library-path packages/trpl/target/debug/deps
 ```
 
-## Contributing
+## Размещение на GitHub Pages
 
-We'd love your help! Please see [CONTRIBUTING.md][contrib] to learn about the
-kinds of contributions we're looking for.
+Собранная книга — это обычная статическая папка `book/`, поэтому её можно выложить на GitHub Pages любым удобным способом. Проще всего сделать это через GitHub Actions: рабочий процесс собирает книгу и публикует её в ветке `gh-pages` (или на `pages`).
+
+## Участие
+
+Мы будем рады вашей помощи! Смотрите [CONTRIBUTING.md][contrib], чтобы узнать о видах вклада, которые мы ищем.
 
 [contrib]: https://github.com/rust-lang/book/blob/main/CONTRIBUTING.md
 
-Because the book is [printed][nostarch], and because we want
-to keep the online version of the book close to the print version when
-possible, it may take longer than you're used to for us to address your issue
-or pull request.
+Поскольку книга [печатается][nostarch], и мы хотим по возможности держать онлайн-версию близкой к печатной, на обработку вашего issue или pull request может уйти больше времени, чем вы привыкли.
 
-So far, we've been doing a larger revision to coincide with [Rust
-Editions](https://doc.rust-lang.org/edition-guide/). Between those larger
-revisions, we will only be correcting errors. If your issue or pull request
-isn't strictly fixing an error, it might sit until the next time that we're
-working on a large revision: expect on the order of months or years. Thank you
-for your patience!
+До сих пор мы проводили крупную ревизию в связи с [выпусками Rust](https://doc.rust-lang.org/edition-guide/). Между этими крупными ревизиями мы будем только исправлять ошибки. Если ваш issue или pull request не является строгим исправлением ошибки, он может ждать до следующей крупной ревизии: рассчитывайте на срок от месяцев до лет. Спасибо за терпение!
 
-### Translations
+### Переводы
 
-We'd love help translating the book! See the [Translations] label to join in
-efforts that are currently in progress. Open a new issue to start working on
-a new language! We're waiting on [mdbook support] for multiple languages
-before we merge any in, but feel free to start!
+Мы будем рады помощи с переводом книги! Смотрите метку [Translations], чтобы присоединиться к текущим усилиям. Откройте новый issue, чтобы начать работу над новым языком! Мы ждём [поддержки mdbook] для нескольких языков, прежде чем вливать переводы, но вы можете начинать уже сейчас!
 
 [Translations]: https://github.com/rust-lang/book/issues?q=is%3Aopen+is%3Aissue+label%3ATranslations
 [mdbook support]: https://github.com/rust-lang/mdBook/issues/5
 
-## Spellchecking
+## Проверка орфографии
 
-To scan source files for spelling errors, you can use the `spellcheck.sh`
-script available in the `ci` directory. It needs a dictionary of valid words,
-which is provided in `ci/dictionary.txt`. If the script produces a false
-positive (say, you used the word `BTreeMap` which the script considers invalid),
-you need to add this word to `ci/dictionary.txt` (keep the sorted order for
-consistency).
+Чтобы проверить исходные файлы на орфографические ошибки, используйте скрипт `spellcheck.sh` из каталога `ci`. Он требует словарь допустимых слов, который находится в `ci/dictionary.txt`. Если скрипт выдаёт ложное срабатывание (например, вы использовали слово `BTreeMap`, которое скрипт считает недопустимым), добавьте это слово в `ci/dictionary.txt` (сохраняйте отсортированный порядок для единообразия).
 
 [`cargo-make`]: https://github.com/sagiegurari/cargo-make

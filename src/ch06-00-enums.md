@@ -1,11 +1,3 @@
-# Enums and Pattern Matching
+# Перечисления и сопоставление с образцом
 
-In this chapter, we’ll look at enumerations, also referred to as _enums_.
-Enums allow you to define a type by enumerating its possible variants. First
-we’ll define and use an enum to show how an enum can encode meaning along with
-data. Next, we’ll explore a particularly useful enum, called `Option`, which
-expresses that a value can be either something or nothing. Then, we’ll look at
-how pattern matching in the `match` expression makes it easy to run different
-code for different values of an enum. Finally, we’ll cover how the `if let`
-construct is another convenient and concise idiom available to handle enums in
-your code.
+В этой главе мы рассмотрим перечисления, также называемые _enums_. Перечисления позволяют вам определить тип, перечисляя его возможные варианты. Сначала мы определим и используем перечисление, чтобы показать, как перечисление может кодировать смысл вместе с данными. Затем мы исследуем особенно полезное перечисление, называемое `Option`, которое выражает, что значение может быть чем-то или ничем. Затем мы посмотрим, как сопоставление с образцом в выражении `match` позволяет легко запускать разный код для разных значений перечисления. Наконец, мы рассмотрим, как конструкция `if let` является ещё одним удобным и лаконичным идиоматическим средством для работы с перечислениями в вашем коде.

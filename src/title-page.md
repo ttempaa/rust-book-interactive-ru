@@ -1,23 +1,16 @@
-# The Rust Programming Language
+# Язык программирования Rust
 
-*by Steve Klabnik, Carol Nichols, and Chris Krycho, with contributions from the Rust Community*
+*Стив Клабник, Кэрол Николс и Крис Крайчо, при участии сообщества Rust*
 
-*(and with experimental modifications!)*
+*(а также с экспериментальными модификациями!)*
 
-This version of the text assumes you’re using Rust 1.90.0 (released 2025-09-18)
-or later with `edition = "2024"` in the *Cargo.toml* file of all projects to
-configure them to use Rust 2024 Edition idioms. See the [“Installation” section
-of Chapter 1][install]<!-- ignore --> for instructions on installing or
-updating Rust, and see [Appendix E][appendix-e]<!-- ignore --> for information
-on editions.
+Эта версия текста предполагает, что вы используете Rust 1.90.0 (выпущен 18.09.2025) или новее с `edition = "2024"` в файле *Cargo.toml* всех проектов для настройки использования идиом Rust 2024 Edition. См. [раздел «Установка» главы 1][install]<!-- ignore --> для получения инструкций по установке или обновлению Rust, и см. [Приложение E][appendix-e]<!-- ignore --> для информации об редакциях.
 
-The experimental version is only available online and in English. 
-The non-experimental version is available offline with installations of Rust made with `rustup`; run `rustup doc
---book` to open.
+Экспериментальная версия доступна только онлайн и на русском языке.
+Неэкспериментальная версия доступна офлайн при установке Rust с помощью `rustup`; запустите `rustup doc --book` чтобы открыть.
 
-Several community [translations] of the non-experimental version are also available.
-The non-experimental text is available in [paperback and ebook format from No Starch
-Press][nsprust].
+Доступно несколько [переводов] неэкспериментальной версии от сообщества.
+Текст неэкспериментальной версии доступен в [мягкой обложке и электронном формате от No Starch Press][nsprust].
 
 [install]: ch01-01-installation.html
 [appendix-e]: appendix-05-editions.html

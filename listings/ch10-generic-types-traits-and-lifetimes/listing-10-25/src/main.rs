@@ -15,15 +15,15 @@ fn first_word(s: &str) -> &str {
 fn main() {
     let my_string = String::from("hello world");
 
-    // first_word works on slices of `String`s
+    // first_word работает со срезами `String`
     let word = first_word(&my_string[..]);
 
     let my_string_literal = "hello world";
 
-    // first_word works on slices of string literals
+    // first_word работает со срезами строковых литералов
     let word = first_word(&my_string_literal[..]);
 
-    // Because string literals *are* string slices already,
-    // this works too, without the slice syntax!
+    // Поскольку строковые литералы *уже* являются строковыми срезами,
+    // это тоже работает, без синтаксиса срезов!
     let word = first_word(my_string_literal);
 }

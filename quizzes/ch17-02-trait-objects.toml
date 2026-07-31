@@ -15,30 +15,30 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 6
 context = """
-Unlike some OOP languages, a trait object cannot be "downcasted" to a more concrete type
-(except in the case of the [`Any`](https://doc.rust-lang.org/std/any/index.html) trait).
+В отличие от некоторых ООП-языков, объект типажа не может быть «нисходяще приведён» к более конкретному типу
+(за исключением случая типажа [`Any`](https://doc.rust-lang.org/std/any/index.html)).
 """
 
 [[questions]]
 id = "cce62358-5291-4eb3-84d6-fbc570873ee3"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider implementing a generic function in two ways:
+Рассмотрим реализацию обобщённой функции двумя способами:
 
 ```
 fn f_opt1<T: SomeTrait>(t: &T) { /* ... */ }
 fn f_opt2(t: &dyn SomeTrait) { /* ... */ }
 ```
 
-In most cases, which of the following are good reasons to prefer the trait object version (`f_opt2`) over the type-parametric version (`f_opt1`)? 
-Select each that applies.
+В большинстве случаев какие из следующих причин являются вескими для предпочтения версии с объектом типажа (`f_opt2`) над версией с параметром типа (`f_opt1`)?
+Выберите каждый подходящий вариант.
 """
-answer.answer = ["Faster compile times", "Smaller binary size"]
+answer.answer = ["Более быстрое время компиляции", "Меньший размер бинарного файла"]
 prompt.distractors = [
-    "Improved runtime performance",
-    "Better developer ergonomics"
+    "Улучшенная производительность во время выполнения",
+    "Лучшая эргономика для разработчика"
 ]
 context = """
-By avoiding monomorphization, trait-object functions will be both faster to compile and produce smaller binaries. However, this usually
-comes at the cost of runtime performance. Trait objects are rarely easier for developers to work with than trait-bounded generics.
+Избегая мономорфизации, функции с объектами типажа будут как быстрее компилироваться, так и создавать меньшие бинарные файлы. Однако это обычно
+достигается за счёт производительности во время выполнения. С объектами типажа разработчикам редко проще работать, чем с обобщениями, ограниченными типажами.
 """

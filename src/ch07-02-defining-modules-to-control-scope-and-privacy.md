@@ -2,57 +2,28 @@
 
 <a id="defining-modules-to-control-scope-and-privacy"></a>
 
-## Control Scope and Privacy with Modules
+## Определение модулей для контроля видимости и закрытости
 
-In this section, we’ll talk about modules and other parts of the module system,
-namely _paths_, which allow you to name items; the `use` keyword that brings a
-path into scope; and the `pub` keyword to make items public. We’ll also discuss
-the `as` keyword, external packages, and the glob operator.
+В этом разделе мы поговорим о модулях и других частях модульной системы, а именно: _путях_, которые позволяют именовать элементы; ключевом слове `use`, которое подключает путь в область видимости; и ключевом слове `pub`, которое делает элементы общедоступными. Мы также обсудим ключевое слово `as`, внешние пакеты и оператор glob.
 
-### Modules Cheat Sheet
+### Шпаргалка по модулям
 
-Before we get to the details of modules and paths, here we provide a quick
-reference on how modules, paths, the `use` keyword, and the `pub` keyword work
-in the compiler, and how most developers organize their code. We’ll be going
-through examples of each of these rules throughout this chapter, but this is a
-great place to refer to as a reminder of how modules work.
+Прежде чем мы перейдём к деталям модулей и путей, мы предоставим краткий справочник о том, как модули, пути, ключевое слово `use` и ключевое слово `pub` работают в компиляторе и как большинство разработчиков организуют свой код. В этой главе мы рассмотрим примеры каждого из этих правил, и это хорошее место, чтобы освежить в памяти, как работают модули.
 
-- **Start from the crate root**: When compiling a crate, the compiler first
-  looks in the crate root file (usually _src/lib.rs_ for a library crate and
-  _src/main.rs_ for a binary crate) for code to compile.
-- **Declaring modules**: In the crate root file, you can declare new modules;
-  say you declare a “garden” module with `mod garden;`. The compiler will look
-  for the module’s code in these places:
-  - Inline, within curly brackets that replace the semicolon following `mod
-    garden`
-  - In the file _src/garden.rs_
-  - In the file _src/garden/mod.rs_
-- **Declaring submodules**: In any file other than the crate root, you can
-  declare submodules. For example, you might declare `mod vegetables;` in
-  _src/garden.rs_. The compiler will look for the submodule’s code within the
-  directory named for the parent module in these places:
-  - Inline, directly following `mod vegetables`, within curly brackets instead
-    of the semicolon
-  - In the file _src/garden/vegetables.rs_
-  - In the file _src/garden/vegetables/mod.rs_
-- **Paths to code in modules**: Once a module is part of your crate, you can
-  refer to code in that module from anywhere else in that same crate, as long
-  as the privacy rules allow, using the path to the code. For example, an
-  `Asparagus` type in the garden vegetables module would be found at
-  `crate::garden::vegetables::Asparagus`.
-- **Private vs. public**: Code within a module is private from its parent
-  modules by default. To make a module public, declare it with `pub mod`
-  instead of `mod`. To make items within a public module public as well, use
-  `pub` before their declarations.
-- **The `use` keyword**: Within a scope, the `use` keyword creates shortcuts to
-  items to reduce repetition of long paths. In any scope that can refer to
-  `crate::garden::vegetables::Asparagus`, you can create a shortcut with `use
-  crate::garden::vegetables::Asparagus;`, and from then on you only need to
-  write `Asparagus` to make use of that type in the scope.
+- **Начинаем с корня крейта**: При компиляции крейта компилятор сначала ищет файл корня крейта (обычно _src/lib.rs_ для библиотечного крейта и _src/main.rs_ для бинарного крейта) для компиляции кода.
+- **Объявление модулей**: В файле корня крейта вы можете объявлять новые модули; скажем, вы объявляете модуль «garden» с помощью `mod garden;`. Компилятор будет искать код модуля в следующих местах:
+  - Встраиваемый код в фигурных скобках, заменяющих точку с запятой после `mod garden`
+  - В файле _src/garden.rs_
+  - В файле _src/garden/mod.rs_
+- **Объявление подмодулей**: В любом файле, кроме корня крейта, вы можете объявлять подмодули. Например, вы можете объявить `mod vegetables;` в _src/garden.rs_. Компилятор будет искать код подмодуля в каталоге, названном по имени родительского модуля, в следующих местах:
+  - Встраиваемый код, сразу после `mod vegetables`, в фигурных скобках вместо точки с запятой
+  - В файле _src/garden/vegetables.rs_
+  - В файле _src/garden/vegetables/mod.rs_
+- **Пути к коду в модулях**: После того как модуль стал частью вашего крейта, вы можете ссылаться на код в этом модуле из любого другого места того же крейта, если позволяют правила приватности, используя путь к коду. Например, тип `Asparagus` в модуле garden vegetables будет найден по пути `crate::garden::vegetables::Asparagus`.
+- **Приватное и публичное**: Код внутри модуля по умолчанию является приватным для его родительских модулей. Чтобы сделать модуль публичным, объявите его с `pub mod` вместо `mod`. Чтобы сделать элементы внутри публичного модуля также публичными, используйте `pub` перед их объявлением.
+- **Ключевое слово `use`**: В области видимости ключевое слово `use` создаёт сокращения для элементов, чтобы уменьшить повторение длинных путей. В любой области видимости, где можно ссылаться на `crate::garden::vegetables::Asparagus`, вы можете создать сокращение с помощью `use crate::garden::vegetables::Asparagus;`, и после этого вам нужно писать только `Asparagus`, чтобы использовать этот тип в данной области видимости.
 
-Here, we create a binary crate named `backyard` that illustrates these rules.
-The crate’s directory, also named _backyard_, contains these files and
-directories:
+Здесь мы создаём бинарный крейт с именем `backyard`, который иллюстрирует эти правила. Каталог крейта, также названный _backyard_, содержит следующие файлы и каталоги:
 
 ```text
 backyard
@@ -65,7 +36,7 @@ backyard
     └── main.rs
 ```
 
-The crate root file in this case is _src/main.rs_, and it contains:
+Файл корня крейта в этом случае — _src/main.rs_, и он содержит:
 
 <Listing file-name="src/main.rs">
 
@@ -75,8 +46,7 @@ The crate root file in this case is _src/main.rs_, and it contains:
 
 </Listing>
 
-The `pub mod garden;` line tells the compiler to include the code it finds in
-_src/garden.rs_, which is:
+Строка `pub mod garden;` говорит компилятору включить код, найденный в _src/garden.rs_:
 
 <Listing file-name="src/garden.rs">
 
@@ -86,43 +56,25 @@ _src/garden.rs_, which is:
 
 </Listing>
 
-Here, `pub mod vegetables;` means the code in _src/garden/vegetables.rs_ is
-included too. That code is:
+Здесь `pub mod vegetables;` означает, что код в _src/garden/vegetables.rs_ также включается. Этот код:
 
 ```rust,noplayground,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/quick-reference-example/src/garden/vegetables.rs}}
 ```
 
-Now let’s get into the details of these rules and demonstrate them in action!
+А теперь давайте углубимся в детали этих правил и увидим их в действии!
 
-### Grouping Related Code in Modules
+### Группировка связанного кода в модулях
 
-_Modules_ let us organize code within a crate for readability and easy reuse.
-Modules also allow us to control the _privacy_ of items because code within a
-module is private by default. Private items are internal implementation details
-not available for outside use. We can choose to make modules and the items
-within them public, which exposes them to allow external code to use and depend
-on them.
+_Модули_ позволяют нам организовывать код внутри крейта для удобочитаемости и лёгкого повторного использования. Модули также позволяют нам контролировать _приватность_ элементов, поскольку код внутри модуля по умолчанию является приватным. Приватные элементы — это внутренние детали реализации, недоступные для внешнего использования. Мы можем сделать модули и элементы внутри них публичными, что позволит внешнему коду использовать их и зависеть от них.
 
-As an example, let’s write a library crate that provides the functionality of a
-restaurant. We’ll define the signatures of functions but leave their bodies
-empty to concentrate on the organization of the code rather than the
-implementation of a restaurant.
+В качестве примера давайте напишем библиотечный крейт, предоставляющий функциональность ресторана. Мы определим сигнатуры функций, но оставим их тела пустыми, чтобы сосредоточиться на организации кода, а не на реализации ресторана.
 
-In the restaurant industry, some parts of a restaurant are referred to as front
-of house and others as back of house. _Front of house_ is where customers are;
-this encompasses where the hosts seat customers, servers take orders and
-payment, and bartenders make drinks. _Back of house_ is where the chefs and
-cooks work in the kitchen, dishwashers clean up, and managers do administrative
-work.
+В ресторанной индустрии некоторые части ресторана называют _front of house_, а другие — _back of house_. _Front of house_ — это место, где находятся клиенты; сюда входят зона, где хосты рассаживают клиентов, официанты принимают заказы и оплату, а бармены готовят напитки. _Back of house_ — это место, где шеф-повара и повара работают на кухне, посудомойщики убирают, а менеджеры занимаются административной работой.
 
-To structure our crate in this way, we can organize its functions into nested
-modules. Create a new library named `restaurant` by running `cargo new
-restaurant --lib`. Then, enter the code in Listing 7-1 into _src/lib.rs_ to
-define some modules and function signatures; this code is the front of house
-section.
+Чтобы структурировать наш крейт таким образом, мы можем организовать его функции во вложенные модули. Создайте новую библиотеку с именем `restaurant`, выполнив `cargo new restaurant --lib`. Затем введите код из листинга 7-1 в _src/lib.rs_, чтобы определить некоторые модули и сигнатуры функций; этот код представляет секцию front of house.
 
-<Listing number="7-1" file-name="src/lib.rs" caption="A `front_of_house` module containing other modules that then contain functions">
+<Listing number="7-1" file-name="src/lib.rs" caption="Модуль `front_of_house`, содержащий другие модули, которые, в свою очередь, содержат функции">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-01/src/lib.rs}}
@@ -130,27 +82,15 @@ section.
 
 </Listing>
 
-We define a module with the `mod` keyword followed by the name of the module
-(in this case, `front_of_house`). The body of the module then goes inside curly
-brackets. Inside modules, we can place other modules, as in this case with the
-modules `hosting` and `serving`. Modules can also hold definitions for other
-items, such as structs, enums, constants, traits, and as in Listing 7-1,
-functions.
+Мы определяем модуль с помощью ключевого слова `mod`, за которым следует имя модуля (в данном случае `front_of_house`). Тело модуля затем помещается в фигурные скобки. Внутри модулей мы можем размещать другие модули, как в этом примере с модулями `hosting` и `serving`. Модули также могут содержать определения для других элементов, таких как структуры, перечисления, константы, типажи и, как в листинге 7-1, функции.
 
-By using modules, we can group related definitions together and name why
-they’re related. Programmers using this code can navigate the code based on the
-groups rather than having to read through all the definitions, making it easier
-to find the definitions relevant to them. Programmers adding new functionality
-to this code would know where to place the code to keep the program organized.
+Используя модули, мы можем группировать связанные определения вместе и указывать, почему они связаны. Программисты, использующие этот код, могут перемещаться по коду на основе групп, а не читать все определения подряд, что упрощает поиск нужных определений. Программисты, добавляющие новую функциональность в этот код, будут знать, куда поместить код, чтобы сохранить организацию программы.
 
-Earlier, we mentioned that _src/main.rs_ and _src/lib.rs_ are called _crate
-roots_. The reason for their name is that the contents of either of these two
-files form a module named `crate` at the root of the crate’s module structure,
-known as the _module tree_.
+Ранее мы упоминали, что _src/main.rs_ и _src/lib.rs_ называются _корнями крейта_. Причина такого названия в том, что содержимое любого из этих двух файлов образует модуль с именем `crate` в корне структуры модулей крейта, известной как _дерево модулей_.
 
-Listing 7-2 shows the module tree for the structure in Listing 7-1.
+Листинг 7-2 показывает дерево модулей для структуры из листинга 7-1.
 
-<Listing number="7-2" caption="The module tree for the code in Listing 7-1">
+<Listing number="7-2" caption="Дерево модулей для кода из листинга 7-1">
 
 ```text
 crate
@@ -166,17 +106,8 @@ crate
 
 </Listing>
 
-This tree shows how some of the modules nest inside other modules; for example,
-`hosting` nests inside `front_of_house`. The tree also shows that some modules
-are _siblings_, meaning they’re defined in the same module; `hosting` and
-`serving` are siblings defined within `front_of_house`. If module A is
-contained inside module B, we say that module A is the _child_ of module B and
-that module B is the _parent_ of module A. Notice that the entire module tree
-is rooted under the implicit module named `crate`.
+Это дерево показывает, как некоторые модули вложены внутрь других модулей; например, `hosting` вложен в `front_of_house`. Дерево также показывает, что некоторые модули являются _родственными_, то есть они определены в одном модуле; `hosting` и `serving` являются родственными модулями, определенными внутри `front_of_house`. Если модуль A содержится внутри модуля B, мы говорим, что модуль A является _дочерним_ по отношению к модулю B, а модуль B является _родительским_ по отношению к модулю A. Обратите внимание, что всё дерево модулей укоренено в неявном модуле с именем `crate`.
 
-The module tree might remind you of the filesystem’s directory tree on your
-computer; this is a very apt comparison! Just like directories in a filesystem,
-you use modules to organize your code. And just like files in a directory, we
-need a way to find our modules.
+Дерево модулей может напомнить вам дерево каталогов файловой системы на вашем компьютере; это очень удачное сравнение! Как и каталоги в файловой системе, модули используются для организации кода. И как файлы в каталоге, нам нужен способ находить наши модули.
 
 {{#quiz ../quizzes/ch07-02-modules.toml}}

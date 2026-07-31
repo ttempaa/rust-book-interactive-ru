@@ -1,8 +1,8 @@
 static mut COUNTER: u32 = 0;
 
-/// SAFETY: Calling this from more than a single thread at a time is undefined
-/// behavior, so you *must* guarantee you only call it from a single thread at
-/// a time.
+/// БЕЗОПАСНОСТЬ: Вызов этой функции более чем из одного потока одновременно
+/// является неопределённым поведением, поэтому вы *должны* гарантировать, что
+/// вызываете её только из одного потока.
 unsafe fn add_to_count(inc: u32) {
     unsafe {
         COUNTER += inc;
@@ -11,7 +11,7 @@ unsafe fn add_to_count(inc: u32) {
 
 fn main() {
     unsafe {
-        // SAFETY: This is only called from a single thread in `main`.
+        // БЕЗОПАСНОСТЬ: Это вызывается только из одного потока в `main`.
         add_to_count(3);
         println!("COUNTER: {}", *(&raw const COUNTER));
     }

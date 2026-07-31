@@ -2,8 +2,8 @@
 id = "e2df0a8a-7bdd-40a3-9918-e4a856978cbb"
 type = "MultipleChoice"
 prompt.prompt = """
-Say you are publishing a library, and you want to write documentation about the entire library at the top of the `lib.rs` file.
-The documentation should be prefixed with the following comment syntax:
+Допустим, вы публикуете библиотеку и хотите написать документацию обо всей библиотеке в начале файла `lib.rs`.
+Документация должна начинаться со следующего синтаксиса комментариев:
 """
 answer.answer = "`//!`"
 prompt.distractors = [
@@ -11,18 +11,18 @@ prompt.distractors = [
     "`//`",    
 ]
 context = """
-`//!` is appropriate for module-level documentation, while `///` is for documenting individual items like functions.
+`//!` подходит для документирования модуля, в то время как `///` — для документирования отдельных элементов, таких как функции.
 """
 
 [[questions]]
 id = "cfb65011-0578-4032-8aaa-b346b091602b"
 type = "MultipleChoice"
 prompt.prompt = """
-Say you are creating a library `worldly` with the following function `lib.rs`:
+Допустим, вы создаёте библиотеку `worldly` со следующей функцией в `lib.rs`:
 
-    /// Adds the string "world" to `s`.
+    /// Добавляет строку "world" к `s`.
     ///
-    /// # Example
+    /// # Пример
     /// ```
     /// let mut s = String::new();
     /// worldly::add_world(&mut s);
@@ -39,12 +39,12 @@ Say you are creating a library `worldly` with the following function `lib.rs`:
         assert_eq!(s, "world");
     }
 
-If you run `cargo test`, will any test fail?
+Если вы запустите `cargo test`, какой-либо тест завершится неудачей?
 """
-answer.answer = "Yes"
+answer.answer = "Да"
 prompt.distractors = [
-    "No",    
+    "Нет",    
 ]
 context = """
-The incorrect example will be run as a doc-test, and cause `cargo test` to fail.
+Некорректный пример будет выполнен как doc-тест и приведёт к неудаче `cargo test`.
 """

@@ -1,153 +1,152 @@
-## To `panic!` or Not to `panic!`
+## `panic!` или не `panic!`
 
-So, how do you decide when you should call `panic!` and when you should return
-`Result`? When code panics, there’s no way to recover. You could call `panic!`
-for any error situation, whether there’s a possible way to recover or not, but
-then you’re making the decision that a situation is unrecoverable on behalf of
-the calling code. When you choose to return a `Result` value, you give the
-calling code options. The calling code could choose to attempt to recover in a
-way that’s appropriate for its situation, or it could decide that an `Err`
-value in this case is unrecoverable, so it can call `panic!` and turn your
-recoverable error into an unrecoverable one. Therefore, returning `Result` is a
-good default choice when you’re defining a function that might fail.
+Итак, как вы решаете, когда следует вызывать `panic!`, а когда возвращать
+`Result`? Когда код паникует, нет возможности восстановиться. Вы можете вызвать `panic!`
+для любой ошибочной ситуации, независимо от того, есть ли возможный способ восстановиться или нет, но
+тогда вы принимаете решение, что ситуация неисправима, от имени
+вызывающего кода. Когда вы решаете вернуть значение `Result`, вы даёте
+вызывающему коду варианты. Вызывающий код может выбрать попытку восстановления способом,
+уместным для его ситуации, или он может решить, что значение `Err`
+в этом случае неисправимо, и вызвать `panic!`, превратив вашу
+исправимую ошибку в неисправимую. Таким образом, возврат `Result` — это
+хороший выбор по умолчанию при определении функции, которая может завершиться ошибкой.
 
-In situations such as examples, prototype code, and tests, it’s more
-appropriate to write code that panics instead of returning a `Result`. Let’s
-explore why, then discuss situations in which the compiler can’t tell that
-failure is impossible, but you as a human can. The chapter will conclude with
-some general guidelines on how to decide whether to panic in library code.
+В таких ситуациях, как примеры, код прототипов и тесты, более
+уместно писать код, который паникует, вместо возврата `Result`. Давайте
+рассмотрим почему, а затем обсудим ситуации, в которых компилятор не может определить,
+что ошибка невозможна, но вы, как человек, можете. Глава завершится
+некоторыми общими рекомендациями о том, как решить, стоит ли паниковать в библиотечном коде.
 
-### Examples, Prototype Code, and Tests
+### Примеры, код прототипов и тесты
 
-When you’re writing an example to illustrate some concept, also including
-robust error-handling code can make the example less clear. In examples, it’s
-understood that a call to a method like `unwrap` that could panic is meant as a
-placeholder for the way you’d want your application to handle errors, which can
-differ based on what the rest of your code is doing.
+Когда вы пишете пример для иллюстрации какой-либо концепции, включение
+надёжного кода обработки ошибок может сделать пример менее понятным. В примерах
+подразумевается, что вызов такого метода, как `unwrap`, который может вызвать панику, является
+заполнителем для того способа, которым вы хотели бы обрабатывать ошибки в своём приложении, и это может
+отличаться в зависимости от того, что делает остальная часть вашего кода.
 
-Similarly, the `unwrap` and `expect` methods are very handy when you’re
-prototyping and you’re not yet ready to decide how to handle errors. They leave
-clear markers in your code for when you’re ready to make your program more
-robust.
+Аналогично, методы `unwrap` и `expect` очень удобны, когда вы
+создаёте прототип и ещё не готовы решить, как обрабатывать ошибки. Они оставляют
+чёткие маркеры в вашем коде на тот случай, когда вы будете готовы сделать вашу программу более
+надёжной.
 
-If a method call fails in a test, you’d want the whole test to fail, even if
-that method isn’t the functionality under test. Because `panic!` is how a test
-is marked as a failure, calling `unwrap` or `expect` is exactly what should
-happen.
+Если вызов метода завершается ошибкой в тесте, вы хотите, чтобы весь тест завершился ошибкой, даже если
+этот метод не является тестируемой функциональностью. Поскольку `panic!` — это способ пометить
+тест как неудачный, вызов `unwrap` или `expect` — это именно то, что должно
+произойти.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="cases-in-which-you-have-more-information-than-the-compiler"></a>
 
-### When You Have More Information Than the Compiler
+### Когда у вас больше информации, чем у компилятора
 
-It would also be appropriate to call `expect` when you have some other logic
-that ensures that the `Result` will have an `Ok` value, but the logic isn’t
-something the compiler understands. You’ll still have a `Result` value that you
-need to handle: Whatever operation you’re calling still has the possibility of
-failing in general, even though it’s logically impossible in your particular
-situation. If you can ensure by manually inspecting the code that you’ll never
-have an `Err` variant, it’s perfectly acceptable to call `expect` and document
-the reason you think you’ll never have an `Err` variant in the argument text.
-Here’s an example:
+Также было бы уместно вызывать `expect`, когда у вас есть некоторая другая логика,
+которая гарантирует, что `Result` будет иметь значение `Ok`, но логика —
+не то, что понимает компилятор. У вас всё ещё будет значение `Result`, которое вам
+нужно обработать: любая выполняемая вами операция всё ещё имеет возможность
+завершиться ошибкой в целом, хотя в вашей конкретной ситуации это логически невозможно. Если вы можете гарантировать, вручную проверив код, что у вас никогда
+не будет варианта `Err`, вполне допустимо вызвать `expect` и задокументировать
+причину, по которой вы считаете, что у вас никогда не будет варианта `Err`, в тексте аргумента.
+Вот пример:
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/no-listing-08-unwrap-that-cant-fail/src/main.rs:here}}
 ```
 
-We’re creating an `IpAddr` instance by parsing a hardcoded string. We can see
-that `127.0.0.1` is a valid IP address, so it’s acceptable to use `expect`
-here. However, having a hardcoded, valid string doesn’t change the return type
-of the `parse` method: We still get a `Result` value, and the compiler will
-still make us handle the `Result` as if the `Err` variant is a possibility
-because the compiler isn’t smart enough to see that this string is always a
-valid IP address. If the IP address string came from a user rather than being
-hardcoded into the program and therefore _did_ have a possibility of failure,
-we’d definitely want to handle the `Result` in a more robust way instead.
-Mentioning the assumption that this IP address is hardcoded will prompt us to
-change `expect` to better error-handling code if, in the future, we need to get
-the IP address from some other source instead.
+Мы создаём экземпляр `IpAddr`, разбирая жёстко закодированную строку. Мы видим,
+что `127.0.0.1` — это допустимый IP-адрес, поэтому здесь допустимо использовать `expect`.
+Однако наличие жёстко закодированной допустимой строки не меняет тип возвращаемого значения
+метода `parse`: мы всё ещё получаем значение `Result`, и компилятор всё равно
+заставит нас обрабатывать `Result` так, как будто вариант `Err` возможен,
+потому что компилятор недостаточно умён, чтобы видеть, что эта строка всегда является
+допустимым IP-адресом. Если бы строка IP-адреса поступила от пользователя, а не была
+жёстко закодирована в программе, и поэтому _имела_ возможность ошибки,
+мы, безусловно, хотели бы обрабатывать `Result` более надёжным способом.
+Упоминание предположения о том, что этот IP-адрес жёстко закодирован, побудит нас
+изменить `expect` на более качественный код обработки ошибок, если в будущем нам потребуется
+получить IP-адрес из какого-либо другого источника.
 
-### Guidelines for Error Handling
+### Рекомендации по обработке ошибок
 
-It’s advisable to have your code panic when it’s possible that your code could
-end up in a bad state. In this context, a _bad state_ is when some assumption,
-guarantee, contract, or invariant has been broken, such as when invalid values,
-contradictory values, or missing values are passed to your code—plus one or
-more of the following:
+Желательно, чтобы ваш код паниковал, когда возможно, что ваш код может
+оказаться в плохом состоянии. В этом контексте _плохое состояние_ — это когда некоторое предположение,
+гарантия, контракт или инвариант были нарушены, например, когда недопустимые значения,
+противоречивые значения или отсутствующие значения передаются в ваш код — плюс одно или
+несколько из следующих:
 
-- The bad state is something that is unexpected, as opposed to something that
-  will likely happen occasionally, like a user entering data in the wrong
-  format.
-- Your code after this point needs to rely on not being in this bad state,
-  rather than checking for the problem at every step.
-- There’s not a good way to encode this information in the types you use. We’ll
-  work through an example of what we mean in [“Encoding States and Behavior as
-  Types”][encoding]<!-- ignore --> in Chapter 18.
+- Плохое состояние — это нечто неожиданное, в отличие от того, что
+  будет вероятно происходить время от времени, например, ввод пользователем данных в неправильном
+  формате.
+- Ваш код после этой точки должен полагаться на то, что он не находится в этом плохом состоянии,
+  а не проверять проблему на каждом шагу.
+- Нет хорошего способа закодировать эту информацию в используемых вами типах. Мы
+  рассмотрим пример того, что мы имеем в виду, в разделе [“Кодирование состояний и поведения как
+  типов”][encoding]<!-- ignore --> в Главе 18.
 
-If someone calls your code and passes in values that don’t make sense, it’s
-best to return an error if you can so that the user of the library can decide
-what they want to do in that case. However, in cases where continuing could be
-insecure or harmful, the best choice might be to call `panic!` and alert the
-person using your library to the bug in their code so that they can fix it
-during development. Similarly, `panic!` is often appropriate if you’re calling
-external code that is out of your control and returns an invalid state that you
-have no way of fixing.
+Если кто-то вызывает ваш код и передаёт значения, которые не имеют смысла, лучше
+всего вернуть ошибку, если вы можете, чтобы пользователь библиотеки мог решить,
+что он хочет делать в этом случае. Однако в случаях, когда продолжение может быть
+небезопасным или вредным, лучшим выбором может быть вызов `panic!` и предупреждение
+человека, использующего вашу библиотеку, об ошибке в его коде, чтобы он мог исправить её
+во время разработки. Аналогично, `panic!` часто уместен, если вы вызываете
+внешний код, который находится вне вашего контроля и возвращает недопустимое состояние, которое вы
+не можете исправить.
 
-However, when failure is expected, it’s more appropriate to return a `Result`
-than to make a `panic!` call. Examples include a parser being given malformed
-data or an HTTP request returning a status that indicates you have hit a rate
-limit. In these cases, returning a `Result` indicates that failure is an
-expected possibility that the calling code must decide how to handle.
+Однако, когда ожидается сбой, более уместно вернуть `Result`,
+чем вызывать `panic!`. Примеры включают синтаксический анализатор, получающий некорректные
+данные, или HTTP-запрос, возвращающий статус, указывающий, что вы превысили
+ограничение скорости. В этих случаях возврат `Result` указывает, что сбой — это
+ожидаемая возможность, которую вызывающий код должен решить, как обрабатывать.
 
-When your code performs an operation that could put a user at risk if it’s
-called using invalid values, your code should verify the values are valid first
-and panic if the values aren’t valid. This is mostly for safety reasons:
-Attempting to operate on invalid data can expose your code to vulnerabilities.
-This is the main reason the standard library will call `panic!` if you attempt
-an out-of-bounds memory access: Trying to access memory that doesn’t belong to
-the current data structure is a common security problem. Functions often have
-_contracts_: Their behavior is only guaranteed if the inputs meet particular
-requirements. Panicking when the contract is violated makes sense because a
-contract violation always indicates a caller-side bug, and it’s not a kind of
-error you want the calling code to have to explicitly handle. In fact, there’s
-no reasonable way for calling code to recover; the calling _programmers_ need
-to fix the code. Contracts for a function, especially when a violation will
-cause a panic, should be explained in the API documentation for the function.
+Когда ваш код выполняет операцию, которая может подвергнуть пользователя риску, если она
+вызывается с недопустимыми значениями, ваш код должен сначала проверить, что значения допустимы,
+и паниковать, если значения недопустимы. Это в основном из соображений безопасности:
+попытка работать с недопустимыми данными может сделать ваш код уязвимым.
+Это основная причина, по которой стандартная библиотека вызывает `panic!`, если вы пытаетесь
+выполнить доступ к памяти за пределами границ: попытка доступа к памяти, которая не принадлежит
+текущей структуре данных, является распространённой проблемой безопасности. Функции часто имеют
+_контракты_: их поведение гарантируется только в том случае, если входные данные соответствуют определённым
+требованиям. Паника при нарушении контракта имеет смысл, потому что
+нарушение контракта всегда указывает на ошибку на стороне вызывающего кода, и это не та
+ошибка, которую вызывающий код должен явно обрабатывать. На самом деле,
+нет разумного способа для вызывающего кода восстановиться; вызывающие _программисты_
+должны исправить код. Контракты для функции, особенно когда нарушение вызовет
+панику, должны быть объяснены в документации API функции.
 
-However, having lots of error checks in all of your functions would be verbose
-and annoying. Fortunately, you can use Rust’s type system (and thus the type
-checking done by the compiler) to do many of the checks for you. If your
-function has a particular type as a parameter, you can proceed with your code’s
-logic knowing that the compiler has already ensured that you have a valid
-value. For example, if you have a type rather than an `Option`, your program
-expects to have _something_ rather than _nothing_. Your code then doesn’t have
-to handle two cases for the `Some` and `None` variants: It will only have one
-case for definitely having a value. Code trying to pass nothing to your
-function won’t even compile, so your function doesn’t have to check for that
-case at runtime. Another example is using an unsigned integer type such as
-`u32`, which ensures that the parameter is never negative.
+Однако наличие большого количества проверок ошибок во всех ваших функциях было бы многословным
+и раздражающим. К счастью, вы можете использовать систему типов Rust (и, следовательно, проверку
+типов, выполняемую компилятором), чтобы выполнять многие проверки за вас. Если ваша
+функция имеет определённый тип в качестве параметра, вы можете продолжить логику вашего кода,
+зная, что компилятор уже гарантировал, что у вас есть допустимое
+значение. Например, если у вас есть тип, а не `Option`, ваша программа
+ожидает _что-то_, а не _ничего_. Ваш код тогда не должен
+обрабатывать два случая для вариантов `Some` и `None`: у него будет только один
+случай для определённого значения. Код, пытающийся передать ничего в вашу
+функцию, даже не скомпилируется, поэтому ваша функция не должна проверять этот
+случай во время выполнения. Другой пример — использование беззнакового целочисленного типа, такого как
+`u32`, который гарантирует, что параметр никогда не будет отрицательным.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-custom-types-for-validation"></a>
 
-### Custom Types for Validation
+### Пользовательские типы для проверки
 
-Let’s take the idea of using Rust’s type system to ensure that we have a valid
-value one step further and look at creating a custom type for validation.
-Recall the guessing game in Chapter 2 in which our code asked the user to guess
-a number between 1 and 100. We never validated that the user’s guess was
-between those numbers before checking it against our secret number; we only
-validated that the guess was positive. In this case, the consequences were not
-very dire: Our output of “Too high” or “Too low” would still be correct. But it
-would be a useful enhancement to guide the user toward valid guesses and have
-different behavior when the user guesses a number that’s out of range versus
-when the user types, for example, letters instead.
+Давайте сделаем ещё один шаг в идее использования системы типов Rust для обеспечения
+наличия допустимого значения и рассмотрим создание пользовательского типа для проверки.
+Вспомните игру по угадыванию чисел из Главы 2, в которой наш код просил пользователя угадать
+число от 1 до 100. Мы никогда не проверяли, что догадка пользователя находится
+между этими числами, перед сравнением с нашим секретным числом; мы только
+проверяли, что догадка была положительной. В этом случае последствия были не
+очень серьёзными: наш вывод “Слишком много” или “Слишком мало” всё равно был бы правильным. Но это
+было бы полезным улучшением, чтобы направлять пользователя к допустимым догадкам и иметь
+различное поведение, когда пользователь угадывает число вне диапазона, по сравнению с
+тем, когда пользователь вводит, например, буквы.
 
-One way to do this would be to parse the guess as an `i32` instead of only a
-`u32` to allow potentially negative numbers, and then add a check for the
-number being in range, like so:
+Один из способов сделать это — разобрать догадку как `i32` вместо только
+`u32`, чтобы допустить потенциально отрицательные числа, а затем добавить проверку
+нахождения числа в диапазоне, например, так:
 
 <Listing file-name="src/main.rs">
 
@@ -157,25 +156,25 @@ number being in range, like so:
 
 </Listing>
 
-The `if` expression checks whether our value is out of range, tells the user
-about the problem, and calls `continue` to start the next iteration of the loop
-and ask for another guess. After the `if` expression, we can proceed with the
-comparisons between `guess` and the secret number knowing that `guess` is
-between 1 and 100.
+Выражение `if` проверяет, находится ли наше значение вне диапазона, сообщает пользователю
+о проблеме и вызывает `continue`, чтобы начать следующую итерацию цикла
+и попросить другую догадку. После выражения `if` мы можем продолжить
+сравнение `guess` и секретного числа, зная, что `guess` находится
+между 1 и 100.
 
-However, this is not an ideal solution: If it were absolutely critical that the
-program only operated on values between 1 and 100, and it had many functions
-with this requirement, having a check like this in every function would be
-tedious (and might impact performance).
+Однако это не идеальное решение: если бы было абсолютно критично, чтобы
+программа работала только со значениями от 1 до 100, и у неё было много функций
+с этим требованием, наличие такой проверки в каждой функции было бы
+утомительным (и могло бы повлиять на производительность).
 
-Instead, we can make a new type in a dedicated module and put the validations
-in a function to create an instance of the type rather than repeating the
-validations everywhere. That way, it’s safe for functions to use the new type
-in their signatures and confidently use the values they receive. Listing 9-13
-shows one way to define a `Guess` type that will only create an instance of
-`Guess` if the `new` function receives a value between 1 and 100.
+Вместо этого мы можем сделать новый тип в отдельном модуле и поместить проверки
+в функцию для создания экземпляра типа, а не повторять
+проверки везде. Таким образом, функции могут безопасно использовать новый тип
+в своих сигнатурах и уверенно использовать получаемые значения. Листинг 9-13
+показывает один из способов определения типа `Guess`, который будет создавать экземпляр
+`Guess`, только если функция `new` получает значение от 1 до 100.
 
-<Listing number="9-13" caption="A `Guess` type that will only continue with values between 1 and 100" file-name="src/guessing_game.rs">
+<Listing number="9-13" caption="Тип `Guess`, который будет продолжать работу только со значениями от 1 до 100" file-name="src/guessing_game.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-13/src/guessing_game.rs}}
@@ -183,56 +182,55 @@ shows one way to define a `Guess` type that will only create an instance of
 
 </Listing>
 
-Note that this code in *src/guessing_game.rs* depends on adding a module
-declaration `mod guessing_game;` in *src/lib.rs* that we haven’t shown here.
-Within this new module’s file, we define a struct named `Guess` that has a
-field named `value` that holds an `i32`. This is where the number will be
-stored.
+Обратите внимание, что этот код в *src/guessing_game.rs* зависит от добавления объявления модуля
+`mod guessing_game;` в *src/lib.rs*, который мы не показали здесь.
+Внутри файла этого нового модуля мы определяем структуру с именем `Guess`, которая имеет
+поле с именем `value`, содержащее `i32`. Здесь будет храниться число.
 
-Then, we implement an associated function named `new` on `Guess` that creates
-instances of `Guess` values. The `new` function is defined to have one
-parameter named `value` of type `i32` and to return a `Guess`. The code in the
-body of the `new` function tests `value` to make sure it’s between 1 and 100.
-If `value` doesn’t pass this test, we make a `panic!` call, which will alert
-the programmer who is writing the calling code that they have a bug they need
-to fix, because creating a `Guess` with a `value` outside this range would
-violate the contract that `Guess::new` is relying on. The conditions in which
-`Guess::new` might panic should be discussed in its public-facing API
-documentation; we’ll cover documentation conventions indicating the possibility
-of a `panic!` in the API documentation that you create in Chapter 14. If
-`value` does pass the test, we create a new `Guess` with its `value` field set
-to the `value` parameter and return the `Guess`.
+Затем мы реализуем ассоциированную функцию с именем `new` для `Guess`, которая создаёт
+экземпляры значений `Guess`. Функция `new` определена с одним
+параметром с именем `value` типа `i32` и возвращает `Guess`. Код в
+теле функции `new` проверяет `value`, чтобы убедиться, что оно находится между 1 и 100.
+Если `value` не проходит эту проверку, мы вызываем `panic!`, что предупредит
+программиста, который пишет вызывающий код, о том, что у него есть ошибка, которую нужно
+исправить, потому что создание `Guess` со значением `value` вне этого диапазона нарушит
+контракт, на который полагается `Guess::new`. Условия, при которых
+`Guess::new` может вызвать панику, должны быть описаны в его публичной
+документации API; мы рассмотрим соглашения по документированию, указывающие на возможность
+`panic!` в документации API, которую вы создаёте в Главе 14. Если
+`value` проходит проверку, мы создаём новый `Guess` с его полем `value`, установленным
+в параметр `value`, и возвращаем `Guess`.
 
-Next, we implement a method named `value` that borrows `self`, doesn’t have any
-other parameters, and returns an `i32`. This kind of method is sometimes called
-a _getter_ because its purpose is to get some data from its fields and return
-it. This public method is necessary because the `value` field of the `Guess`
-struct is private. It’s important that the `value` field be private so that
-code using the `Guess` struct is not allowed to set `value` directly: Code
-outside the `guessing_game` module _must_ use the `Guess::new` function to
-create an instance of `Guess`, thereby ensuring that there’s no way for a
-`Guess` to have a `value` that hasn’t been checked by the conditions in the
-`Guess::new` function.
+Далее мы реализуем метод с именем `value`, который заимствует `self`, не имеет никаких
+других параметров и возвращает `i32`. Такой метод иногда называют
+_геттером_, потому что его цель — получить некоторые данные из своих полей и вернуть
+их. Этот публичный метод необходим, потому что поле `value` структуры `Guess`
+приватно. Важно, чтобы поле `value` было приватным, чтобы
+код, использующий структуру `Guess`, не мог устанавливать `value` напрямую:
+код вне модуля `guessing_game` _должен_ использовать функцию `Guess::new` для
+создания экземпляра `Guess`, тем самым гарантируя, что у `Guess` не будет
+значения `value`, которое не было проверено условиями в
+функции `Guess::new`.
 
-A function that has a parameter or returns only numbers between 1 and 100 could
-then declare in its signature that it takes or returns a `Guess` rather than an
-`i32` and wouldn’t need to do any additional checks in its body.
+Функция, которая имеет параметр или возвращает только числа от 1 до 100, может
+затем объявить в своей сигнатуре, что она принимает или возвращает `Guess`, а не
+`i32`, и не будет нуждаться в дополнительных проверках в своём теле.
 
 {{#quiz ../quizzes/ch09-03-panic-or-not.toml}}
 
-## Summary
+## Итоги
 
-Rust’s error-handling features are designed to help you write more robust code.
-The `panic!` macro signals that your program is in a state it can’t handle and
-lets you tell the process to stop instead of trying to proceed with invalid or
-incorrect values. The `Result` enum uses Rust’s type system to indicate that
-operations might fail in a way that your code could recover from. You can use
-`Result` to tell code that calls your code that it needs to handle potential
-success or failure as well. Using `panic!` and `Result` in the appropriate
-situations will make your code more reliable in the face of inevitable problems.
+Средства обработки ошибок Rust предназначены для того, чтобы помочь вам писать более надёжный код.
+Макрос `panic!` сигнализирует, что ваша программа находится в состоянии, которое она не может обработать,
+и позволяет вам остановить процесс вместо попытки продолжить с недопустимыми или
+некорректными значениями. Перечисление `Result` использует систему типов Rust, чтобы указать,
+что операции могут завершиться ошибкой таким образом, что ваш код может восстановиться. Вы можете использовать
+`Result`, чтобы сообщить коду, который вызывает ваш код, что ему нужно обрабатывать потенциальный
+успех или неудачу. Использование `panic!` и `Result` в соответствующих
+ситуациях сделает ваш код более надёжным перед лицом неизбежных проблем.
 
-Now that you’ve seen useful ways that the standard library uses generics with
-the `Option` and `Result` enums, we’ll talk about how generics work and how you
-can use them in your code.
+Теперь, когда вы увидели полезные способы использования стандартной библиотекой обобщений
+с перечислениями `Option` и `Result`, мы поговорим о том, как работают обобщения и как вы
+можете использовать их в своём коде.
 
 [encoding]: ch18-03-oo-design-patterns.html#encoding-states-and-behavior-as-types

@@ -1,41 +1,23 @@
-# Final Project: Building a Multithreaded Web Server
+# Финальный проект: создание многопоточного веб-сервера
 
-It’s been a long journey, but we’ve reached the end of the book. In this
-chapter, we’ll build one more project together to demonstrate some of the
-concepts we covered in the final chapters, as well as recap some earlier
-lessons.
+Это был долгий путь, но мы добрались до финала книги. В этой главе мы вместе создадим ещё один проект, чтобы продемонстрировать некоторые концепции, которые мы рассмотрели в последних главах, а также повторить некоторые более ранние уроки.
 
-For our final project, we’ll make a web server that says “Hello!” and looks like
-Figure 21-1 in a web browser.
+В качестве нашего финального проекта мы создадим веб-сервер, который выводит "Hello!" и выглядит как рисунок 21-1 в веб-браузере.
 
-Here is our plan for building the web server:
+Вот наш план по созданию веб-сервера:
 
-1. Learn a bit about TCP and HTTP.
-2. Listen for TCP connections on a socket.
-3. Parse a small number of HTTP requests.
-4. Create a proper HTTP response.
-5. Improve the throughput of our server with a thread pool.
+1. Узнать немного о TCP и HTTP.
+2. Прослушивать TCP-соединения на сокете.
+3. Разобрать небольшое количество HTTP-запросов.
+4. Создать правильный HTTP-ответ.
+5. Улучшить пропускную способность нашего сервера с помощью пула потоков.
 
-<img alt="Screenshot of a web browser visiting the address 127.0.0.1:8080 displaying a webpage with the text content “Hello! Hi from Rust”" src="img/trpl21-01.png" class="center" style="width: 50%;" />
+<img alt="Скриншот веб-браузера, открывающего адрес 127.0.0.1:8080 и отображающего веб-страницу с текстом «Hello! Hi from Rust»" src="img/trpl21-01.png" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 21-1: Our final shared project</span>
+<span class="caption">Рисунок 21-1: Наш финальный совместный проект</span>
 
-Before we get started, we should mention two details. First, the method we’ll
-use won’t be the best way to build a web server with Rust. Community members
-have published a number of production-ready crates available at
-[crates.io](https://crates.io/) that provide more complete web server and
-thread pool implementations than we’ll build. However, our intention in this
-chapter is to help you learn, not to take the easy route. Because Rust is a
-systems programming language, we can choose the level of abstraction we want to
-work with and can go to a lower level than is possible or practical in other
-languages.
+Прежде чем мы начнём, следует упомянуть два момента. Во-первых, метод, который мы будем использовать, не будет лучшим способом создания веб-сервера на Rust. Члены сообщества опубликовали ряд готовых к производству крейтов на [crates.io](https://crates.io/), которые предоставляют более полные реализации веб-сервера и пула потоков, чем мы создадим. Однако наша цель в этой главе — помочь вам научиться, а не идти по лёгкому пути. Поскольку Rust — язык системного программирования, мы можем выбирать уровень абстракции, с которым хотим работать, и можем перейти на более низкий уровень, чем это возможно или практично в других языках.
 
-Second, we will not be using async and await here. Building a thread pool is a
-big enough challenge on its own, without adding in building an async runtime!
-However, we will note how async and await might be applicable to some of the
-same problems we will see in this chapter. Ultimately, as we noted back in
-Chapter 17, many async runtimes use thread pools for managing their work.
+Во-вторых, мы не будем использовать async и await. Создание пула потоков само по себе является достаточно большой задачей, без необходимости создавать среду выполнения async! Однако мы отметим, как async и await могут быть применимы к некоторым из тех же проблем, которые мы увидим в этой главе. В конечном счёте, как мы отмечали ещё в главе 17, многие среды выполнения async используют пулы потоков для управления своей работой.
 
-We’ll therefore write the basic HTTP server and thread pool manually so that
-you can learn the general ideas and techniques behind the crates you might use
-in the future.
+Поэтому мы напишем базовый HTTP-сервер и пул потоков вручную, чтобы вы могли изучить общие идеи и методы, лежащие в основе крейтов, которые вы, возможно, будете использовать в будущем.

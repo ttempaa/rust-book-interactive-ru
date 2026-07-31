@@ -1,4 +1,4 @@
-extern crate trpl; // required for mdbook test
+extern crate trpl; // требуется для теста mdbook
 
 // ANCHOR: here
 use std::pin::{Pin, pin};
