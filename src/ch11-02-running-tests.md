@@ -26,7 +26,7 @@ $ cargo test -- --test-threads=1
 
 Например, в коде (11-10) функция выводит значение параметра с поясняющим текстовым сообщением, а также возвращает целочисленное константное значение <code>10</code>. Далее следует тест, который имеет правильный входной параметр и тест, который имеет ошибочный входной параметр:
 
-<Listing number="11-10" file-name="src/lib.rs" caption="Tests for a function that calls `println!`">
+<Listing number="11-10" file-name="src/lib.rs" caption="Тесты для функции, которая вызывает `println!`">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-10/src/lib.rs}}
@@ -60,7 +60,7 @@ $ cargo test -- --show-output
 
 Чтобы показать, как запустить подмножество тестов, мы сначала создадим три теста для функции `add_two`, как показано в листинге 11-11, и выберем, какие из них запускать.
 
-<Listing number="11-11" file-name="src/lib.rs" caption="Three tests with three different names">
+<Listing number="11-11" file-name="src/lib.rs" caption="Три теста с тремя разными именами">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-11/src/lib.rs}}

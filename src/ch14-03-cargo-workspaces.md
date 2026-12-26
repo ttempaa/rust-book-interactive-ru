@@ -120,7 +120,7 @@ Cargo не предполагает, что крейты в рабочем пр�
 
 Далее, давайте используем функцию `add_one` (из крейта `add_one`) в крейте `adder`. Откройте файл *adder/src/main.rs* и измените функцию `main` для вызова функции `add_one`, как показано в листинге 14-7.
 
-<Listing number="14-7" file-name="adder/src/main.rs" caption="Using the `add_one` library crate from the `adder` crate">
+<Listing number="14-7" file-name="adder/src/main.rs" caption="Использование библиотечного крейта `add_one` из крейта `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-07/add/adder/src/main.rs}}

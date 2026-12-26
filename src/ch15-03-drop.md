@@ -10,7 +10,7 @@
 
 В листинге 15-14 показана структура `CustomSmartPointer`, единственной уникальной функциональностью которой является печать `Dropping CustomSmartPointer!`, когда экземпляр выходит из области видимости, чтобы показать, когда Rust выполняет функцию `drop`.
 
-<Listing number="15-14" file-name="src/main.rs" caption="A `CustomSmartPointer` struct that implements the `Drop` trait where we would put our cleanup code">
+<Listing number="15-14" file-name="src/main.rs" caption="Структура `CustomSmartPointer`, реализующая трейт `Drop`, где мы разместили бы код очистки">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-14/src/main.rs}}
@@ -40,7 +40,7 @@ Rust автоматически вызывал `drop` в момент выход
 
 Попытка вызвать метод `drop` трейта `Drop` вручную, изменив функцию `main` из листинга 15-14, не сработает, как показано в листинге 15-15.
 
-<Listing number="15-15" file-name="src/main.rs" caption="Attempting to call the `drop` method from the `Drop` trait manually to clean up early">
+<Listing number="15-15" file-name="src/main.rs" caption="Попытка вызвать метод `drop` трейта `Drop` вручную, чтобы выполнить очистку раньше">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-15/src/main.rs:here}}
@@ -59,7 +59,7 @@ Rust не позволяет обращаться к `drop` напрямую, п
 
 Невозможно отключить автоматическую подстановку вызова `drop`, когда значение выходит из области видимости, и нельзя вызвать метод `drop` напрямую. Поэтому, если нам нужно принудительно избавиться от значения раньше времени, следует использовать функцию `std::mem::drop`.
 
-<Listing number="15-16" file-name="src/main.rs" caption="Calling `std::mem::drop` to explicitly drop a value before it goes out of scope">
+<Listing number="15-16" file-name="src/main.rs" caption="Вызов `std::mem::drop`, чтобы явно удалить значение до выхода из области видимости">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-16/src/main.rs:here}}

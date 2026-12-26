@@ -20,7 +20,7 @@
 
 В *src/lib.rs* мы добавим модуль `tests` с тестовой функцией, как делали это в [главе 11][ch11-anatomy]<!-- ignore -->. Тестовая функция определяет поведение, которое мы хотим проверить в функции `search`: она должна принимать запрос и текст для поиска, а возвращать только те строки из текста, которые содержат запрос. В листинге 12-15 показан этот тест.
 
-<Listing number="12-15" file-name="src/lib.rs" caption="Creating a failing test for the `search` function for the functionality we wish we had">
+<Listing number="12-15" file-name="src/lib.rs" caption="Создание падающего теста для функции `search` — функциональности, которой нам бы хотелось">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-15/src/lib.rs:here}}
@@ -32,7 +32,7 @@
 
 Если мы запустим этот тест сейчас, он завершится неудачей, потому что макрос `unimplemented!` вызывает панику с сообщением “not implemented”. В соответствии с принципами TDD мы сделаем маленький шаг и добавим ровно столько кода, чтобы вызов функции не приводил к панике: определим функцию `search`, которая всегда возвращает пустой вектор, как показано в листинге 12-16. Затем тест должен скомпилироваться и завершиться неудачей, потому что пустой вектор не равен вектору, содержащему строку `"safe, fast, productive."`.
 
-<Listing number="12-16" file-name="src/lib.rs" caption="Defining just enough of the `search` function so that calling it won’t panic">
+<Listing number="12-16" file-name="src/lib.rs" caption="Определение функции `search` в минимальном объёме, чтобы её вызов не вызывал панику">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-16/src/lib.rs:here}}
@@ -66,7 +66,7 @@ Rust не может знать, какой из двух параметров �
 
 Давайте проработаем каждый шаг, начиная с перебора строк.
 
-<Listing number="12-17" file-name="src/lib.rs" caption="Iterating through each line in `contents`">
+<Listing number="12-17" file-name="src/lib.rs" caption="Перебор каждой строки в `contents`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-17/src/lib.rs:here}}
@@ -80,7 +80,7 @@ Rust не может знать, какой из двух параметров �
 
 Метод `lines` возвращает итератор. Мы подробно поговорим об итераторах в [Главе 13][ch13-iterators]<!-- ignore -->, но вспомните, что вы видели этот способ использования итератора в [Листинге 3-5][ch3-iter]<!-- ignore -->, где мы использовали цикл `for` с итератором, чтобы выполнить некоторый код для каждого элемента в коллекции.
 
-<Listing number="12-18" file-name="src/lib.rs" caption="Adding functionality to see whether the line contains the string in `query`">
+<Listing number="12-18" file-name="src/lib.rs" caption="Добавление проверки того, содержит ли строка значение из `query`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-18/src/lib.rs:here}}
@@ -98,7 +98,7 @@ Rust не может знать, какой из двух параметров �
 
 Чтобы завершить эту функцию, нам нужен способ сохранить совпадающие строки, которые мы хотим вернуть. Для этого мы можем создать изменяемый вектор перед циклом `for` и вызывать метод `push` для сохранения `line` в векторе. После цикла `for` мы возвращаем вектор, как показано в листинге 12-19.
 
-<Listing number="12-19" file-name="src/lib.rs" caption="Storing the lines that match so that we can return them">
+<Listing number="12-19" file-name="src/lib.rs" caption="Сохранение совпавших строк, чтобы мы могли их вернуть">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:here}}

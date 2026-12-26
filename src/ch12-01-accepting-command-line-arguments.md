@@ -22,7 +22,7 @@ $ cargo run -- searchstring example-filename.txt
 
 Код представленный в Листинге 12-1 позволяет вашей программе `minigrep` читать любые переданные ей аргументы командной строки, а затем собирать значения в вектор.
 
-<Listing number="12-1" file-name="src/main.rs" caption="Collecting the command line arguments into a vector and printing them">
+<Listing number="12-1" file-name="src/main.rs" caption="Сбор аргументов командной строки в вектор и их печать">
 
 ```rust
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-01/src/main.rs}}
@@ -54,7 +54,7 @@ $ cargo run -- searchstring example-filename.txt
 
 На текущий момент программа может получить доступ к значениям, указанным в качестве аргументов командной строки. Теперь нам требуется сохранять значения этих двух аргументов в переменных, чтобы мы могли использовать их в остальных частях программы. Мы сделаем это в листинге 12-2.
 
-<Listing number="12-2" file-name="src/main.rs" caption="Creating variables to hold the query argument and file path argument">
+<Listing number="12-2" file-name="src/main.rs" caption="Создание переменных для аргументов запроса и пути к файлу">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-02/src/main.rs}}
