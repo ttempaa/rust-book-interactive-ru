@@ -143,7 +143,7 @@ function playground_text(playground, hidden = true) {
             .then(response => response.json())
             .then(response => {
                 if (response.result.trim() === '') {
-                    result_block.innerText = 'No output';
+                    result_block.innerText = 'Нет вывода';
                     result_block.classList.add('result-no-output');
                 } else {
                     result_block.innerText = response.result;
@@ -207,8 +207,8 @@ function playground_text(playground, hidden = true) {
 
         const buttons = document.createElement('div');
         buttons.className = 'buttons';
-        buttons.innerHTML = '<button title="Show hidden lines" \
-aria-label="Show hidden lines"></button>';
+        buttons.innerHTML = '<button title="Показать скрытые строки" \
+aria-label="Показать скрытые строки"></button>';
         buttons.firstChild.innerHTML = document.getElementById('fa-eye').innerHTML;
 
         // add expand button
@@ -216,15 +216,15 @@ aria-label="Show hidden lines"></button>';
         pre_block.insertBefore(buttons, pre_block.firstChild);
 
         buttons.firstChild.addEventListener('click', function(e) {
-            if (this.title === 'Show hidden lines') {
+            if (this.title === 'Показать скрытые строки') {
                 this.innerHTML = document.getElementById('fa-eye-slash').innerHTML;
-                this.title = 'Hide lines';
+                this.title = 'Скрыть строки';
                 this.setAttribute('aria-label', e.target.title);
 
                 block.classList.remove('hide-boring');
-            } else if (this.title === 'Hide lines') {
+            } else if (this.title === 'Скрыть строки') {
                 this.innerHTML = document.getElementById('fa-eye').innerHTML;
-                this.title = 'Show hidden lines';
+                this.title = 'Показать скрытые строки';
                 this.setAttribute('aria-label', e.target.title);
 
                 block.classList.add('hide-boring');
@@ -245,7 +245,7 @@ aria-label="Show hidden lines"></button>';
 
                 const clipButton = document.createElement('button');
                 clipButton.className = 'clip-button';
-                clipButton.title = 'Copy to clipboard';
+                clipButton.title = 'Копировать в буфер обмена';
                 clipButton.setAttribute('aria-label', clipButton.title);
                 clipButton.innerHTML = '<i class="tooltiptext"></i>';
 
@@ -267,7 +267,7 @@ aria-label="Show hidden lines"></button>';
         const runCodeButton = document.createElement('button');
         runCodeButton.className = 'play-button';
         runCodeButton.hidden = true;
-        runCodeButton.title = 'Run this code';
+        runCodeButton.title = 'Запустить этот код';
         runCodeButton.setAttribute('aria-label', runCodeButton.title);
         runCodeButton.innerHTML = document.getElementById('fa-play').innerHTML;
 
@@ -280,7 +280,7 @@ aria-label="Show hidden lines"></button>';
             const copyCodeClipboardButton = document.createElement('button');
             copyCodeClipboardButton.className = 'clip-button';
             copyCodeClipboardButton.innerHTML = '<i class="tooltiptext"></i>';
-            copyCodeClipboardButton.title = 'Copy to clipboard';
+            copyCodeClipboardButton.title = 'Копировать в буфер обмена';
             copyCodeClipboardButton.setAttribute('aria-label', copyCodeClipboardButton.title);
 
             buttons.insertBefore(copyCodeClipboardButton, buttons.firstChild);
@@ -290,7 +290,7 @@ aria-label="Show hidden lines"></button>';
         if (window.ace && code_block.classList.contains('editable')) {
             const undoChangesButton = document.createElement('button');
             undoChangesButton.className = 'reset-button';
-            undoChangesButton.title = 'Undo changes';
+            undoChangesButton.title = 'Отменить изменения';
             undoChangesButton.setAttribute('aria-label', undoChangesButton.title);
             undoChangesButton.innerHTML +=
                 document.getElementById('fa-clock-rotate-left').innerHTML;
@@ -767,11 +767,11 @@ aria-label="Show hidden lines"></button>';
 
     clipboardSnippets.on('success', function(e) {
         e.clearSelection();
-        showTooltip(e.trigger, 'Copied!');
+        showTooltip(e.trigger, 'Скопировано!');
     });
 
     clipboardSnippets.on('error', function(e) {
-        showTooltip(e.trigger, 'Clipboard error!');
+        showTooltip(e.trigger, 'Не удалось скопировать');
     });
 })();
 

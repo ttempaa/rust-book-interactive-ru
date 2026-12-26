@@ -129,13 +129,13 @@ window.search = window.search || {};
     })();
 
     function formatSearchMetric(count, searchterm) {
-        if (count === 1) {
-            return count + ' search result for \'' + searchterm + '\':';
-        } else if (count === 0) {
-            return 'No search results for \'' + searchterm + '\'.';
-        } else {
-            return count + ' search results for \'' + searchterm + '\':';
+        const last = count % 10;
+        const noun = count === 1 ? 'результат'
+            : last >= 2 && last <= 4 && (count < 12 || count > 14) ? 'результата' : 'результатов';
+        if (count === 0) {
+            return 'Ничего не найдено по запросу «' + searchterm + '».';
         }
+        return count + ' ' + noun + ' по запросу «' + searchterm + '»:';
     }
 
     function formatSearchResult(result, searchterms) {
@@ -157,7 +157,7 @@ window.search = window.search || {};
             + '#' + url[1] + '" aria-details="mdbook-teaser_' + teaser_count + '">'
             + result.doc.breadcrumbs + '</a>'
             + '<span class="teaser" id="mdbook-teaser_' + teaser_count
-            + '" aria-label="Search Result Teaser">' + teaser + '</span>';
+            + '" aria-label="Фрагмент страницы">' + teaser + '</span>';
     }
 
     function makeTeaser(body, searchterms) {
@@ -262,7 +262,14 @@ window.search = window.search || {};
         results_options = config.results_options;
         search_options = config.search_options;
         doc_urls = config.doc_urls;
+        elasticlunr.addStopWords(["а", "без", "более", "бы", "был", "была", "были", "было", "быть", "в", "вам", "вас", "весь", "во", "вот", "все", "всё", "вы", "да", "для", "до", "его", "ее", "её", "ей", "ему", "если", "же", "за", "и", "из", "или", "им", "их", "к", "как", "когда", "ко", "кто", "ли", "либо", "на", "нам", "нас", "не", "него", "ней", "нет", "ни", "но", "ну", "о", "об", "он", "она", "они", "оно", "от", "по", "под", "при", "про", "с", "сам", "со", "так", "также", "те", "тем", "то", "того", "той", "том", "тот", "ту", "ты", "у", "уже", "хотя", "чего", "чем", "что", "чтобы", "это", "эти", "этим", "этот", "эту", "я"]);
+        function unicodeTrimmer(token) {
+            return token.replace(/^[^\p{L}\p{N}_]+/u, "").replace(/[^\p{L}\p{N}_]+$/u, "");
+        }
+        elasticlunr.Pipeline.registerFunction(unicodeTrimmer, "unicodeTrimmer");
         searchindex = elasticlunr.Index.load(config.index);
+        searchindex.pipeline.reset();
+        searchindex.pipeline.add(unicodeTrimmer, elasticlunr.stopWordFilter, elasticlunr.stemmer);
 
         searchbar_outer.classList.remove('searching');
 
@@ -372,7 +379,8 @@ window.search = window.search || {};
             }
             showSearch(false);
             marker.unmark();
-        } else if (!hasFocus() && (e.key === 's' || e.key === '/')) {
+        } else if (!hasFocus() && (e.key === 's' || e.key === '/'
+                               || e.code === 'KeyS' || e.code === 'Slash')) {
             e.preventDefault();
             showSearch(true);
             window.scrollTo(0, 0);
@@ -437,7 +445,7 @@ window.search = window.search || {};
         if (yes) {
             loadSearchScript(
                 window.path_to_searchindex_js ||
-                path_to_root + 'searchindex-91bfe666.js',
+                path_to_root + 'searchindex-6d7fa040.js',
                 'mdbook-search-index');
             search_wrap.classList.remove('hidden');
             searchicon.setAttribute('aria-expanded', 'true');
