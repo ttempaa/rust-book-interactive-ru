@@ -24,8 +24,7 @@
 
 <img alt="Rendered HTML documentation for the `add_one` function of `my_crate`" src="img/trpl14-01.png" class="center" />
 
-<span class="caption">Figure 14-1: The HTML documentation for the `add_one`
-function</span>
+<span class="caption">Рисунок 14-1: HTML-документация для функции `add_one`</span>
 
 #### Часто используемые разделы
 
@@ -84,8 +83,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 <img alt="Rendered HTML documentation with a comment for the crate as a whole" src="img/trpl14-02.png" class="center" />
 
-<span class="caption">Figure 14-2: The rendered documentation for `my_crate`,
-including the comment describing the crate as a whole</span>
+<span class="caption">Рисунок 14-2: Сгенерированная документация для `my_crate`, включая комментарий с описанием крейта в целом</span>
 
 {{#quiz ../quizzes/ch14-02-publishing-to-crates-io-sec1.toml}}
 
@@ -115,8 +113,7 @@ including the comment describing the crate as a whole</span>
 
 <img alt="Rendered documentation for the `art` crate that lists the `kinds` and `utils` modules" src="img/trpl14-03.png" class="center" />
 
-<span class="caption">Figure 14-3: The front page of the documentation for `art`
-that lists the `kinds` and `utils` modules</span>
+<span class="caption">Рисунок 14-3: Титульная страница документации для `art`, в которой перечислены модули `kinds` и `utils`</span>
 
 Обратите внимание, что типы `PrimaryColor` и `SecondaryColor` не указаны на главной странице, равно как и функция `mix`. Мы должны нажать `kinds` и `utils`, чтобы увидеть их.
 
@@ -146,8 +143,7 @@ that lists the `kinds` and `utils` modules</span>
 
 <img alt="Rendered documentation for the `art` crate with the re-exports on the front page" src="img/trpl14-04.png" class="center" />
 
-<span class="caption">Figure 14-4: The front page of the documentation for `art`
-that lists the re-exports</span>
+<span class="caption">Рисунок 14-4: Титульная страница документации для `art`, в которой перечислены реэкспортированные элементы</span>
 
 Пользователи крейта `art` могут по-прежнему видеть и использовать внутреннюю структуру из листинга 14-3, как показано в листинге 14-4, или они могут использовать более удобную структуру в листинге 14-5, как показано в листинге 14-6:
 
