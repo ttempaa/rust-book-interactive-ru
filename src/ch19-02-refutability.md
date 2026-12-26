@@ -82,7 +82,7 @@ Rust сообщит, что мы попытались использовать �
 </Listing>
 
 Rust сообщает, что не имеет смысла использовать `let...else` с неопровержимым
-шаблоном:
+шаблоном, потому что ветка `else` никогда не будет достигнута:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-10/output.txt}}

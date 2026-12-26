@@ -39,7 +39,7 @@
 
 Далее мы поговорим об идиоматических способах моделирования проблем и структурирования решений по мере того, как ваши программы на Rust становятся больше. Кроме того, мы обсудим, как идиомы Rust соотносятся с теми, которые могут быть вам знакомы из объектно-ориентированного программирования.
 
-[ch16]: http://localhost:3000/ch16-00-concurrency.html
+[ch16]: ch16-00-concurrency.html
 [combining-futures]: ch17-03-more-futures.html#%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D1%81%D0%BE%D0%B1%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D1%85-%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D1%8B%D1%85-%D0%B0%D0%B1%D1%81%D1%82%D1%80%D0%B0%D0%BA%D1%86%D0%B8%D0%B9
 [streams]: ch17-04-streams.html#composing-streams
 [ch21]: ch21-00-final-project-a-web-server.html

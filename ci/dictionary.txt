@@ -16,6 +16,7 @@ alloc
 allocator
 AlwaysEqual
 Amir
+amongst
 anotherusername
 APIs
 app's
@@ -450,6 +451,7 @@ retweet
 rewordings
 rint
 ripgrep
+RngExt
 Rumbul
 runnable
 runtime
