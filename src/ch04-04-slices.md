@@ -269,7 +269,7 @@ fn main() {
 ```
 
 Вы можете видеть, что вызов `first_word` теперь удаляет разрешение на запись из `s`,
-что предотвращает вызов `s.clear()». Вот ошибка компилятора:
+что предотвращает вызов `s.clear()`. Вот ошибка компилятора:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-19-slice-error/output.txt}}
