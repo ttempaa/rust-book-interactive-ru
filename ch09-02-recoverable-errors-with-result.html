@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -184,8 +184,7 @@
                     <main>
                         <h2 id="исправимые-ошибки-с-result"><a class="header" href="#исправимые-ошибки-с-result">Исправимые ошибки с <code>Result</code></a></h2>
 <p>Большинство ошибок не настолько серьёзны, чтобы требовать полной остановки программы.
-Иногда, когда функция завершается ошибкой, причина в том, что вы можете легко интерпретировать
-и отреагировать. Например, если вы попытаетесь открыть файл, и эта операция не удалась,
+Иногда, когда функция завершается ошибкой, причина такова, что её легко понять и на неё легко отреагировать. Например, если вы попытаетесь открыть файл, и эта операция не удалась,
 потому что файл не существует, вы можете вместо завершения процесса создать файл.</p>
 <p>Вспомните из раздела <a href="ch02-00-guessing-game-tutorial.html#%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0-%D0%BF%D0%BE%D1%82%D0%B5%D0%BD%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE-%D1%81%D0%B1%D0%BE%D1%8F-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D1%82%D0%B8%D0%BF%D0%B0-result">“Обработка потенциального сбоя с помощью <code>Result</code>”</a><!--
 ignore --> Главы 2, что перечисление <code>Result</code> определено как имеющее два
@@ -649,8 +648,7 @@ error: could not compile `error-handling` (bin "error-handling") due to 1 previo
 <code>?</code>, при условии, что у вас нет ограничений, препятствующих этому. Другой вариант — использовать
 <code>match</code> или один из методов <code>Result&lt;T, E&gt;</code> для обработки <code>Result&lt;T, E&gt;</code>
 любым подходящим способом.</p>
-<p>В сообщении об ошибке также упоминалось, что <code>?</code> можно использовать со значениями <code>Option&lt;T&gt;</code>
-. Как и при использовании <code>?</code> с <code>Result</code>, вы можете использовать <code>?</code> только с <code>Option</code> в
+<p>В сообщении об ошибке также упоминалось, что <code>?</code> можно использовать со значениями <code>Option&lt;T&gt;</code>. Как и при использовании <code>?</code> с <code>Result</code>, вы можете использовать <code>?</code> только с <code>Option</code> в
 функции, которая возвращает <code>Option</code>. Поведение оператора <code>?</code> при вызове
 <code>Option&lt;T&gt;</code> аналогично его поведению при вызове <code>Result&lt;T, E&gt;</code>:
 если значение — <code>None</code>, то <code>None</code> будет досрочно возвращено из функции в

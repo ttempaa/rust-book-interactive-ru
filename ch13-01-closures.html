@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -186,7 +186,7 @@
 <p><a id="closures-anonymous-functions-that-can-capture-their-environment"></a>
 <a id="closures-anonymous-functions-that-capture-their-environment"></a></p>
 <h2 id="замыкания-анонимные-функции-которые-запечатлевают-захватывают-своё-окружение"><a class="header" href="#замыкания-анонимные-функции-которые-запечатлевают-захватывают-своё-окружение">Замыкания: анонимные функции, которые запечатлевают (“захватывают”) своё окружение</a></h2>
-<p>Замыкания в Rust - это анонимные функции, которые можно сохранять в переменных или передавать в качестве аргументов другим функциям. Вы можете создать замыкание в одном месте, а затем вызвать его в каком-нибудь другом, чтобы выполнить обработку в ином контексте. В отличие от функций, замыкания могут использовать значения из области видимости в которой они были определены. Мы продемонстрируем, как эти функции замыканий открывают возможности для повторного использования кода и изменения его поведения.</p>
+<p>Замыкания в Rust - это анонимные функции, которые можно сохранять в переменных или передавать в качестве аргументов другим функциям. Вы можете создать замыкание в одном месте, а затем вызвать его в каком-нибудь другом, чтобы выполнить обработку в ином контексте. В отличие от функций, замыкания могут использовать значения из области видимости в которой они были определены. Мы продемонстрируем, как эти возможности замыканий позволяют возможности для повторного использования кода и изменения его поведения.</p>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="creating-an-abstraction-of-behavior-with-closures"></a>
 <a id="refactoring-using-functions"></a>
@@ -249,10 +249,10 @@ fn main() {
         user_pref2, giveaway2
     );
 }</code></pre>
-<figcaption><a href="#listing-13-1">Listing 13-1</a>: Shirt company giveaway situation</figcaption>
+<figcaption><a href="#listing-13-1">Listing 13-1</a>: Ситуация с розыгрышем рубашек в компании по продаже одежды</figcaption>
 </figure>
 <p>В магазине <code>store</code>, определённом в <code>main</code>, осталось две синие и одна красная рубашки для этой ограниченной акции. Мы вызываем метод <code>giveaway</code> для пользователя предпочитающего красную рубашку и для пользователя без каких-либо предпочтений.</p>
-<p>Опять же, этот код мог быть реализован множеством способов, но в данном случае, чтобы сосредоточиться на замыканиях, мы придерживались изученных ранее концепций, за исключением тела метода <code>giveaway</code>, в котором используется замыкание. В методе <code>giveaway</code> мы получаем пользовательское предпочтение цвета как параметр типа <code>Option&lt;ShirtColor&gt;</code> и вызываем метод <code>unwrap_or_else</code> на <code>user_preference</code>. Метод <a data-md-type="raw_html" href="../std/option/enum.Option.html#method.unwrap_or_else"><code>unwrap_or_else</code> перечисления <code>Option&lt;T&gt;</code></a><!-- ignore --> определён стандартной библиотекой. Он принимает один аргумент: замыкание без аргументов, которое возвращает значение <code>T</code> (преобразуется в тип значения, которое окажется в варианте <code>Some</code> перечисления <code>Option&lt;T&gt;</code>, в нашем случае <code>ShirtColor</code>). Если <code>Option&lt;T&gt;</code> окажется вариантом <code>Some</code>, <code>unwrap_or_else</code> вернёт значение из <code>Some</code>. А если <code>Option&lt;T&gt;</code> будет является вариантом <code>None</code>, <code>unwrap_or_else</code> вызовет замыкание и вернёт значение, возвращённое замыканием.</p>
+<p>Опять же, этот код мог быть реализован множеством способов, но в данном случае, чтобы сосредоточиться на замыканиях, мы придерживались изученных ранее концепций, за исключением тела метода <code>giveaway</code>, в котором используется замыкание. В методе <code>giveaway</code> мы получаем пользовательское предпочтение цвета как параметр типа <code>Option&lt;ShirtColor&gt;</code> и вызываем метод <code>unwrap_or_else</code> на <code>user_preference</code>. Метод <a data-md-type="raw_html" href="../std/option/enum.Option.html#method.unwrap_or_else"><code>unwrap_or_else</code> перечисления <code>Option&lt;T&gt;</code></a><!-- ignore --> определён стандартной библиотекой. Он принимает один аргумент: замыкание без аргументов, которое возвращает значение <code>T</code> (того же типа, что хранится в варианте <code>Some</code> перечисления <code>Option&lt;T&gt;</code>, в данном случае <code>ShirtColor</code>). Если <code>Option&lt;T&gt;</code> окажется вариантом <code>Some</code>, <code>unwrap_or_else</code> вернёт значение из <code>Some</code>. А если <code>Option&lt;T&gt;</code> будет является вариантом <code>None</code>, <code>unwrap_or_else</code> вызовет замыкание и вернёт значение, возвращённое замыканием.</p>
 <p>В качестве аргумента <code>unwrap_or_else</code> мы передаём замыкание <code>|| self.most_stocked()</code>. Это замыкание, которое не принимает никаких параметров (если бы у замыкания были параметры, они были бы перечислены между двумя вертикальными полосами). В теле замыкания вызывается <code>self.most_stocked()</code>. Здесь мы определили замыкание, а реализация <code>unwrap_or_else</code> такова, что выполнится оно позднее, когда потребуется получить результат.</p>
 <p>Выполнение этого кода выводит:</p>
 <pre><code class="language-console">$ cargo run
@@ -302,14 +302,14 @@ The user with preference None gets Blue
 </span><span class="boring">
 </span><span class="boring">    generate_workout(simulated_user_specified_value, simulated_random_number);
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-2">Listing 13-2</a>: Adding optional type annotations of the parameter and return value types in the closure</figcaption>
+<figcaption><a href="#listing-13-2">Listing 13-2</a>: Добавление необязательных аннотаций типов параметра и возвращаемого значения замыкания</figcaption>
 </figure>
 <p>С добавлением аннотаций типов синтаксис замыканий выглядит более похожим на синтаксис функций. Здесь мы, для сравнения, определяем функцию, которая добавляет 1 к своему параметру, и замыкание, которое имеет такое же поведение. Мы добавили несколько пробелов, чтобы выровнять соответствующие части. Это показывает, что синтаксис замыкания похож на синтаксис функции, за исключением использования труб (вертикальная черта) и количества необязательного синтаксиса:</p>
 <pre><code class="language-rust ignore">fn  add_one_v1   (x: u32) -&gt; u32 { x + 1 }
 let add_one_v2 = |x: u32| -&gt; u32 { x + 1 };
 let add_one_v3 = |x|             { x + 1 };
 let add_one_v4 = |x|               x + 1  ;</code></pre>
-<p>В первой строке показано определение функции, а во второй - полностью аннотированное определение замыкания. В третьей строке мы удаляем аннотации типов из определения замыкания. В четвёртой строке мы убираем скобки, которые являются необязательными, поскольку тело замыкания содержит только одну операцию. Это всё правильные определения, которые будут иметь одинаковое поведение при вызове. Строки <code>add_one_v3</code> и <code>add_one_v4</code> требуют, чтобы замыкания были вычислены до компиляции, поскольку типы будут выведены из их использования. Это похоже на <code>let v = Vec::new();</code>, когда в <code>Vec</code> необходимо вставить либо аннотации типов, либо значения некоторого типа, чтобы Rust смог вывести тип.</p>
+<p>В первой строке показано определение функции, а во второй - полностью аннотированное определение замыкания. В третьей строке мы удаляем аннотации типов из определения замыкания. В четвёртой строке мы убираем скобки, которые являются необязательными, поскольку тело замыкания содержит только одну операцию. Это всё правильные определения, которые будут иметь одинаковое поведение при вызове. Строки <code>add_one_v3</code> и <code>add_one_v4</code> требуют, чтобы замыкания были вычислены, чтобы код мог скомпилироваться, поскольку типы будут выведены из их использования. Это похоже на <code>let v = Vec::new();</code>, когда в <code>Vec</code> необходимо вставить либо аннотации типов, либо значения некоторого типа, чтобы Rust смог вывести тип.</p>
 <p>Для определений замыкания компилятор выводит конкретные типы для каждого из параметров и возвращаемого значения. Например, в листинге 13-3 показано определение короткого замыкания, которое просто возвращает значение, полученное в качестве параметра. Это замыкание не очень полезно, кроме как для целей данного примера. Обратите внимание, что мы не добавили в определение никаких аннотаций типов. Поскольку аннотаций типов нет, мы можем вызвать замыкание для любого типа, что мы и сделали в первый раз с <code>String</code>. Если затем мы попытаемся вызвать <code>example_closure</code> для целого числа, мы получим ошибку.</p>
 <figure class="listing" id="listing-13-3">
 <span class="file-name">Filename: src/main.rs</span>
@@ -319,7 +319,7 @@ let add_one_v4 = |x|               x + 1  ;</code></pre>
     let s = example_closure(String::from("hello"));
     let n = example_closure(5);
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-3">Listing 13-3</a>: Attempting to call a closure whose types are inferred with two different types</figcaption>
+<figcaption><a href="#listing-13-3">Listing 13-3</a>: Попытка вызвать замыкание, типы которого выведены, с двумя разными типами</figcaption>
 </figure>
 <p>Компилятор вернёт нам вот такую ошибку:</p>
 <pre><code class="language-console">$ cargo run
@@ -370,7 +370,7 @@ error: could not compile `closure-example` (bin "closure-example") due to 1 prev
     only_borrows();
     println!("After calling closure: {list:?}");
 }</code></pre>
-<figcaption><a href="#listing-13-4">Listing 13-4</a>: Defining and calling a closure that captures an immutable reference</figcaption>
+<figcaption><a href="#listing-13-4">Listing 13-4</a>: Определение и вызов замыкания, захватывающего неизменяемую ссылку</figcaption>
 </figure>
 <p>Этот пример также иллюстрирует, то что переменная может быть привязана к определению замыкания, и в дальнейшем мы можем вызвать замыкание, используя имя переменной и круглые скобки, как если бы имя переменной было именем функции.</p>
 <p>Поскольку мы можем иметь несколько неизменяемых ссылок на <code>list</code> одновременно, <code>list</code> остаётся доступным из кода до определения замыкания, после определения замыкания, а также до вызова замыкания и после. Этот код компилируется, выполняется и печатает:</p>
@@ -395,7 +395,7 @@ After calling closure: [1, 2, 3]
     borrows_mutably();
     println!("After calling closure: {list:?}");
 }</code></pre>
-<figcaption><a href="#listing-13-5">Listing 13-5</a>: Defining and calling a closure that captures a mutable reference</figcaption>
+<figcaption><a href="#listing-13-5">Listing 13-5</a>: Определение и вызов замыкания, захватывающего изменяемую ссылку</figcaption>
 </figure>
 <p>Этот код компилируется, запускается и печатает:</p>
 <pre><code class="language-console">$ cargo run
@@ -420,9 +420,9 @@ fn main() {
         .join()
         .unwrap();
 }</code></pre>
-<figcaption><a href="#listing-13-6">Listing 13-6</a>: Using <code>move</code> to force the closure for the thread to take ownership of <code>list</code></figcaption>
+<figcaption><a href="#listing-13-6">Listing 13-6</a>: Использование <code>move</code>, чтобы заставить замыкание для потока принять владение <code>list</code></figcaption>
 </figure>
-<p>Мы порождаем новый поток, передавая ему в качестве аргумента замыкание для выполнения. Тело замыкания распечатывает список. В листинге 13-4 замыкание захватило <code>list</code> только с помощью неизменяемой ссылки, потому что это минимально необходимый доступ к <code>list</code> для его печати. В этом примере, несмотря на то, что тело замыкания по-прежнему требует только неизменяемой ссылки, нам нужно указать, что <code>list</code> должен быть перемещён в замыкание, поместив ключевое слово <code>move</code> в начало определения замыкания. Новый поток может завершиться раньше, чем завершится основной поток, или основной поток может завершиться первым. Если основной поток сохранил владение <code>list</code>, но завершился раньше нового потока и удалил <code>list</code>, то неизменяемая ссылка в потоке будет недействительной. Поэтому компилятор требует, чтобы <code>list</code> был перемещён в замыкание, переданное новому потоку, чтобы ссылка была действительной. Попробуйте убрать ключевое слово <code>move</code> или использовать <code>list</code> в основном потоке после определения замыкания и посмотрите, какие ошибки компилятора вы получите!</p>
+<p>Мы порождаем новый поток, передавая ему в качестве аргумента замыкание для выполнения. Тело замыкания распечатывает список. В листинге 13-4 замыкание захватило <code>list</code> только с помощью неизменяемой ссылки, потому что это минимально необходимый доступ к <code>list</code> для его печати. В этом примере, несмотря на то, что тело замыкания по-прежнему требует только неизменяемой ссылки, нам нужно указать, что <code>list</code> должен быть перемещён в замыкание, поместив ключевое слово <code>move</code> в начало определения замыкания. Если основной поток выполнит ещё операции перед вызовом <code>join</code> для нового потока, новый поток может завершиться раньше остальной части основного потока, или основной поток может завершиться первым. Если основной поток сохранил владение <code>list</code>, но завершился раньше нового потока и удалил <code>list</code>, то неизменяемая ссылка в потоке будет недействительной. Поэтому компилятор требует, чтобы <code>list</code> был перемещён в замыкание, переданное новому потоку, чтобы ссылка была действительной. Попробуйте убрать ключевое слово <code>move</code> или использовать <code>list</code> в основном потоке после определения замыкания и посмотрите, какие ошибки компилятора вы получите!</p>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="storing-closures-using-generic-parameters-and-the-fn-traits"></a>
 <a id="limitations-of-the-cacher-implementation"></a>
@@ -432,12 +432,11 @@ fn main() {
 <p>После того, как замыкание захватило ссылку или владение значением из среды, в которой оно определено (тем самым влияя на то, что перемещается <em>в</em> замыкание), код в теле замыкания определяет, что происходит со ссылками или значениями, в момент последующего выполнения замыкания (тем самым влияя на то, что перемещается <em>из</em> замыкания). Тело замыкания может делать любое из следующих действий: перемещать захваченное значение из замыкания, изменять захваченное значение, не перемещать и не изменять значение или вообще ничего не захватывать из среды.</p>
 <p>То, как замыкание получает и обрабатывает значения из своего окружения, указывает на то, какие трейты реализует замыкание, а с помощью трейтов функции и структуры могут определять, какие типы замыканий они могут использовать. Замыканиям автоматически присваивается реализация одного, двух или всех трёх из нижеперечисленных трейтов <code>Fn</code>, аддитивным образом, в зависимости от того, как тело замыкания обрабатывает значения:</p>
 <ol>
-<li><code>FnOnce</code> применяется к замыканиям, которые могут быть вызваны один раз. Все замыкания реализуют по крайней мере этот трейт, потому что все замыкания могут быть вызваны. Замыкание, которое перемещает захваченные значения из своего тела, реализует только <code>FnOnce</code> и ни один из других признаков <code>Fn</code>, потому что оно может быть вызвано только один раз.</li>
+<li><code>FnOnce</code> применяется к замыканиям, которые могут быть вызваны один раз. Все замыкания реализуют по крайней мере этот трейт, потому что все замыкания могут быть вызваны. Замыкание, которое перемещает захваченные значения из своего тела, реализует только <code>FnOnce</code> и ни один из других трейтов <code>Fn</code>, потому что оно может быть вызвано только один раз.</li>
 <li><code>FnMut</code> применяется к замыканиям, которые не перемещают захваченные значения из своего тела, но могут изменять захваченные значения. Такие замыкания могут вызываться более одного раза.</li>
 <li><code>Fn</code> применяется к замыканиям, которые не перемещают захваченные значения из своего тела и не модифицируют захваченные значения, а также к замыканиям, которые ничего не захватывают из своего окружения. Такие замыкания могут выполняться более одного раза и не меняют ничего в своём окружении, что важно в таких случаях, как одновременный вызов замыкания несколько раз.</li>
 </ol>
 <p>Давайте рассмотрим определение метода <code>unwrap_or_else</code> у <code>Option&lt;T&gt;</code>, который мы использовали в листинге 13-1:</p>
-<p>Напомним, что <code>T</code> - это универсальный тип, отображающий тип значения в <code>Some</code> варианте <code>Option</code>. Этот тип <code>T</code> также является возвращаемым типом функции <code>unwrap_or_else</code>: например, код, вызывающий <code>unwrap_or_else</code> у <code>Option&lt;String&gt;</code>, получит <code>String</code>.</p>
 <pre><code class="language-rust ignore">impl&lt;T&gt; Option&lt;T&gt; {
     pub fn unwrap_or_else&lt;F&gt;(self, f: F) -&gt; T
     where
@@ -449,13 +448,13 @@ fn main() {
         }
     }
 }</code></pre>
+<p>Напомним, что <code>T</code> — это обобщённый тип, представляющий тип значения в варианте <code>Some</code> перечисления <code>Option</code>. Этот же тип <code>T</code> — возвращаемый тип функции <code>unwrap_or_else</code>: например, код, вызывающий <code>unwrap_or_else</code> у <code>Option&lt;String&gt;</code>, получит <code>String</code>.</p>
 <p>Далее, обратите внимание, что функция <code>unwrap_or_else</code> имеет дополнительный параметр универсального типа <code>F</code>. Здесь <code>F</code> - это тип входного параметра <code>f</code>, который является замыканием, заданным нами при вызове <code>unwrap_or_else</code>.</p>
 <p>Ограничением трейта, заданным для обобщённого типа <code>F</code>, является <code>FnOnce() -&gt; T</code>, что означает, что <code>F</code> должен вызываться один раз, не принимать никаких аргументов и возвращать <code>T</code>. Использование <code>FnOnce</code> в ограничении трейта говорит о том, что <code>unwrap_or_else</code> должен вызывать <code>f</code> не более одного раза. В теле <code>unwrap_or_else</code> мы видим, что если <code>Option</code> будет равен <code>Some</code>, то <code>f</code> не будет вызван. Если же значение <code>Option</code> будет равным <code>None</code>, то <code>f</code> будет вызван один раз. Поскольку все замыкания реализуют <code>FnOnce</code>, <code>unwrap_or_else</code> принимает самые разные виды замыканий и является настолько гибким, насколько это возможно.</p>
 <blockquote>
-<p>Примечание: Функции также могут реализовывать все три трейта <code>Fn</code>. Если то, что мы хотим сделать, не требует захвата значения из среды, мы можем передавать имя какой-либо функции, а не замыкания, когда нам нужно что-то, реализующее один из трейтов <code>Fn</code>. Например, для значения <code>Option&lt;Vec&lt;T&gt;&gt;</code> мы можем вызвать <code>unwrap_or_else(Vec::new)</code>, чтобы получить новый пустой вектор, если значение окажется <code>None</code>.</p>
+<p>Примечание: Если то, что мы хотим сделать, не требует захвата значения из среды, мы можем передавать имя какой-либо функции, а не замыкания, когда нам нужно что-то, реализующее один из трейтов <code>Fn</code>. Например, для значения <code>Option&lt;Vec&lt;T&gt;&gt;</code> мы можем вызвать <code>unwrap_or_else(Vec::new)</code>, чтобы получить новый пустой вектор, если значение окажется <code>None</code>. Компилятор автоматически реализует те из трейтов <code>Fn</code>, которые применимы к определению функции.</p>
 </blockquote>
 <p>Теперь рассмотрим метод стандартной библиотеки <code>sort_by_key</code>, определённый у срезов, чтобы увидеть, чем он отличается от <code>unwrap_or_else</code> и почему <code>sort_by_key</code> использует <code>FnMut</code> вместо <code>FnOnce</code> для ограничения трейта. Замыкание принимает единственный аргумент в виде ссылки на текущий элемент в рассматриваемом срезе и возвращает значение типа <code>K</code>, к которому применима сортировка. Эта функция полезна, когда вы хотите отсортировать срез по определённому атрибуту каждого элемента. В листинге 13-7 у нас есть список экземпляров <code>Rectangle</code>, и мы используем <code>sort_by_key</code>, чтобы упорядочить их по атрибуту <code>width</code> от меньшего к большему:</p>
-<p>Этот код печатает:</p>
 <figure class="listing" id="listing-13-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -474,9 +473,9 @@ fn main() {
     list.sort_by_key(|r| r.width);
     println!("{list:#?}");
 }</code></pre>
-<figcaption><a href="#listing-13-7">Listing 13-7</a>: Using <code>sort_by_key</code> to order rectangles by width</figcaption>
+<figcaption><a href="#listing-13-7">Listing 13-7</a>: Использование <code>sort_by_key</code> для упорядочивания прямоугольников по ширине</figcaption>
 </figure>
-<p>Причина, по которой <code>sort_by_key</code> определена как принимающая замыкание <code>FnMut</code>, заключается в том, что она вызывает замыкание несколько раз: по одному разу для каждого элемента в срезе. Замыкание <code>|r| r.width</code> не захватывает, не изменяет и не перемещает ничего из своего окружения, поэтому оно удовлетворяет требованиям связанности признаков.</p>
+<p>Этот код печатает:</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
@@ -496,8 +495,8 @@ fn main() {
     },
 ]
 </code></pre>
-<p>И наоборот, в листинге 13-8 показан пример замыкания, которое реализует только признак <code>FnOnce</code>, потому что оно перемещает значение из среды. Компилятор не позволит нам использовать это замыкание с <code>sort_by_key</code>:</p>
-<p>Это надуманный, замысловатый способ (который не работает) подсчёта количества вызовов <code>sort_by_key</code> при сортировке <code>list</code>. Этот код пытается выполнить подсчёт, перемещая <code>value</code> - <code>String</code> из окружения замыкания - в вектор <code>sort_operations</code>. Замыкание захватывает <code>value</code>, затем перемещает <code>value</code> из замыкания, передавая владение на <code>value</code> вектору <code>sort_operations</code>. Это замыкание можно вызвать один раз; попытка вызвать его второй раз не сработает, потому что <code>value</code> уже не будет находиться в той среде, из которой его можно будет снова поместить в <code>sort_operations</code>! Поэтому это замыкание реализует только <code>FnOnce</code>. Когда мы попытаемся скомпилировать этот код, мы получим ошибку сообщающую о том что <code>value</code> не может быть перемещено из замыкания, потому что замыкание должно реализовывать <code>FnMut</code>:</p>
+<p>Причина, по которой <code>sort_by_key</code> определена как принимающая замыкание <code>FnMut</code>, заключается в том, что она вызывает замыкание несколько раз: по одному разу для каждого элемента в срезе. Замыкание <code>|r| r.width</code> не захватывает, не изменяет и не перемещает ничего из своего окружения, поэтому оно удовлетворяет ограничениям трейта.</p>
+<p>И наоборот, в листинге 13-8 показан пример замыкания, которое реализует только трейт <code>FnOnce</code>, потому что оно перемещает значение из среды. Компилятор не позволит нам использовать это замыкание с <code>sort_by_key</code>:</p>
 <figure class="listing" id="listing-13-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">#[derive(Debug)]
@@ -522,9 +521,9 @@ fn main() {
     });
     println!("{list:#?}");
 }</code></pre>
-<figcaption><a href="#listing-13-8">Listing 13-8</a>: Attempting to use an <code>FnOnce</code> closure with <code>sort_by_key</code></figcaption>
+<figcaption><a href="#listing-13-8">Listing 13-8</a>: Попытка использовать замыкание <code>FnOnce</code> с <code>sort_by_key</code></figcaption>
 </figure>
-<p>Ошибка указывает на строку в теле замыкания, которая перемещает <code>value</code> из окружения. Чтобы исправить это, нужно изменить тело замыкания так, чтобы оно не перемещало значения из окружения. Для подсчёта количества вызовов <code>sort_by_key</code> более простым способом является хранение счётчика в окружении и увеличение его значения в теле замыкания. Замыкание в листинге 13-9 работает с <code>sort_by_key</code>, поскольку оно фиксирует только изменяемую ссылку на счётчик <code>num_sort_operations</code> и поэтому может быть вызвано более одного раза:</p>
+<p>Это надуманный, замысловатый способ (который не работает) подсчёта количества вызовов <code>sort_by_key</code> при сортировке <code>list</code>. Этот код пытается выполнить подсчёт, перемещая <code>value</code> — <code>String</code> из окружения замыкания — в вектор <code>sort_operations</code>. Замыкание захватывает <code>value</code>, затем перемещает <code>value</code> из замыкания, передавая владение на <code>value</code> вектору <code>sort_operations</code>. Это замыкание можно вызвать один раз; попытка вызвать его второй раз не сработает, потому что <code>value</code> уже не будет находиться в той среде, из которой его можно будет снова поместить в <code>sort_operations</code>! Поэтому это замыкание реализует только <code>FnOnce</code>. Когда мы попытаемся скомпилировать этот код, мы получим ошибку, сообщающую о том, что <code>value</code> не может быть перемещено из замыкания, потому что замыкание должно реализовывать <code>FnMut</code>:</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
 error[E0507]: cannot move out of `value`, a captured variable in an `FnMut` closure
@@ -550,6 +549,7 @@ help: consider cloning the value if the performance cost is acceptable
 For more information about this error, try `rustc --explain E0507`.
 error: could not compile `rectangles` (bin "rectangles") due to 1 previous error
 </code></pre>
+<p>Ошибка указывает на строку в теле замыкания, которая перемещает <code>value</code> из окружения. Чтобы исправить это, нужно изменить тело замыкания так, чтобы оно не перемещало значения из окружения. Для подсчёта количества вызовов <code>sort_by_key</code> более простым способом является хранение счётчика в окружении и увеличение его значения в теле замыкания. Замыкание в листинге 13-9 работает с <code>sort_by_key</code>, поскольку оно захватывает только изменяемую ссылку на счётчик <code>num_sort_operations</code> и поэтому может быть вызвано более одного раза:</p>
 <figure class="listing" id="listing-13-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -572,7 +572,7 @@ fn main() {
     });
     println!("{list:#?}, sorted in {num_sort_operations} operations");
 }</code></pre>
-<figcaption><a href="#listing-13-9">Listing 13-9</a>: Using an <code>FnMut</code> closure with <code>sort_by_key</code> is allowed.</figcaption>
+<figcaption><a href="#listing-13-9">Listing 13-9</a>: Использование замыкания <code>FnMut</code> с <code>sort_by_key</code> допустимо.</figcaption>
 </figure>
 <p>Трейты <code>Fn</code> важны при определении или использовании функций или типов, использующих замыкания. В следующем разделе мы обсудим итераторы. Многие методы итераторов принимают аргументы в виде замыканий, поэтому не забывайте об этих деталях, пока мы продвигаемся дальше!</p>
 <div class="quiz-placeholder" data-quiz-name="&quot;ch13-01-closures-sec2&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;`add_suffix` изменяемо заимствует `s` между своим определением и использованием, поэтому `println` (чтение `s`) недопустим.&#92;n&quot;,&quot;id&quot;:&quot;a055fa7c-89e2-467e-8458-62cbf3ffb8bf&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:5},&quot;prompt&quot;:{&quot;program&quot;:&quot;fn main() {&#92;n    let mut s = String::from(&#92;&quot;Hello&#92;&quot;);&#92;n    let mut add_suffix = || s.push_str(&#92;&quot; world&#92;&quot;);&#92;n    println!(&#92;&quot;{s}&#92;&quot;);&#92;n    add_suffix();&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;Поскольку `add_suffix` не захватывает `s`, можно читать `s` до его изменения с помощью `add_suffix`.&#92;n&quot;,&quot;id&quot;:&quot;266d3cb3-de76-4b91-bd13-c3d6cb9e7fd7&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:true,&quot;stdout&quot;:&quot;Hello&quot;},&quot;prompt&quot;:{&quot;program&quot;:&quot;fn main() {&#92;n    let mut s = String::from(&#92;&quot;Hello&#92;&quot;);&#92;n    let add_suffix = |s: &amp;mut String| s.push_str(&#92;&quot; world&#92;&quot;);&#92;n    println!(&#92;&quot;{s}&#92;&quot;);&#92;n    add_suffix(&amp;mut s);&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;`f` вызывается несколько раз, поэтому `FnOnce` не подходит. И `Fn`, и `FnMut` могут работать, но `FnMut` менее ограничивающий, поэтому `FnMut` наиболее подходит.&#92;n&quot;,&quot;id&quot;:&quot;0f298680-d870-47a1-962c-1c668f75cb68&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;`FnMut`&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;`Fn`&quot;,&quot;`FnOnce`&quot;],&quot;prompt&quot;:&quot;Рассмотрим следующий API:&#92;n&#92;n```rust&#92;n/// Выполняет функцию с изменяемой ссылкой на каждый элемент вектора&#92;nfn for_each_mut&lt;T, F: ___(&amp;mut T)&gt;(v: &amp;mut Vec&lt;T&gt;, mut f: F) {&#92;n    for x in v.iter_mut() {&#92;n        f(x);&#92;n    }&#92;n}&#92;n```&#92;n&#92;nКакой из следующих трейтов функций наиболее подходит для заполнения пропуска?&#92;n&quot;}},{&quot;context&quot;:&quot;`pipeline` может быть вызван несколько раз, поэтому `FnOnce` не подходит.&#92;n`pipeline` принимает неизменяемую ссылку на `self`, если бы `postprocess` был `FnMut`, его нельзя было бы вызвать внутри `pipeline`.&#92;nПоэтому `Fn` здесь наиболее подходит.&#92;n&quot;,&quot;id&quot;:&quot;65f574b1-b418-4abe-852e-8b14d88368a7&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;`Fn`&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;`FnMut`&quot;,&quot;`FnOnce`&quot;],&quot;prompt&quot;:&quot;Рассмотрим следующий API:&#92;n&#92;n```rust&#92;npub struct Analyzer&lt;F&gt; {&#92;n    postprocess: F&#92;n}&#92;n&#92;nimpl&lt;F: ___(i32) -&gt; i32&gt; Analyzer&lt;F&gt; {&#92;n    fn process(&amp;self, n: i32) -&gt; i32 { /* .. */ }&#92;n    pub fn pipeline(&amp;self, n: i32) -&gt; i32 {&#92;n        let n = self.process(n);&#92;n        (self.postprocess)(n)&#92;n    }&#92;n}&#92;n```&#92;n&#92;nКакой из следующих трейтов функций наиболее подходит для заполнения пропуска?&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>

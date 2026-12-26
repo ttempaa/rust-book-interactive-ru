@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -196,7 +196,7 @@
 <p>Хотя это всего лишь один из многих способов написания программного обеспечения, TDD может помочь в разработке кода. Написание теста перед написанием кода, обеспечивающего прохождение теста, помогает поддерживать высокое покрытие тестами на протяжении всего процесса разработки.</p>
 <p>Мы протестируем реализацию функциональности, которая делает поиск строки запроса в содержимом файла и создание списка строк, соответствующих запросу. Мы добавим эту функциональность в функцию под названием <code>search</code>.</p>
 <h3 id="написание-теста-с-ошибкой"><a class="header" href="#написание-теста-с-ошибкой">Написание теста с ошибкой</a></h3>
-<p>Поскольку они нам больше не нужны, давайте удалим инструкции с <code>println!</code>, которые мы использовали для проверки поведения программы в <em>src/lib.rs</em> и <em>src/main.rs</em>. Затем в <em>src/lib.rs</em> мы добавим модуль <code>tests</code> с тестовой функцией, как делали это в [главе 11]<!-- ignore -->. Тестовая функция определяет поведение, которое мы хотим проверить в функции <code>search</code>: она должна принимать запрос и текст для поиска, а возвращать только те строки из текста, которые содержат запрос. В листинге 12-15 показан этот тест, который пока не компилируется.</p>
+<p>В <em>src/lib.rs</em> мы добавим модуль <code>tests</code> с тестовой функцией, как делали это в <a href="ch11-01-writing-tests.html#the-anatomy-of-a-test-function">главе 11</a><!-- ignore -->. Тестовая функция определяет поведение, которое мы хотим проверить в функции <code>search</code>: она должна принимать запрос и текст для поиска, а возвращать только те строки из текста, которые содержат запрос. В листинге 12-15 показан этот тест.</p>
 <figure class="listing" id="listing-12-15">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -220,10 +220,10 @@ Pick three.";
         assert_eq!(vec!["safe, fast, productive."], search(query, contents));
     }
 }</code></pre>
-<figcaption><a href="#listing-12-15">Listing 12-15</a>: Creating a failing test for the <code>search</code> function for the functionality we wish we had</figcaption>
+<figcaption><a href="#listing-12-15">Listing 12-15</a>: Создание падающего теста для функции <code>search</code> — функциональности, которой нам бы хотелось</figcaption>
 </figure>
 <p>Этот тест ищет строку <code>"duct"</code>. Текст, в котором мы ищем, состоит из трёх строк, только одна из которых содержит <code>"duct"</code> (обратите внимание, что обратная косая черта после открывающей двойной кавычки говорит Rust не помещать символ новой строки в начало содержимого этого строкового литерала). Мы проверяем, что значение, возвращаемое функцией <code>search</code>, содержит только ожидаемую нами строку.</p>
-<p>Мы не можем запустить этот тест и увидеть сбой, потому что тест даже не компилируется: функции <code>search</code> ещё не существует! В соответствии с принципами TDD мы добавим ровно столько кода, чтобы тест компилировался и запускался, добавив определение функции <code>search</code>, которая всегда возвращает пустой вектор, как показано в листинге 12-16. Потом тест должен скомпилироваться и потерпеть неудачу при запуске, потому что пустой вектор не равен вектору, содержащему строку <code>"safe, fast, productive."</code></p>
+<p>Если мы запустим этот тест сейчас, он завершится неудачей, потому что макрос <code>unimplemented!</code> вызывает панику с сообщением “not implemented”. В соответствии с принципами TDD мы сделаем маленький шаг и добавим ровно столько кода, чтобы вызов функции не приводил к панике: определим функцию <code>search</code>, которая всегда возвращает пустой вектор, как показано в листинге 12-16. Затем тест должен скомпилироваться и завершиться неудачей, потому что пустой вектор не равен вектору, содержащему строку <code>"safe, fast, productive."</code>.</p>
 <figure class="listing" id="listing-12-16">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -245,9 +245,9 @@ Pick three.";
 </span><span class="boring">        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-16">Listing 12-16</a>: Defining just enough of the <code>search</code> function so that calling it won’t panic</figcaption>
+<figcaption><a href="#listing-12-16">Listing 12-16</a>: Определение функции <code>search</code> в минимальном объёме, чтобы её вызов не вызывал панику</figcaption>
 </figure>
-<p>Заметьте, что в сигнатуре <code>search</code> нужно явно указать время жизни <code>'a</code> для аргумента <code>contents</code> и возвращаемого значения. Напомним из [Главы 10]<!-- ignore -->, что параметры времени жизни указывают с временем жизни какого аргумента связано время жизни возвращаемого значения. В данном случае мы говорим, что возвращаемый вектор должен содержать срезы строк, ссылающиеся на содержимое аргумента <code>contents</code> (а не аргумента <code>query</code>).</p>
+<p>Теперь давайте разберём, почему в сигнатуре <code>search</code> нужно явно указать время жизни <code>'a</code> для аргумента <code>contents</code> и возвращаемого значения. Напомним из <a href="ch10-03-lifetime-syntax.html">Главы 10</a><!-- ignore -->, что параметры времени жизни указывают с временем жизни какого аргумента связано время жизни возвращаемого значения. В данном случае мы говорим, что возвращаемый вектор должен содержать срезы строк, ссылающиеся на содержимое аргумента <code>contents</code> (а не аргумента <code>query</code>).</p>
 <p>Другими словами, мы говорим Rust, что данные, возвращаемые функцией <code>search</code>, будут жить до тех пор, пока живут данные, переданные в функцию <code>search</code> через аргумент <code>contents</code>. Это важно! Чтобы ссылки были действительными, данные, на которые ссылаются <em>с помощью</em> срезов тоже должны быть действительными; если компилятор предполагает, что мы делаем строковые срезы переменной <code>query</code>, а не переменной <code>contents</code>, он неправильно выполнит проверку безопасности.</p>
 <p>Если мы забудем аннотации времени жизни и попробуем скомпилировать эту функцию, то получим следующую ошибку:</p>
 <pre><code class="language-console">$ cargo build
@@ -267,10 +267,8 @@ help: consider introducing a named lifetime parameter
 For more information about this error, try `rustc --explain E0106`.
 error: could not compile `minigrep` (lib) due to 1 previous error
 </code></pre>
-<p>Rust не может понять, какой из двух аргументов нам нужен, поэтому нужно сказать ему об этом. Так как <code>contents</code> является тем аргументом, который содержит весь наш текст, и мы хотим вернуть части этого текста, которые совпали при поиске, мы понимаем, что <code>contents</code> является аргументом, который должен быть связан с возвращаемым значением временем жизни.</p>
-<p>Другие языки программирования не требуют от вас связывания в сигнатуре аргументов с возвращаемыми значениями, но после определённой практики вам станет проще. Можете сравнить этот пример с разделом <a href="ch10-03-lifetime-syntax.html#%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0-%D1%81%D1%81%D1%8B%D0%BB%D0%BE%D0%BA-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%B2%D1%80%D0%B5%D0%BC%D1%91%D0%BD-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8">«Проверка ссылок с временами жизни»</a><!-- ignore --> главы 10.</p>
-<p>Запустим тест:</p>
-<p>Отлично. Наш тест не сработал, как мы и ожидали. Давайте сделаем так, чтобы он срабатывал!</p>
+<p>Rust не может знать, какой из двух параметров нам нужен для выходного значения, поэтому нужно сказать ему об этом явно. Обратите внимание: текст подсказки предлагает указать один и тот же параметр времени жизни для всех параметров и выходного типа — это неправильно! Так как <code>contents</code> — это параметр, который содержит весь наш текст, и мы хотим вернуть совпавшие при поиске части этого текста, мы знаем, что <code>contents</code> — единственный параметр, который должен быть связан с возвращаемым значением с помощью синтаксиса времени жизни.</p>
+<p>Другие языки программирования не требуют от вас связывания в сигнатуре аргументов с возвращаемыми значениями, но после определённой практики вам станет проще. Возможно, стоит сравнить этот пример с примерами из раздела <a href="ch10-03-lifetime-syntax.html#%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0-%D1%81%D1%81%D1%8B%D0%BB%D0%BE%D0%BA-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%B2%D1%80%D0%B5%D0%BC%D1%91%D0%BD-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8">«Проверка ссылок с временами жизни»</a><!-- ignore --> главы 10.</p>
 <h3 id="написание-кода-для-прохождения-теста"><a class="header" href="#написание-кода-для-прохождения-теста">Написание кода для прохождения теста</a></h3>
 <p>Сейчас наш тест не проходит, потому что мы всегда возвращаем пустой вектор. Чтобы исправить это и реализовать <code>search</code>, наша программа должна выполнить следующие шаги:</p>
 <ul>
@@ -304,11 +302,11 @@ error: could not compile `minigrep` (lib) due to 1 previous error
 </span><span class="boring">        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-17">Listing 12-17</a>: Iterating through each line in <code>contents</code></figcaption>
+<figcaption><a href="#listing-12-17">Listing 12-17</a>: Перебор каждой строки в <code>contents</code></figcaption>
 </figure>
 <h4 id="перебор-строк-с-помощью-метода-lines"><a class="header" href="#перебор-строк-с-помощью-метода-lines">Перебор строк с помощью метода <code>lines</code></a></h4>
 <p>В Rust есть полезный метод для построчной итерации строк, удобно названный <code>lines</code>, как показано в листинге 12-17. Обратите внимание, код пока не компилируется.</p>
-<p>Метод <code>lines</code> возвращает итератор. Мы подробно поговорим об итераторах в [Главе 13]<!-- ignore -->, но вспомните, что вы видели этот способ использования итератора в [Листинге 3-5]<!-- ignore -->, где мы использовали цикл <code>for</code> с итератором, чтобы выполнить некоторый код для каждого элемента в коллекции.</p>
+<p>Метод <code>lines</code> возвращает итератор. Мы подробно поговорим об итераторах в <a href="ch13-02-iterators.html">Главе 13</a><!-- ignore -->, но вспомните, что вы видели этот способ использования итератора в <a href="ch03-05-control-flow.html#%D0%BF%D0%B5%D1%80%D0%B5%D0%B1%D0%BE%D1%80-%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%B8-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-for">Листинге 3-5</a><!-- ignore -->, где мы использовали цикл <code>for</code> с итератором, чтобы выполнить некоторый код для каждого элемента в коллекции.</p>
 <figure class="listing" id="listing-12-18">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -334,11 +332,13 @@ error: could not compile `minigrep` (lib) due to 1 previous error
 </span><span class="boring">        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-18">Listing 12-18</a>: Adding functionality to see whether the line contains the string in <code>query</code></figcaption>
+<figcaption><a href="#listing-12-18">Listing 12-18</a>: Добавление проверки того, содержит ли строка значение из <code>query</code></figcaption>
 </figure>
 <h4 id="поиск-в-каждой-строке-текста-запроса"><a class="header" href="#поиск-в-каждой-строке-текста-запроса">Поиск в каждой строке текста запроса</a></h4>
 <p>Далее мы проверяем, содержит ли текущая строка нашу искомую строку. К счастью, у строк есть полезный метод <code>contains</code>, который именно это и делает! Добавьте вызов метода <code>contains</code> в функции <code>search</code>, как показано в листинге 12-18. Обратите внимание, что это все ещё не компилируется.</p>
 <p>На данный момент мы наращиваем функциональность. Чтобы заставить это компилироваться, нам нужно вернуть значение из тела функции, как мы указали в сигнатуре функции.</p>
+<h4 id="сохранение-совпавших-строк"><a class="header" href="#сохранение-совпавших-строк">Сохранение совпавших строк</a></h4>
+<p>Чтобы завершить эту функцию, нам нужен способ сохранить совпадающие строки, которые мы хотим вернуть. Для этого мы можем создать изменяемый вектор перед циклом <code>for</code> и вызывать метод <code>push</code> для сохранения <code>line</code> в векторе. После цикла <code>for</code> мы возвращаем вектор, как показано в листинге 12-19.</p>
 <figure class="listing" id="listing-12-19">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -368,9 +368,9 @@ error: could not compile `minigrep` (lib) due to 1 previous error
 </span><span class="boring">        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-19">Listing 12-19</a>: Storing the lines that match so that we can return them</figcaption>
+<figcaption><a href="#listing-12-19">Listing 12-19</a>: Сохранение совпавших строк, чтобы мы могли их вернуть</figcaption>
 </figure>
-<h4 id="сохранение-совпавшей-строки"><a class="header" href="#сохранение-совпавшей-строки">Сохранение совпавшей строки</a></h4>
+<p>Теперь функция <code>search</code> должна возвращать только строки, содержащие <code>query</code>, и наш тест должен пройти. Запустим тест:</p>
 <pre><code class="language-console">$ cargo test
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
@@ -394,16 +394,16 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>Чтобы завершить эту функцию, нам нужен способ сохранить совпадающие строки, которые мы хотим вернуть. Для этого мы можем создать изменяемый вектор перед циклом <code>for</code> и вызывать метод <code>push</code> для сохранения <code>line</code> в векторе. После цикла <code>for</code> мы возвращаем вектор, как показано в листинге 12-19.</p>
-<p>Теперь функция <code>search</code> должна возвратить только строки, содержащие <code>query</code>, и тест должен пройти. Запустим его:</p>
-<p>Наш тест пройден, значит он работает!</p>
+<p>Наш тест пройден, значит, он работает!</p>
+<p>На этом этапе мы могли бы рассмотреть возможности рефакторинга реализации функции поиска, сохраняя прохождение тестов и ту же функциональность. Код в функции поиска не так уж плох, но он не использует некоторые полезные возможности итераторов. Мы вернёмся к этому примеру в <a href="ch13-02-iterators.html">главе 13</a><!-- ignore -->, где подробно исследуем итераторы и посмотрим, как его улучшить.</p>
+<p>Теперь вся программа должна работать! Давайте попробуем, сначала со словом, которое должно вернуть ровно одну строку из стихотворения Эмили Дикинсон: <em>frog</em>.</p>
 <pre><code class="language-console">$ cargo run -- frog poem.txt
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
      Running `target/debug/minigrep frog poem.txt`
 How public, like a frog
 </code></pre>
-<p>На этом этапе мы могли бы рассмотреть возможности изменения реализации функции поиска, сохраняя прохождение тестов и поддерживая имеющуюся функциональность. Код в функции поиска не так уж плох, но он не использует некоторые полезные функции итераторов. Вернёмся к этому примеру в <a href="ch13-02-iterators.html">главе 13</a><!-- ignore -->, где будем исследовать итераторы подробно, и посмотрим как его улучшить.</p>
+<p>Отлично! Теперь попробуем слово, которое совпадёт с несколькими строками, например <em>body</em>:</p>
 <pre><code class="language-console">$ cargo run -- body poem.txt
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
@@ -412,14 +412,14 @@ I'm nobody! Who are you?
 Are you nobody, too?
 How dreary to be somebody!
 </code></pre>
-<h4 id="использование-функции-search-в-функции-run"><a class="header" href="#использование-функции-search-в-функции-run">Использование функции <code>search</code> в функции <code>run</code></a></h4>
+<p>И наконец, убедимся, что мы не получим ни одной строки, если поищем слово, которого нет в стихотворении, например <em>monomorphization</em>:</p>
 <pre><code class="language-console">$ cargo run -- monomorphization poem.txt
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
      Running `target/debug/minigrep monomorphization poem.txt`
 </code></pre>
-<p>Теперь, когда функция <code>search</code> работает и протестирована, нужно вызвать <code>search</code> из нашей функции <code>run</code>. Нам нужно передать значение <code>config.query</code> и <code>contents</code>, которые <code>run</code> читает из файла, в функцию <code>search</code>. Тогда <code>run</code> напечатает каждую строку, возвращаемую из <code>search</code>:</p>
-<p>Мы по-прежнему используем цикл <code>for</code> для возврата каждой строки из функции <code>search</code> и её печати.</p>
+<p>Прекрасно! Мы построили собственную мини-версию классического инструмента и многое узнали о том, как структурировать приложения. Мы также немного узнали о файловом вводе-выводе, временах жизни, тестировании и разборе командной строки.</p>
+<p>Чтобы завершить этот проект, мы кратко покажем, как работать с переменными окружения и как печатать в стандартный поток ошибок — обе вещи полезны при написании консольных программ.</p>
 
                     </main>
 

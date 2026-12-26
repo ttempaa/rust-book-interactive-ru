@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -425,7 +425,7 @@ impl Human {
 }</code></pre>
 <figcaption><a href="#listing-20-19">Listing 20-19</a>: Указание, метод какого трейта <code>fly</code> мы хотим вызвать</figcaption>
 </figure>
-<p>Указание имени трейта перед именем метода проясняет Rust, какую реализацию <code>fly</code> мы хотим вызвать. Мы могли бы также написать <code>Human::fly(&amp;person)</code>, что эквивалентно <code>person.fly()</code>, использованному в листинге 20-19, но это немного длиннее, если нам не нужна неоднозначность.</p>
+<p>Указание имени трейта перед именем метода проясняет Rust, какую реализацию <code>fly</code> мы хотим вызвать. Мы могли бы также написать <code>Human::fly(&amp;person)</code>, что эквивалентно <code>person.fly()</code>, использованному в листинге 20-19, но это немного длиннее, если нам не нужно устранять неоднозначность.</p>
 <p>Запуск этого кода выводит следующее:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)

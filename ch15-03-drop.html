@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -186,7 +186,7 @@
 <p>Вторым важным трейтом умного указателя является Drop, который позволяет регулировать, что происходит, когда значение вот-вот выйдет из области видимости. Вы можете реализовать трейт Drop для любого типа, а также использовать этот код для высвобождения ресурсов, таких как файлы или сетевые соединения.</p>
 <p>Мы рассматриваем <code>Drop</code> в контексте умных указателей, потому что функциональность свойства <code>Drop</code> практически всегда используется при реализации умного указателя. Например, при сбросе <code>Box&lt;T&gt;</code> происходит деаллокация пространства на куче, на которое указывает box.</p>
 <p>В некоторых языках для некоторых типов программист должен вызывать код для освобождения памяти или ресурсов каждый раз, когда он завершает использование экземпляров этих типов. Примерами могут служить дескрипторы файлов, сокеты или блокировки. Если забыть об этом, система окажется перегруженной и может упасть. В Rust вы можете указать, что определённый фрагмент кода должен выполняться всякий раз, когда значение выходит из области видимости, и компилятор автоматически будет его вставлять. Как следствие, вам не нужно заботиться о размещении кода очистки везде в программе, где завершается работа экземпляра определённого типа - утечки ресурсов все равно не будет!</p>
-<p>Вы можете задать определённую логику, которая будет выполняться, когда значение выходит за пределы области видимости, реализовав признак <code>Drop</code>. Трейт <code>Drop</code> требует от вас реализации одного метода <code>drop</code>, который принимает изменяемую ссылку на <code>self</code>. Чтобы увидеть, когда Rust вызывает <code>drop</code>, давайте реализуем <code>drop</code> с помощью инструкций <code>println!</code>.</p>
+<p>Вы можете задать определённую логику, которая будет выполняться, когда значение выходит за пределы области видимости, реализовав трейт <code>Drop</code>. Трейт <code>Drop</code> требует от вас реализации одного метода <code>drop</code>, который принимает изменяемую ссылку на <code>self</code>. Чтобы увидеть, когда Rust вызывает <code>drop</code>, давайте реализуем <code>drop</code> с помощью инструкций <code>println!</code>.</p>
 <p>В листинге 15-14 показана структура <code>CustomSmartPointer</code>, единственной уникальной функциональностью которой является печать <code>Dropping CustomSmartPointer!</code>, когда экземпляр выходит из области видимости, чтобы показать, когда Rust выполняет функцию <code>drop</code>.</p>
 <figure class="listing" id="listing-15-14">
 <span class="file-name">Filename: src/main.rs</span>
@@ -209,7 +209,7 @@ fn main() {
     };
     println!("CustomSmartPointers created");
 }</code></pre>
-<figcaption><a href="#listing-15-14">Listing 15-14</a>: A <code>CustomSmartPointer</code> struct that implements the <code>Drop</code> trait where we would put our cleanup code</figcaption>
+<figcaption><a href="#listing-15-14">Listing 15-14</a>: Структура <code>CustomSmartPointer</code>, реализующая трейт <code>Drop</code>, где мы разместили бы код очистки</figcaption>
 </figure>
 <p>Трейт <code>Drop</code> включён в прелюдию, поэтому нам не нужно вводить его в область видимости. Мы реализуем трейт <code>Drop</code> для <code>CustomSmartPointer</code> и реализуем метод <code>drop</code>, который будет вызывать <code>println!</code>. Тело функции <code>drop</code> - это место, где должна располагаться вся логика, которую вы захотите выполнять, когда экземпляр вашего типа выйдет из области видимости. Мы печатаем здесь текст, чтобы наглядно продемонстрировать, когда Rust вызовет <code>drop</code>.</p>
 <p>В <code>main</code> мы создаём два экземпляра <code>CustomSmartPointer</code> и затем печатаем <code>CustomSmartPointers created</code> . В конце <code>main</code> наши экземпляры <code>CustomSmartPointer</code> выйдут из области видимости и Rust вызовет код, который мы добавили в метод <code>drop</code>, который и напечатает наше окончательное сообщение. Обратите внимание, что нам не нужно вызывать метод <code>drop</code> явно.</p>
@@ -226,7 +226,8 @@ Dropping CustomSmartPointer with data `my stuff`!
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="dropping-a-value-early-with-std-mem-drop"></a></p>
 <h3 id="раннее-удаление-значения-с-помощью-stdmemdrop"><a class="header" href="#раннее-удаление-значения-с-помощью-stdmemdrop">Раннее удаление значения с помощью <code>std::mem::drop</code></a></h3>
-<p>К сожалению, отключение функции автоматического удаления с помощью <code>drop</code> является не простым. Отключение <code>drop</code> обычно не требуется; весь смысл трейта <code>Drop</code> в том, чтобы о функции позаботились автоматически. Иногда, однако, вы можете захотеть очистить значение рано. Одним из примеров является использование умных указателей, которые управляют блокировками: вы могли бы потребовать принудительный вызов метода <code>drop</code> который снимает блокировку, чтобы другой код в той же области видимости мог получить блокировку. Rust не позволяет вызвать метод трейта <code>Drop</code> вручную; вместо этого вы должны вызвать функцию <code>std::mem::drop</code> предоставляемую стандартной библиотекой, если хотите принудительно удалить значение до конца области видимости.</p>
+<p>К сожалению, отключить автоматическую функциональность <code>drop</code> не так-то просто. Отключение <code>drop</code> обычно не требуется; весь смысл трейта <code>Drop</code> в том, чтобы о функции позаботились автоматически. Иногда, однако, вы можете захотеть очистить значение рано. Одним из примеров является использование умных указателей, которые управляют блокировками: вы могли бы потребовать принудительный вызов метода <code>drop</code> который снимает блокировку, чтобы другой код в той же области видимости мог получить блокировку. Rust не позволяет вызвать метод трейта <code>Drop</code> вручную; вместо этого вы должны вызвать функцию <code>std::mem::drop</code> предоставляемую стандартной библиотекой, если хотите принудительно удалить значение до конца области видимости.</p>
+<p>Попытка вызвать метод <code>drop</code> трейта <code>Drop</code> вручную, изменив функцию <code>main</code> из листинга 15-14, не сработает, как показано в листинге 15-15.</p>
 <figure class="listing" id="listing-15-15">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">struct CustomSmartPointer {
@@ -247,9 +248,8 @@ Dropping CustomSmartPointer with data `my stuff`!
     c.drop();
     println!("CustomSmartPointer dropped before the end of main");
 }</code></pre>
-<figcaption><a href="#listing-15-15">Listing 15-15</a>: Attempting to call the <code>drop</code> method from the <code>Drop</code> trait manually to clean up early</figcaption>
+<figcaption><a href="#listing-15-15">Listing 15-15</a>: Попытка вызвать метод <code>drop</code> трейта <code>Drop</code> вручную, чтобы выполнить очистку раньше</figcaption>
 </figure>
-<p>Если попытаться вызвать метод <code>drop</code> трейта <code>Drop</code> вручную, изменяя функцию <code>main</code> листинга 15-14 так, как показано в листинге 15-15, мы получим ошибку компилятора:</p>
 <pre><code class="language-console">$ cargo run
    Compiling drop-example v0.1.0 (file:///projects/drop-example)
 error[E0040]: explicit use of destructor method
@@ -291,9 +291,10 @@ error: could not compile `drop-example` (bin "drop-example") due to 1 previous e
     drop(c);
     println!("CustomSmartPointer dropped before the end of main");
 }</code></pre>
-<figcaption><a href="#listing-15-16">Listing 15-16</a>: Calling <code>std::mem::drop</code> to explicitly drop a value before it goes out of scope</figcaption>
+<figcaption><a href="#listing-15-16">Listing 15-16</a>: Вызов <code>std::mem::drop</code>, чтобы явно удалить значение до выхода из области видимости</figcaption>
 </figure>
 <p>Функция <code>std::mem::drop</code> отличается от метода <code>drop</code> трейта <code>Drop</code>. Мы вызываем её, передавая в качестве аргумента значение, которое хотим принудительно уничтожить. Функция находится в прелюдии, поэтому мы можем изменить <code>main</code> в листинге 15-15 так, чтобы вызвать функцию <code>drop</code>, как показано в листинге 15-16:</p>
+<p>Выполнение этого кода выведет следующее:</p>
 <pre><code class="language-console">$ cargo run
    Compiling drop-example v0.1.0 (file:///projects/drop-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s
@@ -302,10 +303,10 @@ CustomSmartPointer created
 Dropping CustomSmartPointer with data `some data`!
 CustomSmartPointer dropped before the end of main
 </code></pre>
-<p>Выполнение данного кода выведет следующий результат::</p>
 <p>Текст <code>Dropping CustomSmartPointer with data </code>some data<code>!</code>, напечатанный между <code>CustomSmartPointer created.</code> и текстом <code>CustomSmartPointer dropped before the end of main.</code>, показывает, что код метода <code>drop</code> вызывается для удаления <code>c</code> в этой точке.</p>
 <p>Вы можете использовать код, указанный в реализации трейта <code>Drop</code>, чтобы сделать очистку удобной и безопасной: например, вы можете использовать её для создания своего собственного менеджера памяти! С помощью трейта <code>Drop</code> и системы владения Rust не нужно специально заботиться о том, чтобы освобождать ресурсы, потому что Rust делает это автоматически.</p>
 <p>Также не нужно беспокоиться о проблемах, возникающих в результате случайной очистки значений, которые всё ещё используются: система владения, которая гарантирует, что ссылки всегда действительны, также гарантирует, что <code>drop</code> вызывается только один раз, когда значение больше не используется.</p>
+<p>Теперь, когда мы рассмотрели <code>Box&lt;T&gt;</code> и некоторые свойства умных указателей, давайте посмотрим на несколько других умных указателей, определённых в стандартной библиотеке.</p>
 <div class="quiz-placeholder" data-quiz-name="&quot;ch15-03-drop&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;Владеемое значение не может быть удалено дважды, поэтому вызов `drop` во второй раз вызывает ошибку компилятора.&#92;n&quot;,&quot;id&quot;:&quot;8282968d-b1d3-42b4-b128-f97b951db4c6&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:11},&quot;prompt&quot;:{&quot;program&quot;:&quot;struct Example(i32);&#92;nimpl Drop for Example {&#92;n    fn drop(&amp;mut self) {&#92;n        self.0 += 1;&#92;n        println!(&#92;&quot;drop {}&#92;&quot;, self.0);&#92;n    }&#92;n}&#92;nfn main() {&#92;n    let e = Example(0);&#92;n    drop(e);&#92;n    drop(e);&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;Любое использование `s`, которое перемещает её и отбрасывает результат, приведёт к удалению `s`. Однако `s.drop()` нельзя&#92;nвызвать напрямую.&#92;n&quot;,&quot;id&quot;:&quot;b9121273-1c1e-4e99-9cff-a23f845aaeeb&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:[&quot;`drop(s);`&quot;,&quot;`(|_| ())(s);`&quot;,&quot;`{ s };`&quot;]},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;`s.drop();`&quot;],&quot;prompt&quot;:&quot;Рассмотрим этот фрагмент, который выделяет строку:&#92;n&#92;n```rust&#92;nfn main() {&#92;n    let mut s = String::new();&#92;n    ____&#92;n}&#92;n```&#92;n&#92;nКакие из следующих операций можно вставить вместо подчёркивания, чтобы `s` была удалена?&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
 
 <script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">

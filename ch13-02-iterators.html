@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -192,7 +192,7 @@
 
     let v1_iter = v1.iter();
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-10">Listing 13-10</a>: Creating an iterator</figcaption>
+<figcaption><a href="#listing-13-10">Listing 13-10</a>: Создание итератора</figcaption>
 </figure>
 <p>Итератор хранится в переменной <code>v1_iter</code>. Создав итератор, мы можем использовать его различными способами. В листинге 3-5 главы 3 мы совершали обход элементов массива используя цикл <code>for</code> для выполнения какого-то кода над каждым из его элементов. Под капотом это неявно создавало, а затем потребляло итератор, но до сих пор мы не касались того, как именно это работает.</p>
 <p>В примере из листинга 13-11 мы отделили создание итератора от его использования в цикле for. В цикле for, использующем итератор в v1_iter, каждый элемент итератора участвует только в одной итерации цикла, в ходе которой выводится на экран его значение.</p>
@@ -207,7 +207,7 @@
         println!("Got: {val}");
     }
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-11">Listing 13-11</a>: Using an iterator in a <code>for</code> loop</figcaption>
+<figcaption><a href="#listing-13-11">Listing 13-11</a>: Использование итератора в цикле <code>for</code></figcaption>
 </figure>
 <p>В языках, стандартные библиотеки которых не предоставляют итераторы, вы, скорее всего, напишите эту же функциональность так: создадите переменную со значением 0 затем, в цикле, использовав её для получения элемента вектора по индексу, будете увеличивать её значение, и так, пока оно не достигнет числа равного количеству элементов в векторе.</p>
 <p>Итераторы выполняют всю эту логику за вас, сокращая количество повторяющегося кода, который потенциально может быть написан неправильно. Итераторы дают вам гибкость, позволяя использовать одинаковые принципы работы с различными видами последовательностей, а не только со структурами данных, которые можно индексировать, например, векторами. Давайте рассмотрим, как итераторы это делают.</p>
@@ -223,7 +223,7 @@
     // методы с реализациями по умолчанию опущены
 }
 <span class="boring">}</span></code></pre>
-<p>Обратите внимание данное объявление использует новый синтаксис: <code>type Item</code> и <code>Self::Item</code>, которые определяют <em>ассоциированный тип</em> (associated type) с этим трейтом. Мы подробнее поговорим о ассоциированных типах в главе 19. Сейчас вам нужно знать, что этот код требует от реализаций трейта <code>Iterator</code> определить требуемый им тип <code>Item</code> и данный тип <code>Item</code> используется в методе <code>next</code>. Другими словами, тип <code>Item</code> будет являться типом элемента, который возвращает итератор.</p>
+<p>Обратите внимание: данное объявление использует новый синтаксис — <code>type Item</code> и <code>Self::Item</code>, которые определяют <em>ассоциированный тип</em> (associated type) с этим трейтом. Мы подробно поговорим об ассоциированных типах в главе 20. Сейчас вам нужно знать, что этот код требует от реализаций трейта <code>Iterator</code> определить требуемый им тип <code>Item</code> и данный тип <code>Item</code> используется в методе <code>next</code>. Другими словами, тип <code>Item</code> будет являться типом элемента, который возвращает итератор.</p>
 <p>Трейт <code>Iterator</code> требует, чтобы разработчики определяли только один метод: метод <code>next</code>, который возвращает один элемент итератора за раз обёрнутый в вариант <code>Some</code> и когда итерация завершена, возвращает <code>None</code>.</p>
 <p>Мы можем вызывать метод <code>next</code> у итераторов напрямую; в листинге 13-12 показано, какие значения возвращаются при повторных вызовах <code>next</code> у итератора, созданного из вектора.</p>
 <figure class="listing" id="listing-13-12">
@@ -242,7 +242,7 @@
         assert_eq!(v1_iter.next(), None);
     }
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-12">Listing 13-12</a>: Calling the <code>next</code> method on an iterator</figcaption>
+<figcaption><a href="#listing-13-12">Listing 13-12</a>: Вызов метода <code>next</code> у итератора</figcaption>
 </figure>
 <p>Обратите внимание, что нам нужно сделать переменную <code>v1_iter</code> изменяемой: вызов метода <code>next</code> итератора изменяет внутреннее состояние итератора, которое итератор использует для отслеживания того, где он находится в последовательности. Другими словами, этот код <em>потребляет</em> (consume) или использует итератор. Каждый вызов <code>next</code> потребляет элемент из итератора. Нам не нужно было делать изменяемой <code>v1_iter</code> при использовании цикла <code>for</code>, потому что цикл забрал во владение <code>v1_iter</code> и сделал её изменяемой неявно для нас.</p>
 <p>Заметьте также, что значения, которые мы получаем при вызовах <code>next</code> являются неизменяемыми ссылками на значения в векторе. Метод <code>iter</code> создаёт итератор по неизменяемым ссылкам. Если мы хотим создать итератор, который становится владельцем <code>v1</code> и возвращает принадлежащие ему значения, мы можем вызвать <code>into_iter</code> вместо <code>iter</code>. Точно так же, если мы хотим перебирать изменяемые ссылки, мы можем вызвать <code>iter_mut</code> вместо <code>iter</code>.</p>
@@ -264,7 +264,7 @@
         assert_eq!(total, 6);
     }
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-13">Listing 13-13</a>: Calling the <code>sum</code> method to get the total of all items in the iterator</figcaption>
+<figcaption><a href="#listing-13-13">Listing 13-13</a>: Вызов метода <code>sum</code> для получения суммы всех элементов итератора</figcaption>
 </figure>
 <p>Мы не можем использовать <code>v1_iter</code> после вызова метода <code>sum</code>, потому что <code>sum</code> забирает во владение итератор у которого вызван метод.</p>
 <h3 id="методы-которые-создают-другие-итераторы"><a class="header" href="#методы-которые-создают-другие-итераторы">Методы, которые создают другие итераторы</a></h3>
@@ -277,7 +277,7 @@
 
     v1.iter().map(|x| x + 1);
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-14">Listing 13-14</a>: Calling the iterator adapter <code>map</code> to create a new iterator</figcaption>
+<figcaption><a href="#listing-13-14">Listing 13-14</a>: Вызов адаптера итератора <code>map</code> для создания нового итератора</figcaption>
 </figure>
 <p>Однако этот код выдаёт предупреждение:</p>
 <pre><code class="language-console">$ cargo run
@@ -311,7 +311,7 @@ warning: `iterators` (bin "iterators") generated 1 warning
 
     assert_eq!(v2, vec![2, 3, 4]);
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-15">Listing 13-15</a>: Calling the <code>map</code> method to create a new iterator, and then calling the <code>collect</code> method to consume the new iterator and create a vector</figcaption>
+<figcaption><a href="#listing-13-15">Listing 13-15</a>: Вызов метода <code>map</code> для создания нового итератора, а затем метода <code>collect</code> для потребления нового итератора и создания вектора</figcaption>
 </figure>
 <p>Поскольку <code>map</code> принимает замыкание, мы можем указать любую операцию, которую хотим выполнить над каждым элементом. Это отличный пример того, как замыкания позволяют задавать желаемое поведение, используя при этом особенности итерации, которые обеспечивает трейт <code>Iterator</code>.</p>
 <p>Вы можете выстроить цепочку из нескольких вызовов адаптеров итератора для выполнения сложных действий в удобочитаемом виде. Но поскольку все итераторы являются “ленивыми”, для получения результатов вызовов адаптеров итератора необходимо вызвать один из методов потребляющего адаптера.</p>
@@ -371,12 +371,12 @@ mod tests {
         );
     }
 }</code></pre>
-<figcaption><a href="#listing-13-16">Listing 13-16</a>: Using the <code>filter</code> method with a closure that captures <code>shoe_size</code></figcaption>
+<figcaption><a href="#listing-13-16">Listing 13-16</a>: Использование метода <code>filter</code> с замыканием, захватывающим <code>shoe_size</code></figcaption>
 </figure>
 <p>Функция <code>shoes_in_size</code> принимает в качестве параметров вектор с экземплярами обуви и размер обуви, а возвращает вектор, содержащий только обувь указанного размера.</p>
-<p>В теле <code>shoes_in_my_size</code> мы вызываем <code>into_iter</code> чтобы создать итератор, который становится владельцем вектора. Затем мы вызываем <code>filter</code>, чтобы превратить этот итератор в другой, который содержит только элементы, для которых замыкание возвращает <code>true</code>.</p>
+<p>В теле <code>shoes_in_size</code> мы вызываем <code>into_iter</code> чтобы создать итератор, который становится владельцем вектора. Затем мы вызываем <code>filter</code>, чтобы превратить этот итератор в другой, который содержит только элементы, для которых замыкание возвращает <code>true</code>.</p>
 <p>Замыкание захватывает параметр <code>shoe_size</code> из окружения и сравнивает его с размером каждой пары обуви, оставляя только обувь указанного размера. Наконец, вызов <code>collect</code> собирает значения, возвращаемые адаптированным итератором, в вектор, возвращаемый функцией.</p>
-<p>Тест показывает, что когда мы вызываем <code>shoes_in_my_size</code>, мы возвращаем только туфли, размер которых совпадает с указанным нами значением.</p>
+<p>Тест показывает, что когда мы вызываем <code>shoes_in_size</code>, мы возвращаем только туфли, размер которых совпадает с указанным нами значением.</p>
 <div class="quiz-placeholder" data-quiz-name="&quot;ch13-02-iterators&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;«Ленивый» обычно означает «не делает работу, пока его не попросят», и итераторы не выполняют никаких вычислений, пока&#92;nне будет вызван `Iterator::next`.&#92;n&quot;,&quot;id&quot;:&quot;d50dd9fb-f84c-4748-9e45-cd3dc8d5fb47&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Итератор не оказывает эффекта, пока вы не вызовете методы, извлекающие элементы из итератора&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Итератор создаёт копию каждого элемента, по которому итерируется&quot;,&quot;Итератор забирает владение последовательностью элементов, по которой итерируется&quot;,&quot;Итератор будет итерироваться только по заданному количеству элементов&quot;],&quot;prompt&quot;:&quot;Что из следующего лучше всего описывает, почему итераторы называют «ленивыми»?&#92;n&quot;}},{&quot;context&quot;:&quot;Цикл for — это синтаксический сахар над `while let`, который сам является сахаром над `loop` и `break`.&#92;n&quot;,&quot;id&quot;:&quot;19eac65e-44ad-4349-9632-47bdbb519d46&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Верно&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Неверно&quot;],&quot;prompt&quot;:&quot;Верно/неверно: эти два фрагмента кода семантически эквивалентны, где `iter` — это итератор.&#92;n&#92;nФрагмент 1:&#92;n```&#92;nwhile let Some(x) = iter.next() {&#92;n    f(x);&#92;n}&#92;n```&#92;n&#92;nФрагмент 2:&#92;n```&#92;nfor x in iter {&#92;n    f(x);&#92;n}&#92;n```&#92;n&quot;}},{&quot;context&quot;:&quot;Порядок итераторов имеет значение &amp;mdash; filter с последующим map — это не то же самое, что map с последующим filter!&#92;n&#92;nВам может быть интересно, почему первый filter использует `*x`, а второй — нет.&#92;n`v.iter()` создаёт `Iterator&lt;Item = &amp;i32&gt;`. Вызов `.filter()` принимает `Iterator&lt;Item = T&gt;` на вход&#92;nи передаёт `&amp;T` своему предикату. Поэтому `x: &amp;&amp;i32` в строке 3. Стандартная библиотека Rust реализует&#92;nоператор остатка `%` для `&amp;i32` с левой стороны ([см. документацию](https://doc.rust-lang.org/std/ops/trait.Rem.html#impl-Rem%3Ci32%3E-for-%26&#39;a+i32)),&#92;nно не для `&amp;&amp;i32`. Поэтому мы должны разыменовать `x` один раз, чтобы использовать его в выражении `*x % 2`.&#92;n&#92;nНапротив, в строке 4, когда `.map()` принимает `Iterator&lt;Item = T&gt;` на вход, он передаёт `T` своему замыканию.&#92;nПоэтому замыкание в `map` принимает `&amp;i32` на вход. Оператор умножения `*` реализован для `&amp;i32`,&#92;nпоэтому `x` не нужно разыменовывать в `x * 2`. Операция `x * 2` производит значение типа `i32`, поэтому&#92;nрезультат map — это `Iterator&lt;Item = i32&gt;`. Затем `filter` принимает `x : &amp;i32`, что также не требует&#92;nразыменования для `x % 2`. Теперь вы знаете!&#92;n&quot;,&quot;id&quot;:&quot;ff652580-b487-4379-bd70-652f5803321d&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:true,&quot;stdout&quot;:&quot;4 2&quot;},&quot;prompt&quot;:{&quot;program&quot;:&quot;fn main() {&#92;n    let v = vec![1, 2, 3, 4];&#92;n    let a: Vec&lt;_&gt; = v.iter().filter(|x: &amp;&amp;i32| *x % 2 == 0).map(|x: &amp;i32| x * 2).collect();&#92;n    let b: Vec&lt;_&gt; = v.iter().map(|x: &amp;i32| x * 2).filter(|x: &amp;i32| x % 2 == 0).collect();&#92;n    println!(&#92;&quot;{} {}&#92;&quot;, a[0], b[0]);&#92;n}&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
 
 <script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">

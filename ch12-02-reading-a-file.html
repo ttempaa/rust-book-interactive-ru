@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -196,7 +196,7 @@ How public, like a frog
 To tell your name the livelong day
 To an admiring bog!
 </code></pre>
-<figcaption><a href="#listing-12-3">Listing 12-3</a>: A poem by Emily Dickinson makes a good test case.</figcaption>
+<figcaption><a href="#listing-12-3">Listing 12-3</a>: Стихотворение Эмили Дикинсон — хороший тестовый пример.</figcaption>
 </figure>
 <p>Текст на месте, отредактируйте <em>src/main.rs</em> и добавьте код для чтения файла, как показано в листинге 12-4.</p>
 <figure class="listing" id="listing-12-4">
@@ -219,7 +219,7 @@ fn main() {
 
     println!("With text:\n{contents}");
 }</code></pre>
-<figcaption><a href="#listing-12-4">Listing 12-4</a>: Reading the contents of the file specified by the second argument</figcaption>
+<figcaption><a href="#listing-12-4">Listing 12-4</a>: Чтение содержимого файла, заданного вторым аргументом</figcaption>
 </figure>
 <p>Во-первых, мы добавляем ещё одну инструкцию <code>use</code> чтобы подключить соответствующую часть стандартной библиотеки: нам нужен <code>std::fs</code> для обработки файлов.</p>
 <p>В <code>main</code> мы добавили новую инструкцию: функция <code>fs::read_to_string</code> принимает <code>file_path</code>, открывает этот файл и возвращает содержимое файла как <code>std::io::Result&lt;String&gt;</code>.</p>

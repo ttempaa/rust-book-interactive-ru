@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -371,7 +371,7 @@ again!
 
     println!("The result is {result}");
 }</code></pre>
-<p>Перед циклом мы объявляем переменную с именем <code>counter</code> и инициализируем её значением <code>0». Затем мы объявляем переменную с именем </code>result<code>для хранения значения, возвращаемого из цикла. На каждой итерации цикла мы добавляем</code>1<code>к переменной</code>counter<code>, а затем проверяем, равно ли </code>counter<code>значению</code>10<code>. Когда оно равно, мы используем ключевое слово </code>break<code>со значением</code>counter * 2<code>. После цикла мы используем точку с запятой для завершения инструкции, присваивающей значение </code>result<code>. Наконец, мы печатаем значение в </code>result<code>, которое в данном случае равно </code>20`.</p>
+<p>Перед циклом мы объявляем переменную с именем <code>counter</code> и инициализируем её значением <code>0</code>. Затем мы объявляем переменную с именем <code>result</code> для хранения значения, возвращаемого из цикла. На каждой итерации цикла мы добавляем <code>1</code> к переменной <code>counter</code>, а затем проверяем, равно ли <code>counter</code> значению <code>10</code>. Когда оно равно, мы используем ключевое слово <code>break</code> со значением <code>counter * 2</code>. После цикла мы используем точку с запятой для завершения инструкции, присваивающей значение <code>result</code>. Наконец, мы печатаем значение в <code>result</code>, которое в данном случае равно <code>20</code>.</p>
 <p>Вы также можете использовать <code>return</code> изнутри цикла. В то время как <code>break</code> только завершает текущий цикл, <code>return</code> всегда завершает текущую функцию.</p>
 <blockquote>
 <p><em>Примечание:</em> точка с запятой после <code>break counter * 2</code> технически необязательна. <code>break</code> очень похож на <code>return</code> в том, что оба могут опционально принимать выражение в качестве аргумента, и оба вызывают изменение потока управления. Код после <code>break</code> или <code>return</code> никогда не выполняется, поэтому компилятор Rust рассматривает выражение <code>break</code> и выражение <code>return</code> как имеющие значение единичного типа, или <code>()</code>.</p>

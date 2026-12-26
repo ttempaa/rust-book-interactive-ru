@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -189,7 +189,7 @@
 <pre><code class="language-console">$ mkdir add
 $ cd add
 </code></pre>
-<p>Далее в каталоге <em>add</em> мы создадим файл <em>Cargo.toml</em>, который будет определять конфигурацию всего рабочего окружения. В этом файле не будет секции <code>[package]</code>. Вместо этого он будет начинаться с секции <code>[workspace]</code>, которая позволит нам добавить модули в рабочее пространство, указав путь к пакету с нашим бинарным крейтом; в данном случае этот путь - <em>adder</em>:</p>
+<p>Далее в каталоге <em>add</em> мы создадим файл <em>Cargo.toml</em>, который будет определять конфигурацию всего рабочего окружения. В этом файле не будет секции <code>[package]</code>. Вместо этого он будет начинаться с секции <code>[workspace]</code>, которая позволит нам добавлять участников в рабочее пространство. Заодно мы намеренно используем в нашем рабочем пространстве самую свежую версию алгоритма разрешения зависимостей Cargo, установив значение <code>resolver</code> в <code>"3"</code>:</p>
 <p><span class="filename">Filename: Cargo.toml</span></p>
 <pre><code class="language-toml">[workspace]
 resolver = "3"
@@ -206,12 +206,13 @@ copy output below
      Created binary (application) `adder` package
       Adding `adder` as member of workspace at `file:///projects/add`
 </code></pre>
-<p>На этом этапе мы можем создать рабочее пространство, запустив  команду <code>cargo build</code>. Файлы в каталоге <em>add</em> должны выглядеть следующим образом:</p>
+<p>Запуск <code>cargo new</code> внутри рабочего пространства также автоматически добавляет вновь созданный пакет в ключ <code>members</code> секции <code>[workspace]</code> в файле <em>Cargo.toml</em> рабочего пространства, например так:</p>
+<p><span class="filename">Filename: Cargo.toml</span></p>
 <pre><code class="language-toml">[workspace]
 resolver = "3"
 members = ["adder"]
 </code></pre>
-<p>Рабочая область содержит на верхнем уровне один каталог <em>target</em>, в который будут помещены скомпилированные артефакты; пакет <code>adder</code> не имеет собственного каталога <em>target</em>. Даже если мы запустим <code>cargo build</code> из каталога <em>adder</em>, скомпилированные артефакты все равно окажутся в <em>add/target</em>, а не в <em>add/adder/target</em>. Cargo так определил директорию <em>target</em> в рабочем пространстве, потому что крейты в рабочем пространстве должны зависеть друг от друга. Если бы каждый крейт имел свой собственный каталог <em>target</em>, каждому крейту пришлось бы перекомпилировать каждый из других крейтов в рабочем пространстве, чтобы поместить артефакты в свой собственный каталог <em>target</em>. Благодаря совместному использованию единого каталога <em>target</em> крейты могут избежать ненужной перекомпиляции.</p>
+<p>В этот момент мы можем собрать рабочее пространство, запустив команду <code>cargo build</code>. Файлы в каталоге <em>add</em> должны выглядеть следующим образом:</p>
 <pre><code class="language-text">├── Cargo.lock
 ├── Cargo.toml
 ├── adder
@@ -220,9 +221,9 @@ members = ["adder"]
 │       └── main.rs
 └── target
 </code></pre>
+<p>Рабочая область содержит на верхнем уровне один каталог <em>target</em>, в который будут помещены скомпилированные артефакты; пакет <code>adder</code> не имеет собственного каталога <em>target</em>. Даже если мы запустим <code>cargo build</code> из каталога <em>adder</em>, скомпилированные артефакты все равно окажутся в <em>add/target</em>, а не в <em>add/adder/target</em>. Cargo так определил директорию <em>target</em> в рабочем пространстве, потому что крейты в рабочем пространстве должны зависеть друг от друга. Если бы каждый крейт имел свой собственный каталог <em>target</em>, каждому крейту пришлось бы перекомпилировать каждый из других крейтов в рабочем пространстве, чтобы поместить артефакты в свой собственный каталог <em>target</em>. Благодаря совместному использованию единого каталога <em>target</em> крейты могут избежать ненужной перекомпиляции.</p>
 <h3 id="добавление-второго-крейта-в-рабочее-пространство"><a class="header" href="#добавление-второго-крейта-в-рабочее-пространство">Добавление второго крейта в рабочее пространство</a></h3>
-<p>Далее давайте создадим ещё одного участника пакета в рабочей области и назовём его <code>add_one</code>. Внесите изменения в <em>Cargo.toml</em> верхнего уровня так, чтобы указать путь <em>add_one</em> в списке <code>members</code>:</p>
-<p>Затем сгенерируйте новый крейт библиотеки с именем <code>add_one</code>:</p>
+<p>Далее давайте создадим в рабочем пространстве ещё один пакет-участник и назовём его <code>add_one</code>. Сгенерируйте новый библиотечный крейт с именем <code>add_one</code>:</p>
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-02-add-one/add
 remove `"add_one"` from `members` list in Cargo.toml
@@ -234,13 +235,13 @@ copy output below
      Created library `add_one` package
       Adding `add_one` as member of workspace at `file:///projects/add`
 </code></pre>
-<p>Ваш каталог <em>add</em> должен теперь иметь следующие каталоги и файлы:</p>
+<p>Файл <em>Cargo.toml</em> верхнего уровня будет теперь содержать путь <em>add_one</em> в списке <code>members</code>:</p>
 <p><span class="filename">Filename: Cargo.toml</span></p>
 <pre><code class="language-toml">[workspace]
 resolver = "3"
 members = ["adder", "add_one"]
 </code></pre>
-<p>В файле <em>add_one/src/lib.rs</em> добавим функцию <code>add_one</code>:</p>
+<p>Ваш каталог <em>add</em> должен теперь иметь следующие каталоги и файлы:</p>
 <pre><code class="language-text">├── Cargo.lock
 ├── Cargo.toml
 ├── add_one
@@ -253,27 +254,27 @@ members = ["adder", "add_one"]
 │       └── main.rs
 └── target
 </code></pre>
-<p>Теперь мы можем сделать так, чтобы пакет <code>adder</code> с нашим исполняемым файлом зависел от пакета <code>add_one</code>, содержащего нашу библиотеку. Сначала нам нужно добавить зависимость пути от <code>add_one</code> в <em>adder/Cargo.toml</em>.</p>
+<p>В файле <em>add_one/src/lib.rs</em> добавим функцию <code>add_one</code>:</p>
 <p><span class="filename">Filename: add_one/src/lib.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn add_one(x: i32) -&gt; i32 {
     x + 1
 }</code></pre>
-<p>Cargo не исходит из того, что крейты в рабочем пространстве могут зависеть друг от друга, поэтому нам необходимо явно указать отношения зависимости.</p>
+<p>Теперь мы можем сделать так, чтобы пакет <code>adder</code> с нашим исполняемым файлом зависел от пакета <code>add_one</code>, содержащего нашу библиотеку. Сначала нам нужно добавить зависимость пути от <code>add_one</code> в <em>adder/Cargo.toml</em>.</p>
 <p><span class="filename">Filename: adder/Cargo.toml</span></p>
 <pre><code class="language-toml">[dependencies]
 add_one = { path = "../add_one" }
 </code></pre>
-<p>Далее, давайте используем функцию <code>add_one</code> (из крейта <code>add_one</code>) в крейте <code>adder</code>. Откройте файл <em>adder/src/main.rs</em> и добавьте строку <code>use</code> в верхней части, чтобы ввести в область видимости новый библиотечный крейт <code>add_one</code>. Затем измените функцию <code>main</code> для вызова функции <code>add_one</code>, как показано в листинге 14-7.</p>
-<p>Давайте соберём  рабочее пространство, запустив команду <code>cargo build</code> в каталоге верхнего уровня <em>add</em>!</p>
+<p>Cargo не предполагает, что крейты в рабочем пространстве зависят друг от друга, поэтому нам необходимо явно указать отношения зависимости.</p>
+<p>Далее, давайте используем функцию <code>add_one</code> (из крейта <code>add_one</code>) в крейте <code>adder</code>. Откройте файл <em>adder/src/main.rs</em> и измените функцию <code>main</code> для вызова функции <code>add_one</code>, как показано в листинге 14-7.</p>
 <figure class="listing" id="listing-14-7">
 <span class="file-name">Filename: adder/src/main.rs</span>
 <pre><code class="language-rust ignore">fn main() {
     let num = 10;
     println!("Hello, world! {num} plus one is {}!", add_one::add_one(num));
 }</code></pre>
-<figcaption><a href="#listing-14-7">Listing 14-7</a>: Using the <code>add_one</code> library crate from the <code>adder</code> crate</figcaption>
+<figcaption><a href="#listing-14-7">Listing 14-7</a>: Использование библиотечного крейта <code>add_one</code> из крейта <code>adder</code></figcaption>
 </figure>
-<p>Чтобы запустить бинарный крейт из каталога <em>add</em>, нам нужно указать какой пакет из рабочей области мы хотим использовать с помощью аргумента <code>-p</code> и названия пакета в команде <code>cargo run</code>:</p>
+<p>Давайте соберём рабочее пространство, запустив команду <code>cargo build</code> в каталоге верхнего уровня <em>add</em>!</p>
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
 cargo build
@@ -284,7 +285,7 @@ copy output below; the output updating script doesn't handle subdirectories in p
    Compiling adder v0.1.0 (file:///projects/add/adder)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 </code></pre>
-<p>Запуск кода из <em>adder/src/main.rs</em>, который зависит от <code>add_one</code>.</p>
+<p>Чтобы запустить бинарный крейт из каталога <em>add</em>, нам нужно указать какой пакет из рабочей области мы хотим использовать с помощью аргумента <code>-p</code> и названия пакета в команде <code>cargo run</code>:</p>
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
 cargo run -p adder
@@ -295,11 +296,11 @@ copy output below; the output updating script doesn't handle subdirectories in p
      Running `target/debug/adder`
 Hello, world! 10 plus one is 11!
 </code></pre>
-<h4 id="зависимость-от-внешних-крейтов-в-рабочем-пространстве"><a class="header" href="#зависимость-от-внешних-крейтов-в-рабочем-пространстве">Зависимость от внешних крейтов в рабочем пространстве</a></h4>
+<p>Этот запуск выполняет код из <em>adder/src/main.rs</em>, который зависит от крейта <code>add_one</code>.</p>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="depending-on-an-external-package-in-a-workspace"></a></p>
+<h3 id="зависимость-от-внешнего-пакета-в-рабочем-пространстве"><a class="header" href="#зависимость-от-внешнего-пакета-в-рабочем-пространстве">Зависимость от внешнего пакета в рабочем пространстве</a></h3>
 <p>Обратите внимание, что рабочая область имеет один единственный файл <em>Cargo.lock</em> на верхнем уровне, а не содержит <em>Cargo.lock</em> в каталоге каждого крейта. Это гарантирует, что все крейты используют одну и ту же версию всех зависимостей. Если мы добавим пакет <code>rand</code> в файлы <em>adder/Cargo.toml</em> и <em>add_one/Cargo.toml</em>, Cargo сведёт их оба к одной версии <code>rand</code> и запишет её в один <em>Cargo.lock</em>. Если заставить все крейты в рабочей области использовать одни и те же зависимости, то это будет означать, что крейты всегда будут совместимы друг с другом. Давайте добавим крейт <code>rand</code> в раздел <code>[dependencies]</code> в файле <em>add_one/Cargo.toml</em>, чтобы мы могли использовать крейт <code>rand</code> в крейте <code>add_one</code>:</p>
-<p>Теперь мы можем добавить <code>use rand;</code> в файл  <em>add_one/src/lib.rs</em> и сделать сборку рабочего пространства, запустив <code>cargo build</code> в каталоге <em>add</em>, что загрузит и скомпилирует <code>rand</code> крейт:</p>
 <!-- When updating the version of `rand` used, also update the version of
 `rand` used in these files so they all match:
 
@@ -335,8 +336,8 @@ warning: `add_one` (lib) generated 1 warning (run `cargo fix --lib -p add_one` t
    Compiling adder v0.1.0 (file:///projects/add/adder)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
 </code></pre>
-<p>Файл <em>Cargo.lock</em> верхнего уровня теперь содержит информацию о зависимости <code>add_one</code> к крейту <code>rand</code>. Тем не менее, не смотря на то что <code>rand</code> использован где-то в рабочем пространстве, мы не можем использовать его в других крейтах рабочего пространства, пока не добавим крейт <code>rand</code> в отдельные <em>Cargo.toml</em> файлы. Например, если мы добавим <code>use rand;</code> в файл <em>adder/src/main.rs</em> крейта  <code>adder</code>, то получим ошибку:</p>
-<p>Чтобы исправить это, отредактируйте файл <em>Cargo.toml</em> для пакета <code>adder</code> и укажите, что <code>rand</code> также является его зависимостью. При сборке пакета <code>adder</code> <code>rand</code> будет добавлен в список зависимостей для <code>adder</code> в <em>Cargo.lock</em>, но никаких дополнительных копий <code>rand</code> загружено не будет. Cargo позаботился о том, чтобы все крейты во всех пакетах рабочей области, использующих пакет <code>rand</code>, использовали одну и ту же версию, экономя нам место и гарантируя, что все крейты в рабочей области будут совместимы друг с другом.</p>
+<p>Файл <em>Cargo.lock</em> верхнего уровня теперь содержит информацию о зависимости <code>add_one</code> к крейту <code>rand</code>. Тем не менее, несмотря на то что <code>rand</code> использован где-то в рабочем пространстве, мы не можем использовать его в других крейтах рабочего пространства, пока не добавим крейт <code>rand</code> в отдельные <em>Cargo.toml</em> файлы. Например, если мы добавим <code>use rand;</code> в файл <em>adder/src/main.rs</em> крейта  <code>adder</code>, то получим ошибку:</p>
+<p>Чтобы исправить это, отредактируйте файл <em>Cargo.toml</em> для пакета <code>adder</code> и укажите, что <code>rand</code> также является его зависимостью. При сборке пакета <code>adder</code> <code>rand</code> будет добавлен в список зависимостей для <code>adder</code> в <em>Cargo.lock</em>, но никаких дополнительных копий <code>rand</code> загружено не будет. Cargo позаботится о том, чтобы все крейты во всех пакетах рабочей области, использующих пакет <code>rand</code>, использовали одну и ту же версию (если они указывают совместимые версии <code>rand</code>), экономя нам место и гарантируя, что все крейты в рабочей области будут совместимы друг с другом.</p>
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-03-use-rand/add
 cargo build
@@ -352,9 +353,9 @@ error[E0432]: unresolved import `rand`
   |     ^^^^ no external crate `rand`
 </code></pre>
 <p>Если крейты в рабочем пространстве указывают несовместимые версии одной и той же зависимости, Cargo разрешит каждую из них, но всё равно попытается разрешить как можно меньше версий.</p>
-<p>Обратите внимание, что Cargo гарантирует совместимость только в рамках правил [семантического версионирования]. Например, предположим, что в рабочем пространстве есть один крейт, зависящий от <code>rand</code> 0.8.0, и другой крейт, зависящий от <code>rand</code> 0.8.1. Правила semver говорят, что 0.8.1 совместима с 0.8.0, поэтому оба крейта будут зависеть от 0.8.1 (или, возможно, от более нового патча, например 0.8.2). Но если один крейт зависит от <code>rand</code> 0.7.0, а другой от <code>rand</code> 0.8.0, эти версии несовместимы по semver. Поэтому Cargo будет использовать разную версию <code>rand</code> для каждого крейта.</p>
-<h4 id="добавление-теста-в-рабочее-пространство"><a class="header" href="#добавление-теста-в-рабочее-пространство">Добавление теста в рабочее пространство</a></h4>
-<p>В качестве ещё одного улучшения давайте добавим тест функции <code>add_one::add_one</code> в <code>add_one</code>:</p>
+<p>Обратите внимание, что Cargo гарантирует совместимость только в рамках правил <a href="https://semver.org/">семантического версионирования</a>. Например, предположим, что в рабочем пространстве есть один крейт, зависящий от <code>rand</code> 0.8.0, и другой крейт, зависящий от <code>rand</code> 0.8.1. Правила semver говорят, что 0.8.1 совместима с 0.8.0, поэтому оба крейта будут зависеть от 0.8.1 (или, возможно, от более нового патча, например 0.8.2). Но если один крейт зависит от <code>rand</code> 0.7.0, а другой от <code>rand</code> 0.8.0, эти версии несовместимы по semver. Поэтому Cargo будет использовать разную версию <code>rand</code> для каждого крейта.</p>
+<h3 id="добавление-теста-в-рабочее-пространство"><a class="header" href="#добавление-теста-в-рабочее-пространство">Добавление теста в рабочее пространство</a></h3>
+<p>В качестве ещё одного улучшения давайте добавим тест функции <code>add_one::add_one</code> в крейте <code>add_one</code>:</p>
 <p><span class="filename">Filename: add_one/src/lib.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn add_one(x: i32) -&gt; i32 {
     x + 1
@@ -421,13 +422,14 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 </code></pre>
-<p>Эти выходные данные показывают, что выполнение <code>cargo test</code> запускает только тесты для крейта <code>add-one</code> и не запускает тесты крейта <code>adder</code>.</p>
+<p>Эти выходные данные показывают, что выполнение <code>cargo test</code> запускает только тесты для крейта <code>add_one</code> и не запускает тесты крейта <code>adder</code>.</p>
 <p>Если вы соберётесь опубликовать крейты из рабочего пространства на <a href="https://crates.io/">crates.io</a><!-- ignore -->, каждый крейт будет необходимо будет опубликовать отдельно. Подобно <code>cargo test</code>, мы можем опубликовать конкретный крейт из нашей рабочей области, используя флаг <code>-p</code> и указав имя крейта, который мы хотим опубликовать.</p>
 <p>Для дополнительной практики добавьте крейт <code>add_two</code> в данное рабочее пространство аналогичным способом, как делали с крейт <code>add_one</code>!</p>
 <p>По мере роста проекта рассмотрите возможность использования рабочих областей: легче понять небольшие, отдельные компоненты, чем один большой кусок кода. Кроме того, хранение крейтов в рабочем пространстве может облегчить координацию между крейтами, если они часто изменяются параллельно.</p>
 <div class="quiz-placeholder" data-quiz-name="&quot;ch14-03-cargo-workspaces&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;С точки зрения `a`, `b` — это внешний крейт, как и любой другой, поэтому для доступа к его элементам не используется префикс.&#92;n&quot;,&quot;id&quot;:&quot;20846719-fe7b-48b8-abfd-9c5f1174472f&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;`b::f`&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;`crates::b::f`&quot;,&quot;`workspace::b::f`&quot;,&quot;`super::b::f`&quot;],&quot;prompt&quot;:&quot;Рассмотрим рабочее пространство со следующей структурой:&#92;n&#92;n```&#92;n├── Cargo.lock&#92;n├── Cargo.toml&#92;n└── crates&#92;n    ├── a&#92;n    |   ├── lib.rs&#92;n    |   └── Cargo.toml&#92;n    └── b&#92;n        ├── lib.rs&#92;n        └── Cargo.toml&#92;n```&#92;n&#92;nСо следующим содержимым каждого файла:&#92;n&#92;n```&#92;n// crates/b/lib.rs&#92;npub fn f() {}&#92;n```&#92;n&#92;n```toml&#92;n# crates/a/Cargo.toml&#92;n[dependencies]&#92;nb = {path = &#92;&quot;../b&#92;&quot;}&#92;n```&#92;n&#92;nКакой из следующих путей является правильным для обращения к `f` внутри `a/lib.rs`?&#92;n&quot;}},{&quot;context&quot;:&quot;Согласно правилам семантического версионирования, `a` и `c` будут использовать последний патч минорной версии `0.8`.&#92;n`b` будет использовать последний патч минорной версии `0.7`. Таким образом, всего будут использованы две версии.&#92;n&quot;,&quot;id&quot;:&quot;bc8a69b2-d9a8-4438-8657-391c3fda5ed9&quot;,&quot;type&quot;:&quot;ShortAnswer&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;2&quot;},&quot;prompt&quot;:{&quot;prompt&quot;:&quot;Рассмотрим рабочее пространство с тремя пакетами `a`, `b` и `c`. Их соответствующие манифесты:&#92;n&#92;n```toml&#92;n# a/Cargo.toml&#92;n[dependencies]&#92;nrand = &#92;&quot;0.8.4&#92;&quot;&#92;n&#92;n# b/Cargo.toml&#92;n[dependencies]&#92;nrand = &#92;&quot;0.7.3&#92;&quot;&#92;n&#92;n# c/Cargo.toml&#92;n[dependencies]&#92;nrand = &#92;&quot;0.8.5&#92;&quot;&#92;n```&#92;n&#92;nСколько различных версий `rand` будет использовано при компиляции всех пакетов в рабочем пространстве?&#92;nНапишите ответ в виде цифры, например 0, 1 и т.д.&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
 
 <script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">
+
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Навигация по главам">

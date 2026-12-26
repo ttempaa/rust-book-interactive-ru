@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d7fa040.js";
+            window.path_to_searchindex_js = "searchindex-41a19793.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-250c7d11.js"></script>
@@ -221,7 +221,7 @@ struct ConfigRef(Arc&lt;Config&gt;);</code></pre>
 <li><code>Config</code> может быть сохранён как глобальная статическая переменная (например, с помощью <a href="https://doc.rust-lang.org/std/sync/struct.OnceLock.html"><code>OnceLock</code></a>), так что можно создать ссылки <code>&amp;'static Config</code>.</li>
 <li>Не все механизмы конкурентности требуют времени жизни <code>'static</code>, например, <a href="https://doc.rust-lang.org/std/thread/fn.scope.html"><code>thread::scope</code></a>.</li>
 </ol>
-<p>Поэтому сформулированное требование исключает только не-<a href="https://doc.rust-lang.org/std/marker/trait.Send.html"><code>Send</code></a> типы, и мы считаем Options 1 и 3 правильными ответами.</p>
+<p>Поэтому сформулированное требование исключает только не-<a href="https://doc.rust-lang.org/std/marker/trait.Send.html"><code>Send</code></a> типы, и мы считаем варианты 1 и 3 правильными ответами.</p>
 <hr>
 <p>Теперь попробуйте сами с вопросами ниже! Каждый раздел содержит викторину, сфокусированную на одном сценарии. Пройдите викторину и обязательно прочитайте контекст ответа после каждой викторины.</p>
  <!-- These questions are both experimental and opinionated &mdash; please leave us feedback via the bug button 🐞 if you disagree with our answers. -->
