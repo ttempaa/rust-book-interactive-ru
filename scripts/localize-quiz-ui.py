@@ -8,7 +8,7 @@ indices, so any non-ASCII comment shifts every mark after it.
 
 This script patches the built book in place:
 
-* quiz UI strings -> Russian, in `book/quiz/quiz-embed.iife.js`;
+* quiz UI strings -> Russian, in `book/quiz/quiz-embed.iife.js` and `book/quiz/style.css`;
 * aquascope memory headers Stack/Heap -> Стек/Куча, in `book/aquascope/embed.iife.js`;
 * interpreter mark positions recomputed as character indices, on every
   `book/*.html` page that embeds aquascope with non-ASCII code.
@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "book"
 QUIZ_BUNDLE = BOOK / "quiz" / "quiz-embed.iife.js"
+QUIZ_STYLES = BOOK / "quiz" / "style.css"
 AQUASCOPE_BUNDLE = BOOK / "aquascope" / "embed.iife.js"
 
 NBSP = "\xa0"
@@ -122,6 +123,22 @@ REPLACEMENTS = [
         '"Эта программа"," ",Se.createElement("strong",null,e.doesCompile?"компилируется":"не компилируется"),".")',
         1,
     ),
+    # A bare <input type="submit"> is labelled by the browser, in its own language.
+    (
+        'Se.createElement("input",{type:"submit"})',
+        'Se.createElement("input",{type:"submit",value:"Отправить"})',
+        1,
+    ),
+    (
+        '{type:"submit","aria-label":',
+        '{type:"submit",value:"Отправить","aria-label":',
+        1,
+    ),
+]
+
+QUIZ_CSS_REPLACEMENTS = [
+    ('content:"✓ Correct"', 'content:"✓ Правильно"', 1),
+    ('content:"✗ Incorrect"', 'content:"✗ Неправильно"', 1),
 ]
 
 AQUASCOPE_REPLACEMENTS = [
@@ -203,6 +220,7 @@ def main() -> int:
         return 1
 
     ok = rewrite_file(QUIZ_BUNDLE, REPLACEMENTS, "quiz UI strings")
+    ok = rewrite_file(QUIZ_STYLES, QUIZ_CSS_REPLACEMENTS, "quiz styles") and ok
     ok = rewrite_file(AQUASCOPE_BUNDLE, AQUASCOPE_REPLACEMENTS, "aquascope memory headers") and ok
     if not ok:
         # The page fixups below are not idempotent, so they must only run on a
