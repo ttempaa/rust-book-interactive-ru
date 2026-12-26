@@ -280,7 +280,7 @@ fn main() {
 }
 ```
 
-То компилятор отклонит нашу программу со следующей ошибкой:
+Тогда компилятор отклонит нашу программу со следующей ошибкой:
 
 ```text
 error[E0502]: cannot borrow `p` as immutable because it is also borrowed as mutable

@@ -219,7 +219,7 @@ impl Rectangle {
 
 #### Чтение и запись с `&self` и `&mut self`
 
-Если мы создадим собственный прямоугольник с помощью `let rect = Rectangle { ... }`, то `rect` будет иметь разрешения @Perm{read} и @Perm{own}. С этими разрешениями можно вызывать методы `area` и `max`:
+Если мы создадим прямоугольник, принадлежащий переменной, с помощью `let rect = Rectangle { ... }`, то `rect` будет иметь разрешения @Perm{read} и @Perm{own}. С этими разрешениями можно вызывать методы `area` и `max`:
 
 ```aquascope,permissions,boundaries,stepper
 #struct Rectangle {
