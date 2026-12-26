@@ -14,7 +14,9 @@ This script patches the built book in place:
   `book/*.html` page that embeds aquascope with non-ASCII code;
 * search index rebuilt with Russian words, which mdBook drops on the way,
   and search UI strings -> Russian, in `book/searchindex-*.js`,
-  `book/searcher-*.js` and on every `book/*.html` page.
+  `book/searcher-*.js`, `book/book-*.js` and on every `book/*.html` page;
+* the rest of the book chrome (navigation, contents, theme, print), the code
+  block buttons and the ferris tooltips -> Russian.
 
 The book is regenerated on every build, so this must run every time.
 """
@@ -34,6 +36,7 @@ QUIZ_STYLES = BOOK / "quiz" / "style.css"
 AQUASCOPE_BUNDLE = BOOK / "aquascope" / "embed.iife.js"
 SEARCH_INDEX_GLOB = "searchindex-*.js"
 SEARCHER_GLOB = "searcher-*.js"
+BOOK_SCRIPT_GLOB = "book-*.js"
 
 NBSP = "\xa0"
 
@@ -189,6 +192,48 @@ RUSSIAN_STOPWORDS = [
     "со", "так", "также", "те", "тем", "то", "того", "той", "том", "тот",
     "ту", "ты", "у", "уже", "хотя", "чего", "чем", "что", "чтобы", "это",
     "эти", "этим", "этот", "эту", "я",
+]
+
+# Replace every occurrence: the number of navigation buttons varies per page.
+CHROME_REPLACEMENTS = [
+    ('aria-label="Table of contents"', 'aria-label="Оглавление"'),
+    ('title="Toggle Table of Contents"', 'title="Показать или скрыть оглавление"'),
+    ('aria-label="Toggle Table of Contents"', 'aria-label="Показать или скрыть оглавление"'),
+    ('title="Change theme"', 'title="Сменить тему"'),
+    ('aria-label="Change theme"', 'aria-label="Сменить тему"'),
+    ('aria-label="Themes"', 'aria-label="Темы"'),
+    ('title="Print this book"', 'title="Распечатать книгу"'),
+    ('aria-label="Print this book"', 'aria-label="Распечатать книгу"'),
+    ('title="Git repository"', 'title="Репозиторий на GitHub"'),
+    ('aria-label="Git repository"', 'aria-label="Репозиторий на GitHub"'),
+    ('aria-label="Page navigation"', 'aria-label="Навигация по главам"'),
+    ('title="Previous chapter"', 'title="Предыдущая глава"'),
+    ('aria-label="Previous chapter"', 'aria-label="Предыдущая глава"'),
+    ('title="Next chapter"', 'title="Следующая глава"'),
+    ('aria-label="Next chapter"', 'aria-label="Следующая глава"'),
+]
+
+# The button title is also used as its state: it is compared and assigned as-is.
+BOOK_SCRIPT_REPLACEMENTS = [
+    ('Show hidden lines', 'Показать скрытые строки', 4),
+    ("'Hide lines'", "'Скрыть строки'", 2),
+    ('Copy to clipboard', 'Копировать в буфер обмена', 2),
+    ('Copied!', 'Скопировано!', 1),
+    ('Clipboard error!', 'Не удалось скопировать', 1),
+    ('Run this code', 'Запустить этот код', 1),
+    ('Undo changes', 'Отменить изменения', 1),
+    ('No output', 'Нет вывода', 1),
+]
+
+FERRIS_GLOB = "ferris-*.js"
+FERRIS_REPLACEMENTS = [
+    ('This code does not compile!', 'Этот код не компилируется!', 1),
+    ('This code panics!', 'Этот код паникует!', 1),
+    (
+        'This code does not produce the desired behavior.',
+        'Этот код работает не так, как нужно.',
+        1,
+    ),
 ]
 
 # elasticlunr (the search engine behind mdBook) is made for English: its
@@ -451,8 +496,8 @@ def rebuild_search_index(data: dict, pages) -> tuple[dict, int]:
     return data, added
 
 
-def localize_search(text: str):
-    if 'placeholder="Search this book ..."' not in text:
+def localize_page(text: str):
+    if 'aria-label="Table of contents"' not in text:
         return text, []
     failed = []
     for old, new, expected in SEARCH_PAGE_REPLACEMENTS:
@@ -460,6 +505,8 @@ def localize_search(text: str):
         if count != expected:
             failed.append((old[:80], expected, count))
             continue
+        text = text.replace(old, new)
+    for old, new in CHROME_REPLACEMENTS:
         text = text.replace(old, new)
     return text, failed
 
@@ -474,10 +521,18 @@ def main() -> int:
     ok = rewrite_file(AQUASCOPE_BUNDLE, AQUASCOPE_REPLACEMENTS, "aquascope memory headers") and ok
     searchers = sorted(BOOK.glob(SEARCHER_GLOB))
     search_indexes = sorted(BOOK.glob(SEARCH_INDEX_GLOB))
-    if len(searchers) != 1 or len(search_indexes) != 1:
-        print(f"error: expected one {SEARCHER_GLOB} and one {SEARCH_INDEX_GLOB} in {BOOK}", file=sys.stderr)
+    book_scripts = sorted(BOOK.glob(BOOK_SCRIPT_GLOB))
+    ferris = sorted(BOOK.glob(FERRIS_GLOB))
+    if any(len(matches) != 1 for matches in (book_scripts, ferris, searchers, search_indexes)):
+        print(
+            f"error: expected one {BOOK_SCRIPT_GLOB}, one {FERRIS_GLOB}, one {SEARCHER_GLOB} "
+            f"and one {SEARCH_INDEX_GLOB} in {BOOK}",
+            file=sys.stderr,
+        )
         return 1
     ok = rewrite_file(searchers[0], SEARCHER_REPLACEMENTS, "search UI strings") and ok
+    ok = rewrite_file(book_scripts[0], BOOK_SCRIPT_REPLACEMENTS, "book UI strings") and ok
+    ok = rewrite_file(ferris[0], FERRIS_REPLACEMENTS, "ferris titles") and ok
     if not ok:
         # The page fixups below are not idempotent, so they must only run on a
         # book that has not been patched yet.
@@ -485,13 +540,13 @@ def main() -> int:
 
     pages = 0
     embeds = 0
-    search_pages = 0
+    localized_pages = 0
     for page in sorted(BOOK.glob("*.html")):
         text = page.read_text(encoding="utf-8")
         fixed, changed = fix_state_locations(text, page.name)
-        localized, failed = localize_search(fixed)
+        localized, failed = localize_page(fixed)
         if failed:
-            print(f"FAILED to localize search UI in {page.name} (expected/actual):", file=sys.stderr)
+            print(f"FAILED to localize UI strings in {page.name} (expected/actual):", file=sys.stderr)
             for old, exp, act in failed:
                 print(f"  expected {exp}, got {act}: {old!r}", file=sys.stderr)
             ok = False
@@ -499,9 +554,9 @@ def main() -> int:
             page.write_text(localized, encoding="utf-8")
         pages += bool(changed)
         embeds += changed
-        search_pages += localized != fixed
+        localized_pages += localized != fixed
     print(f"aquascope mark positions: fixed {embeds} embeds on {pages} pages")
-    print(f"search UI strings: localized on {search_pages} pages")
+    print(f"UI strings: localized on {localized_pages} pages")
     if not ok:
         return 1
 
