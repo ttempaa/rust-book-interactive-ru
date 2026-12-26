@@ -38,7 +38,7 @@
 
 </Listing>
 
-Обратите внимание, что функция `internal_adder` не помечена как `pub`. Тесты — это просто Rust код, а модуль `tests` — это ещё один модуль. Как мы обсуждали в разделе [“Пути для ссылки на элемент в дереве модулей“]<!--  -->, элементы в дочерних модулях могут использовать элементы из своих родительских модулей. В этом тесте мы вводим в область видимости все элементы родителя модуля `tests` с помощью `use super::*` и затем тест может вызывать `internal_adder`. Если вы считаете, что приватные функции не нужно тестировать, то Rust не заставит вас это сделать.
+Обратите внимание, что функция `internal_adder` не помечена как `pub`. Тесты — это просто Rust код, а модуль `tests` — это ещё один модуль. Как мы обсуждали в разделе [“Пути для ссылки на элемент в дереве модулей“][paths-for-referring-to-an-item-in-the-module-tree]<!-- ignore -->, элементы в дочерних модулях могут использовать элементы из своих родительских модулей. В этом тесте мы вводим в область видимости все элементы родителя модуля `tests` с помощью `use super::*` и затем тест может вызывать `internal_adder`. Если вы считаете, что приватные функции не нужно тестировать, то Rust не заставит вас это сделать.
 
 ### Интеграционные тесты
 
@@ -154,3 +154,4 @@ adder
 [paths]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html
 [separating-modules-into-files]: ch07-05-separating-modules-into-different-files.html
 [alt-paths]: ch07-05-separating-modules-into-different-files.html#alternate-file-paths
+[paths-for-referring-to-an-item-in-the-module-tree]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html
