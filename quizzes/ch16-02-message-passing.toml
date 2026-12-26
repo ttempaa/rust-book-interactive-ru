@@ -63,5 +63,5 @@ answer.lineNumber = 8
 context = """
 Каналы могут отправлять значения только одного типа, поэтому `tx.send(s.len())` — это ошибка типа.
 Если вы хотите отправлять значения нескольких типов, вы можете использовать либо перечисление, либо
-типаж [`Any`](https://doc.rust-lang.org/std/any/trait.Any.html).
+трейт [`Any`](https://doc.rust-lang.org/std/any/trait.Any.html).
 """

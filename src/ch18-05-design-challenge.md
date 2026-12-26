@@ -41,7 +41,7 @@
 > <input type="checkbox" disabled> Option 2 <br>
 > <input type="checkbox" checked disabled> Option 3 <br>
 
-Формально это означает, что `ConfigRef` реализует типажи [`Send`] и [`Sync`]. Предполагая `Config: Send + Sync`, и `&Config`, и `Arc<Config>` удовлетворяют этому требованию, но [`Rc`] — нет (потому что неатомарные указатели с подсчётом ссылок не являются потокобезопасными). Таким образом, Option 2 не удовлетворяет требованию, а Option 3 удовлетворяет.
+Формально это означает, что `ConfigRef` реализует трейты [`Send`] и [`Sync`]. Предполагая `Config: Send + Sync`, и `&Config`, и `Arc<Config>` удовлетворяют этому требованию, но [`Rc`] — нет (потому что неатомарные указатели с подсчётом ссылок не являются потокобезопасными). Таким образом, Option 2 не удовлетворяет требованию, а Option 3 удовлетворяет.
 
 Мы могли бы также поддаться искушению заключить, что Option 1 не удовлетворяет требованию, потому что такие функции, как [`thread::spawn`], требуют, чтобы все данные, перемещаемые в поток, могли содержать только ссылки с временем жизни `'static`. Однако это не исключает Option 1 по двум причинам:
 1. `Config` может быть сохранён как глобальная статическая переменная (например, с помощью [`OnceLock`]), так что можно создать ссылки `&'static Config`.
@@ -74,7 +74,7 @@
 [Petgraph node indices]: https://docs.rs/petgraph/0.6.4/petgraph/graph/struct.NodeIndex.html
 [Cargo units]: https://docs.rs/cargo/0.73.1/cargo/core/compiler/struct.Unit.html
 
-## Деревья типажей (Trait Trees)
+## Деревья трейтов (Trait Trees)
 
 *Вдохновение:* [Yew components], [Druid widgets]
 

@@ -1,12 +1,12 @@
 [[questions]]
 type = "MultipleChoice"
 prompt.prompt = """
-Какому неасинхронному типажу из стандартной библиотеки Rust наиболее аналогичен типаж `Stream`?
+Какому неасинхронному трейту из стандартной библиотеки Rust наиболее аналогичен трейт `Stream`?
 """
 prompt.distractors = ["`Write`", "`Index`", "`Sync`"]
 answer.answer = "`Iterator`"
 context = """
-Типаж `Stream` предоставляет асинхронную версию итератора Rust.
+Трейт `Stream` предоставляет асинхронную версию итератора Rust.
 """
 id = "f94a87f0-a4d6-4cd6-bcee-dfcc606f8ec2"
 

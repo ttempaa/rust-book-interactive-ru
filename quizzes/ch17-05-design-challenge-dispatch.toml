@@ -27,7 +27,7 @@ impl Events {
 	pub fn register<E, F: Fn(E)>(&mut self, f: Callback<F>) { /* .. */ }
 }
 
-// Вариант 3: parallel и sequential — это маркеры в методе типажа
+// Вариант 3: parallel и sequential — это маркеры в методе трейта
 pub trait Register<Marker, F, E> {
 	fn register(&mut self, f: F);
 }
@@ -111,7 +111,7 @@ answer.answer = ["1", "2"]
 context = """
 Варианты 1 и 2 не требуют большого вывода типов, кроме определения типа функции `F`.
 
-Вариант 3 использует трюк с перегрузкой, создавая типаж `Register`, параметризованный «маркерным» типом.
+Вариант 3 использует трюк с перегрузкой, создавая трейт `Register`, параметризованный «маркерным» типом.
 Вспомните его два вызова register:
 ```
 events.register(|e: OnClick| { /* .. */ })
