@@ -1,0 +1,506 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Использование объектов-трейтов для абстрагирования общего поведения - The Rust Programming Language</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="js-extensions/packages/feedback/dist/index-c9d186bd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-91bfe666.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-250c7d11.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Rust Programming Language</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/cognitive-engineering-lab/rust-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Old headings. Do not remove or links may break. -->
+<p><a id="using-trait-objects-that-allow-for-values-of-different-types"></a></p>
+<h2 id="использование-трейт-объектов-для-абстрагирования-общего-поведения"><a class="header" href="#использование-трейт-объектов-для-абстрагирования-общего-поведения">Использование трейт-объектов для абстрагирования общего поведения</a></h2>
+<p>В Главе 8 мы упоминали, что одним из ограничений векторов является то, что они могут хранить элементы только одного типа. Мы создали обходное решение в Листинге 8-9, где определили перечисление <code>SpreadsheetCell</code> с вариантами для хранения целых чисел, чисел с плавающей точкой и текста. Это означало, что мы могли хранить разные типы данных в каждой ячейке и при этом иметь вектор, представляющий строку ячеек. Это отличное решение, когда наши взаимозаменяемые элементы представляют собой фиксированный набор типов, известный на момент компиляции кода.</p>
+<p>Однако иногда мы хотим, чтобы пользователь нашей библиотеки мог расширить набор типов, допустимых в конкретной ситуации. Чтобы показать, как этого добиться, мы создадим пример инструмента с графическим интерфейсом пользователя (GUI), который проходит по списку элементов, вызывая метод <code>draw</code> для каждого из них, чтобы нарисовать его на экране — это распространённая техника для GUI-инструментов. Мы создадим библиотечный крейт с именем <code>gui</code>, содержащий структуру библиотеки GUI. Этот крейт может включать некоторые типы для использования, такие как <code>Button</code> или <code>TextField</code>. Кроме того, пользователи <code>gui</code> захотят создавать свои собственные типы, которые можно рисовать: например, один программист может добавить <code>Image</code>, а другой — <code>SelectBox</code>.</p>
+<p>На момент написания библиотеки мы не можем знать и определить все типы, которые другие программисты могут захотеть создать. Но мы знаем, что <code>gui</code> должен отслеживать множество значений разных типов и ему нужно вызывать метод <code>draw</code> для каждого из этих типизированных значений. Ему не нужно знать, что именно произойдёт при вызове метода <code>draw</code>, достаточно, что у значения будет доступен этот метод для вызова.</p>
+<p>Чтобы сделать это на языке с наследованием, мы могли бы определить класс с именем <code>Component</code>, у которого есть метод с именем <code>draw</code>. Другие классы, такие как <code>Button</code>, <code>Image</code> и <code>SelectBox</code>, унаследовали бы от <code>Component</code> и, следовательно, унаследовали бы метод <code>draw</code>. Каждый из них мог бы переопределить метод <code>draw</code>, чтобы определить своё собственное поведение, но фреймворк мог бы обрабатывать все типы так, как если бы они были экземплярами <code>Component</code>, и вызывать <code>draw</code> для них. Но поскольку в Rust нет наследования, нам нужен другой способ структурировать библиотеку <code>gui</code>, чтобы позволить пользователям создавать новые типы, совместимые с библиотекой.</p>
+<h3 id="определение-трейта-для-общего-поведения"><a class="header" href="#определение-трейта-для-общего-поведения">Определение трейта для общего поведения</a></h3>
+<p>Чтобы реализовать поведение, которое мы хотим иметь в <code>gui</code>, мы определим трейт с именем <code>Draw</code>, который будет иметь один метод с именем <code>draw</code>. Затем мы можем определить вектор, который принимает трейт-объект. <em>Трейт-объект</em> указывает как на экземпляр типа, реализующего наш указанный трейт, так и на таблицу, используемую для поиска методов трейта для этого типа во время выполнения. Мы создаём трейт-объект, указывая某种 указатель, такой как ссылка или умный указатель <code>Box&lt;T&gt;</code>, затем ключевое слово <code>dyn</code>, а затем указываем соответствующий трейт. (Мы поговорим о причине, по которой трейт-объекты должны использовать указатель, в разделе <a href="ch20-03-advanced-types.html#%D1%82%D0%B8%D0%BF%D1%8B-%D1%81-%D0%B4%D0%B8%D0%BD%D0%B0%D0%BC%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%BC-%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%80%D0%BE%D0%BC-%D0%B8-%D1%82%D1%80%D0%B5%D0%B9%D1%82-sized">«Типы динамического размера и трейт <code>Sized</code>»</a> в Главе 20.) Мы можем использовать трейт-объекты вместо обобщённого или конкретного типа. Везде, где мы используем трейт-объект, система типов Rust гарантирует во время компиляции, что любое значение, используемое в этом контексте, будет реализовывать трейт трейт-объекта. Следовательно, нам не нужно знать все возможные типы во время компиляции.</p>
+<p>Мы упоминали, что в Rust мы воздерживаемся от названия структур и перечислений «объектами», чтобы отличать их от объектов других языков. В структуре или перечислении данные в полях структуры и поведение в блоках <code>impl</code> разделены, тогда как в других языках данные и поведение, объединённые в одну концепцию, часто называют объектом. Трейт-объекты отличаются от объектов в других языках тем, что мы не можем добавлять данные в трейт-объект. Трейт-объекты не так универсально полезны, как объекты в других языках: их конкретная цель — обеспечить абстракцию над общим поведением.</p>
+<p>В Листинге 18-3 показано, как определить трейт с именем <code>Draw</code> с одним методом с именем <code>draw</code>.</p>
+<figure class="listing" id="listing-18-3">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground">pub trait Draw {
+    fn draw(&amp;self);
+}</code></pre>
+<figcaption><a href="#listing-18-3">Listing 18-3</a>: Определение трейта <code>Draw</code></figcaption>
+</figure>
+<p>Этот синтаксис должен быть знаком из нашего обсуждения определения трейтов в Главе 10. Далее идёт новый синтаксис: Листинг 18-4 определяет структуру с именем <code>Screen</code>, которая содержит вектор с именем <code>components</code>. Этот вектор имеет тип <code>Box&lt;dyn Draw&gt;</code>, который и является трейт-объектом; это замена любого типа внутри <code>Box</code>, который реализует трейт <code>Draw</code>.</p>
+<figure class="listing" id="listing-18-4">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
+</span><span class="boring">    fn draw(&amp;self);
+</span><span class="boring">}
+</span><span class="boring">
+</span>pub struct Screen {
+    pub components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,
+}</code></pre>
+<figcaption><a href="#listing-18-4">Listing 18-4</a>: Определение структуры <code>Screen</code> с полем <code>components</code>, содержащим вектор трейт-объектов, реализующих трейт <code>Draw</code></figcaption>
+</figure>
+<p>Для структуры <code>Screen</code> мы определим метод с именем <code>run</code>, который будет вызывать метод <code>draw</code> для каждого из её <code>components</code>, как показано в Листинге 18-5.</p>
+<figure class="listing" id="listing-18-5">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
+</span><span class="boring">    fn draw(&amp;self);
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">pub struct Screen {
+</span><span class="boring">    pub components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,
+</span><span class="boring">}
+</span><span class="boring">
+</span>impl Screen {
+    pub fn run(&amp;self) {
+        for component in self.components.iter() {
+            component.draw();
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-18-5">Listing 18-5</a>: Метод <code>run</code> для <code>Screen</code>, который вызывает метод <code>draw</code> для каждого компонента</figcaption>
+</figure>
+<p>Это работает иначе, чем определение структуры, использующей параметр обобщённого типа с ограничениями трейта. Параметр обобщённого типа может быть заменён только одним конкретным типом в конкретном экземпляре, тогда как трейт-объекты позволяют нескольким конкретным типам заполнять трейт-объект во время выполнения. Например, мы могли бы определить структуру <code>Screen</code>, используя обобщённый тип и ограничение трейта, как в Листинге 18-6.</p>
+<figure class="listing" id="listing-18-6">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
+</span><span class="boring">    fn draw(&amp;self);
+</span><span class="boring">}
+</span><span class="boring">
+</span>pub struct Screen&lt;T: Draw&gt; {
+    pub components: Vec&lt;T&gt;,
+}
+
+impl&lt;T&gt; Screen&lt;T&gt;
+where
+    T: Draw,
+{
+    pub fn run(&amp;self) {
+        for component in self.components.iter() {
+            component.draw();
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-18-6">Listing 18-6</a>: Альтернативная реализация структуры <code>Screen</code> и её метода <code>run</code> с использованием обобщённых типов и ограничений трейта</figcaption>
+</figure>
+<p>Это ограничивает нас экземпляром <code>Screen</code>, у которого список компонентов имеет тип <code>Button</code> или все <code>TextField</code>. Если у вас когда-либо будут только однородные коллекции, использование обобщений и ограничений трейта предпочтительнее, потому что определения будут мономорфизированы во время компиляции для использования с конкретными типами.</p>
+<p>С другой стороны, с методом, использующим трейт-объекты, один экземпляр <code>Screen</code> может содержать <code>Vec&lt;T&gt;</code>, который содержит как <code>Box&lt;Button&gt;</code>, так и <code>Box&lt;TextField&gt;</code>. Давайте посмотрим, как это работает, а затем обсудим последствия для производительности во время выполнения.</p>
+<h3 id="реализация-трейта"><a class="header" href="#реализация-трейта">Реализация трейта</a></h3>
+<p>Теперь мы добавим несколько типов, реализующих трейт <code>Draw</code>. Мы предоставим тип <code>Button</code>. Опять же, фактическая реализация библиотеки GUI выходит за рамки этой книги, поэтому метод <code>draw</code> не будет иметь полезной реализации в своём теле. Чтобы представить, как может выглядеть реализация, структура <code>Button</code> может иметь поля для <code>width</code>, <code>height</code> и <code>label</code>, как показано в Листинге 18-7.</p>
+<figure class="listing" id="listing-18-7">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
+</span><span class="boring">    fn draw(&amp;self);
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">pub struct Screen {
+</span><span class="boring">    pub components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Screen {
+</span><span class="boring">    pub fn run(&amp;self) {
+</span><span class="boring">        for component in self.components.iter() {
+</span><span class="boring">            component.draw();
+</span><span class="boring">        }
+</span><span class="boring">    }
+</span><span class="boring">}
+</span><span class="boring">
+</span>pub struct Button {
+    pub width: u32,
+    pub height: u32,
+    pub label: String,
+}
+
+impl Draw for Button {
+    fn draw(&amp;self) {
+        // код для фактической отрисовки кнопки
+    }
+}</code></pre>
+<figcaption><a href="#listing-18-7">Listing 18-7</a>: Структура <code>Button</code>, реализующая трейт <code>Draw</code></figcaption>
+</figure>
+<p>Поля <code>width</code>, <code>height</code> и <code>label</code> в <code>Button</code> будут отличаться от полей других компонентов; например, тип <code>TextField</code> может иметь те же поля плюс поле <code>placeholder</code>. Каждый из типов, которые мы хотим рисовать на экране, будет реализовывать трейт <code>Draw</code>, но будет использовать разный код в методе <code>draw</code> для определения того, как рисовать этот конкретный тип, как здесь показано для <code>Button</code> (без фактического кода GUI, как упоминалось). Тип <code>Button</code>, например, может иметь дополнительный блок <code>impl</code>, содержащий методы, связанные с тем, что происходит при нажатии пользователем кнопки. Такие методы не будут применяться к типам вроде <code>TextField</code>.</p>
+<p>Если кто-то, использующий нашу библиотеку, решит реализовать структуру <code>SelectBox</code> с полями <code>width</code>, <code>height</code> и <code>options</code>, он также реализует трейт <code>Draw</code> для типа <code>SelectBox</code>, как показано в Листинге 18-8.</p>
+<figure class="listing" id="listing-18-8">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore">use gui::Draw;
+
+struct SelectBox {
+    width: u32,
+    height: u32,
+    options: Vec&lt;String&gt;,
+}
+
+impl Draw for SelectBox {
+    fn draw(&amp;self) {
+        // код для фактической отрисовки поля выбора
+    }
+}
+<span class="boring">
+</span><span class="boring">fn main() {}</span></code></pre>
+<figcaption><a href="#listing-18-8">Listing 18-8</a>: Другой крейт, использующий <code>gui</code> и реализующий трейт <code>Draw</code> для структуры <code>SelectBox</code></figcaption>
+</figure>
+<h3 id="использование-трейта"><a class="header" href="#использование-трейта">Использование трейта</a></h3>
+<p>Пользователь нашей библиотеки теперь может написать свою функцию <code>main</code> для создания экземпляра <code>Screen</code>. В экземпляр <code>Screen</code> он может добавить <code>SelectBox</code> и <code>Button</code>, поместив каждый в <code>Box&lt;T&gt;</code>, чтобы они стали трейт-объектами. Затем он может вызвать метод <code>run</code> для экземпляра <code>Screen</code>, который вызовет <code>draw</code> для каждого из компонентов. Листинг 18-9 показывает эту реализацию.</p>
+<figure class="listing" id="listing-18-9">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use gui::Draw;
+</span><span class="boring">
+</span><span class="boring">struct SelectBox {
+</span><span class="boring">    width: u32,
+</span><span class="boring">    height: u32,
+</span><span class="boring">    options: Vec&lt;String&gt;,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Draw for SelectBox {
+</span><span class="boring">    fn draw(&amp;self) {
+</span><span class="boring">        // код для фактической отрисовки поля выбора
+</span><span class="boring">    }
+</span><span class="boring">}
+</span><span class="boring">
+</span>use gui::{Button, Screen};
+
+fn main() {
+    let screen = Screen {
+        components: vec![
+            Box::new(SelectBox {
+                width: 75,
+                height: 10,
+                options: vec![
+                    String::from("Yes"),
+                    String::from("Maybe"),
+                    String::from("No"),
+                ],
+            }),
+            Box::new(Button {
+                width: 50,
+                height: 10,
+                label: String::from("OK"),
+            }),
+        ],
+    };
+
+    screen.run();
+}</code></pre>
+<figcaption><a href="#listing-18-9">Listing 18-9</a>: Использование трейт-объектов для хранения значений разных типов, реализующих один и тот же трейт</figcaption>
+</figure>
+<p>Когда мы писали библиотеку, мы не знали, что кто-то может добавить тип <code>SelectBox</code>, но наша реализация <code>Screen</code> смогла работать с новым типом и рисовать его, потому что <code>SelectBox</code> реализует трейт <code>Draw</code>, что означает, что он реализует метод <code>draw</code>.</p>
+<p>Эта концепция — забота только о сообщениях, на которые значение отвечает, а не о конкретном типе значения — аналогична концепции <em>утиной типизации (duck typing)</em> в динамически типизированных языках: если это ходит как утка и крякает как утка, то это должна быть утка! В реализации <code>run</code> для <code>Screen</code> в Листинге 18-5, <code>run</code> не нужно знать конкретный тип каждого компонента. Он не проверяет, является ли компонент экземпляром <code>Button</code> или <code>SelectBox</code>, он просто вызывает метод <code>draw</code> для компонента. Указав <code>Box&lt;dyn Draw&gt;</code> в качестве типа значений в векторе <code>components</code>, мы определили <code>Screen</code> так, чтобы он требовал значения, для которых мы можем вызвать метод <code>draw</code>.</p>
+<p>Преимущество использования трейт-объектов и системы типов Rust для написания кода, похожего на код с утиной типизацией, заключается в том, что нам никогда не нужно проверять во время выполнения, реализует ли значение определённый метод, или беспокоиться об ошибках, если значение не реализует метод, а мы его всё равно вызываем. Rust не скомпилирует наш код, если значения не реализуют трейты, необходимые трейт-объектам.</p>
+<p>Например, Листинг 18-10 показывает, что произойдёт, если мы попытаемся создать <code>Screen</code> с <code>String</code> в качестве компонента.</p>
+<figure class="listing" id="listing-18-10">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile">use gui::Screen;
+
+fn main() {
+    let screen = Screen {
+        components: vec![Box::new(String::from("Hi"))],
+    };
+
+    screen.run();
+}</code></pre>
+<figcaption><a href="#listing-18-10">Listing 18-10</a>: Попытка использовать тип, который не реализует трейт трейт-объекта</figcaption>
+</figure>
+<p>Мы получим эту ошибку, потому что <code>String</code> не реализует трейт <code>Draw</code>:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling gui v0.1.0 (file:///projects/gui)
+error[E0277]: the trait bound `String: Draw` is not satisfied
+ --&gt; src/main.rs:5:26
+  |
+5 |         components: vec![Box::new(String::from("Hi"))],
+  |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Draw` is not implemented for `String`
+  |
+  = help: the trait `Draw` is implemented for `Button`
+  = note: required for the cast from `Box&lt;String&gt;` to `Box&lt;dyn Draw&gt;`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `gui` (bin "gui") due to 1 previous error
+</code></pre>
+<p>Эта ошибка сообщает нам, что либо мы передаём в <code>Screen</code> что-то, что не собирались передавать, и поэтому должны передать другой тип, либо мы должны реализовать <code>Draw</code> для <code>String</code>, чтобы <code>Screen</code> мог вызывать <code>draw</code> для него.</p>
+<!-- BEGIN INTERVENTION: cce62358-5291-4eb3-84d6-fbc570873ee3 -->
+<h3 id="трейт-объекты-и-вывод-типов"><a class="header" href="#трейт-объекты-и-вывод-типов">Трейт-объекты и вывод типов</a></h3>
+<p>Один из недостатков использования трейт-объектов — это то, как они взаимодействуют с выводом типов. Например, рассмотрим вывод типов для <code>Vec&lt;T&gt;</code>. Когда <code>T</code> не является трейт-объектом, Rust нужно просто знать тип одного элемента в векторе, чтобы вывести <code>T</code>. Таким образом, пустой вектор вызывает ошибку вывода типов:</p>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
+</span>let v = vec![];
+// error[E0282]: type annotations needed for `Vec&lt;T&gt;`
+<span class="boring">}</span></code></pre>
+<p>Но добавление элемента позволяет Rust вывести тип вектора:</p>
+<pre><code class="language-rust ignore"><span class="boring">fn main() {
+</span>let v = vec!["Hello world"];
+// ok, v : Vec&lt;&amp;str&gt;
+<span class="boring">}</span></code></pre>
+<p>Вывод типов сложнее для трейт-объектов. Например, предположим, мы попытались вынести массив <code>components</code> из Листинга 18-9 в отдельную переменную, вот так:</p>
+<pre><code class="language-rust ignore does_not_compile">fn main() {
+    let components = vec![
+        Box::new(SelectBox { /* .. */ }),
+        Box::new(Button { /* .. */ }),
+    ];
+    let screen = Screen { components };
+    screen.run();
+}</code></pre>
+<p><span class="caption">Листинг 18-11: Вынесение массива components вызывает ошибку типа</span></p>
+<p>Этот рефакторинг приводит к тому, что программа больше не компилируется! Компилятор отклоняет эту программу со следующей ошибкой:</p>
+<pre><code class="language-text">error[E0308]: mismatched types
+   --&gt; test.rs:55:14
+    |
+55  |       Box::new(Button {
+    |  _____--------_^
+    | |     |
+    | |     arguments to this function are incorrect
+56  | |       width: 50,
+57  | |       height: 10,
+58  | |       label: String::from("OK"),
+59  | |     }),
+    | |_____^ expected `SelectBox`, found `Button`
+</code></pre>
+<p>В Листинге 18-09 компилятор понимает, что вектор <code>components</code> должен иметь тип <code>Vec&lt;Box&lt;dyn Draw&gt;&gt;</code>, потому что это указано в определении структуры <code>Screen</code>. Но в Листинге 18-11 компилятор теряет эту информацию в точке, где определён <code>components</code>. Чтобы исправить проблему, нужно дать подсказку алгоритму вывода типов. Это можно сделать либо через явное приведение любого элемента вектора, например:</p>
+<pre><code class="language-rust ignore">let components = vec![
+    Box::new(SelectBox { /* .. */ }) as Box&lt;dyn Draw&gt;,
+    Box::new(Button { /* .. */ }),
+];</code></pre>
+<p>Либо с помощью аннотации типа на let-связывании, например:</p>
+<pre><code class="language-rust ignore">let components: Vec&lt;Box&lt;dyn Draw&gt;&gt; = vec![
+    Box::new(SelectBox { /* .. */ }),
+    Box::new(Button { /* .. */ }),
+];</code></pre>
+<p>В целом, полезно знать, что использование трейт-объектов может привести к худшему опыту разработки для клиентов API в случае вывода типов.</p>
+<!-- END INTERVENTION: cce62358-5291-4eb3-84d6-fbc570873ee3 -->
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="trait-objects-perform-dynamic-dispatch"></a></p>
+<h3 id="выполнение-динамической-диспетчеризации"><a class="header" href="#выполнение-динамической-диспетчеризации">Выполнение динамической диспетчеризации</a></h3>
+<p>Вспомните в разделе <a href="ch10-01-syntax.html#%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C-%D0%BA%D0%BE%D0%B4%D0%B0-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D1%8E%D1%89%D0%B5%D0%B3%D0%BE-%D0%BE%D0%B1%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D1%8F">«Производительность кода, использующего обобщённые типы»</a> Главы 10 наше обсуждение процесса мономорфизации, выполняемого компилятором для обобщённых типов: компилятор генерирует необобщённые реализации функций и методов для каждого конкретного типа, который мы используем вместо параметра обобщённого типа. Код, полученный в результате мономорфизации, выполняет <em>статическую диспетчеризацию</em>, когда компилятор знает, какой метод вы вызываете во время компиляции. Это противоположно <em>динамической диспетчеризации</em>, когда компилятор не может определить во время компиляции, какой метод вы вызываете. В случаях динамической диспетчеризации компилятор генерирует код, который во время выполнения будет знать, какой метод вызвать.</p>
+<p>Когда мы используем трейт-объекты, Rust должен использовать динамическую диспетчеризацию. Компилятор не знает всех типов, которые могут быть использованы с кодом, использующим трейт-объекты, поэтому он не знает, какой метод, реализованный для какого типа, вызывать. Вместо этого во время выполнения Rust использует указатели внутри трейт-объекта, чтобы узнать, какой метод вызвать. Этот поиск влечёт за собой затраты во время выполнения, которых нет при статической диспетчеризации. Динамическая диспетчеризация также не позволяет компилятору выбрать встраивание кода метода, что, в свою очередь, предотвращает некоторые оптимизации, и у Rust есть некоторые правила о том, где можно и где нельзя использовать динамическую диспетчеризацию, называемые <em>dyn-совместимостью</em>. Эти правила выходят за рамки данного обсуждения, но вы можете прочитать о них больше <a href="https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility">в справочнике</a>. Однако мы получили дополнительную гибкость в коде, который написали в Листинге 18-5, и смогли поддержать её в Листинге 18-9, так что это компромисс, который стоит учитывать.</p>
+<div class="quiz-placeholder" data-quiz-name="&quot;ch17-02-trait-objects&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;В отличие от некоторых ООП-языков, объект трейта не может быть «нисходяще приведён» к более конкретному типу&#92;n(за исключением случая трейта [`Any`](https://doc.rust-lang.org/std/any/index.html)).&#92;n&quot;,&quot;id&quot;:&quot;5d60cfc4-6377-48e7-96e4-fe1de0b0904e&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:6},&quot;prompt&quot;:{&quot;program&quot;:&quot;use std::fmt::Debug;&#92;nfn main() {&#92;n    let n = 1;&#92;n    let s = String::from(&#92;&quot;Hello&#92;&quot;);&#92;n    let v: Vec&lt;&amp;dyn Debug&gt; = vec![&amp;n, &amp;s];&#92;n    let n_ref = v[0] as &amp;i32;&#92;n    println!(&#92;&quot;{}&#92;&quot;, n_ref + 1);&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;Избегая мономорфизации, функции с объектами трейта будут как быстрее компилироваться, так и создавать меньшие бинарные файлы. Однако это обычно&#92;nдостигается за счёт производительности во время выполнения. С объектами трейта разработчикам редко проще работать, чем с обобщениями, ограниченными трейтами.&#92;n&quot;,&quot;id&quot;:&quot;cce62358-5291-4eb3-84d6-fbc570873ee3&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:[&quot;Более быстрое время компиляции&quot;,&quot;Меньший размер бинарного файла&quot;]},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Улучшенная производительность во время выполнения&quot;,&quot;Лучшая эргономика для разработчика&quot;],&quot;prompt&quot;:&quot;Рассмотрим реализацию обобщённой функции двумя способами:&#92;n&#92;n```&#92;nfn f_opt1&lt;T: SomeTrait&gt;(t: &amp;T) { /* ... */ }&#92;nfn f_opt2(t: &amp;dyn SomeTrait) { /* ... */ }&#92;n```&#92;n&#92;nВ большинстве случаев какие из следующих причин являются вескими для предпочтения версии с объектом трейта (`f_opt2`) над версией с параметром типа (`f_opt1`)?&#92;nВыберите каждый подходящий вариант.&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch18-01-what-is-oo.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch18-03-oo-design-patterns.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch18-01-what-is-oo.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch18-03-oo-design-patterns.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+        <script src="js-extensions/packages/feedback/dist/index-acffa092.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

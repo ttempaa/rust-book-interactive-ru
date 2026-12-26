@@ -1,0 +1,476 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Пути для ссылки на элемент в дереве модулей - The Rust Programming Language</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="js-extensions/packages/feedback/dist/index-c9d186bd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-91bfe666.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-250c7d11.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Rust Programming Language</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/cognitive-engineering-lab/rust-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h2 id="пути-для-ссылки-на-элемент-в-дереве-модулей"><a class="header" href="#пути-для-ссылки-на-элемент-в-дереве-модулей">Пути для ссылки на элемент в дереве модулей</a></h2>
+<p>Чтобы показать Rust, где найти элемент в дереве модулей, мы используем путь так же, как мы используем путь при навигации по файловой системе. Чтобы вызвать функцию, нам нужно знать её путь.</p>
+<p>Путь может принимать две формы:</p>
+<ul>
+<li><em>Абсолютный путь</em> — это полный путь, начинающийся от корня крейта; для кода из внешнего крейта абсолютный путь начинается с имени крейта, а для кода из текущего крейта он начинается с литерала <code>crate</code>.</li>
+<li><em>Относительный путь</em> начинается с текущего модуля и использует <code>self</code>, <code>super</code> или идентификатор в текущем модуле.</li>
+</ul>
+<p>Как абсолютные, так и относительные пути состоят из одного или нескольких идентификаторов, разделённых двойными двоеточиями (<code>::</code>).</p>
+<p>Вернёмся к листингу 7-1. Предположим, мы хотим вызвать функцию <code>add_to_waitlist</code>. Это то же самое, что спросить: каков путь функции <code>add_to_waitlist</code>? Листинг 7-3 содержит листинг 7-1 с удалёнными некоторыми модулями и функциями.</p>
+<p>Мы покажем два способа вызова функции <code>add_to_waitlist</code> из новой функции <code>eat_at_restaurant</code>, определённой в корне крейта. Эти пути правильные, но остаётся ещё одна проблема, которая не позволит этому примеру скомпилироваться как есть. Мы объясним почему чуть позже.</p>
+<p>Функция <code>eat_at_restaurant</code> является частью публичного API нашего библиотечного крейта, поэтому мы помечаем её ключевым словом <code>pub</code>. В разделе <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html#%D1%80%D0%B0%D1%81%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D0%B5-%D0%BF%D1%83%D1%82%D0%B5%D0%B9-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%B2%D0%BE%D0%B3%D0%BE-%D1%81%D0%BB%D0%BE%D0%B2%D0%B0-pub">«Раскрытие путей с помощью ключевого слова <code>pub</code>»</a><!-- ignore --> мы более подробно рассмотрим <code>pub</code>.</p>
+<figure class="listing" id="listing-7-3">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust ignore does_not_compile">mod front_of_house {
+    mod hosting {
+        fn add_to_waitlist() {}
+    }
+}
+
+pub fn eat_at_restaurant() {
+    // Абсолютный путь
+    crate::front_of_house::hosting::add_to_waitlist();
+
+    // Относительный путь
+    front_of_house::hosting::add_to_waitlist();
+}</code></pre>
+<figcaption><a href="#listing-7-3">Listing 7-3</a>: Вызов функции <code>add_to_waitlist</code> с использованием абсолютного и относительного путей</figcaption>
+</figure>
+<p>При первом вызове функции <code>add_to_waitlist</code> в <code>eat_at_restaurant</code> мы используем абсолютный путь. Функция <code>add_to_waitlist</code> определена в том же крейте, что и <code>eat_at_restaurant</code>, а это значит, что мы можем использовать ключевое слово <code>crate</code> для начала абсолютного пути. Затем мы включаем каждый из последовательных модулей, пока не дойдём до <code>add_to_waitlist</code>. Вы можете представить файловую систему с такой же структурой: мы указали бы путь <code>/front_of_house/hosting/add_to_waitlist</code>, чтобы запустить программу <code>add_to_waitlist</code>; использование имени <code>crate</code> для начала от корня крейта аналогично использованию <code>/</code> для начала от корня файловой системы в вашей оболочке.</p>
+<p>Второй раз, когда мы вызываем <code>add_to_waitlist</code> в <code>eat_at_restaurant</code>, мы используем относительный путь. Путь начинается с <code>front_of_house</code> — имени модуля, определённого на том же уровне дерева модулей, что и <code>eat_at_restaurant</code>. Здесь эквивалентом в файловой системе было бы использование пути <code>front_of_house/hosting/add_to_waitlist</code>. Начало с имени модуля означает, что путь является относительным.</p>
+<p>Выбор между относительным и абсолютным путём — это решение, которое вы будете принимать на основе вашего проекта, и оно зависит от того, будете ли вы чаще перемещать код определения элемента отдельно от кода, использующего элемент, или вместе с ним. Например, если мы переместим модуль <code>front_of_house</code> и функцию <code>eat_at_restaurant</code> в модуль с именем <code>customer_experience</code>, нам нужно будет обновить абсолютный путь к <code>add_to_waitlist</code>, но относительный путь останется действительным. Однако если мы переместим функцию <code>eat_at_restaurant</code> отдельно в модуль с именем <code>dining</code>, абсолютный путь к вызову <code>add_to_waitlist</code> останется прежним, а относительный путь нужно будет обновить. В целом мы предпочитаем указывать абсолютные пути, потому что мы чаще хотим перемещать определения кода и вызовы элементов независимо друг от друга.</p>
+<p>Давайте попробуем скомпилировать листинг 7-3 и выясним, почему он пока не компилируется! Ошибки, которые мы получаем, показаны в листинге 7-4.</p>
+<figure class="listing" id="listing-7-4">
+<pre><code class="language-console">$ cargo build
+   Compiling restaurant v0.1.0 (file:///projects/restaurant)
+error[E0603]: module `hosting` is private
+ --&gt; src/lib.rs:9:28
+  |
+9 |     crate::front_of_house::hosting::add_to_waitlist();
+  |                            ^^^^^^^  --------------- function `add_to_waitlist` is not publicly re-exported
+  |                            |
+  |                            private module
+  |
+note: the module `hosting` is defined here
+ --&gt; src/lib.rs:2:5
+  |
+2 |     mod hosting {
+  |     ^^^^^^^^^^^
+
+error[E0603]: module `hosting` is private
+  --&gt; src/lib.rs:12:21
+   |
+12 |     front_of_house::hosting::add_to_waitlist();
+   |                     ^^^^^^^  --------------- function `add_to_waitlist` is not publicly re-exported
+   |                     |
+   |                     private module
+   |
+note: the module `hosting` is defined here
+  --&gt; src/lib.rs:2:5
+   |
+ 2 |     mod hosting {
+   |     ^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `restaurant` (lib) due to 2 previous errors
+</code></pre>
+<figcaption><a href="#listing-7-4">Listing 7-4</a>: Ошибки компиляции при сборке кода из листинга 7-3</figcaption>
+</figure>
+<p>Сообщения об ошибках говорят, что модуль <code>hosting</code> является приватным. Другими словами, у нас есть правильные пути к модулю <code>hosting</code> и функции <code>add_to_waitlist</code>, но Rust не позволяет нам их использовать, потому что у него нет доступа к приватным разделам. В Rust все элементы (функции, методы, структуры, перечисления, модули и константы) по умолчанию являются приватными для родительских модулей. Если вы хотите сделать элемент, например функцию или структуру, приватным, вы помещаете его в модуль.</p>
+<p>Элементы в родительском модуле не могут использовать приватные элементы внутри дочерних модулей, но элементы в дочерних модулях могут использовать элементы в своих модулях-предках. Это связано с тем, что дочерние модули оборачивают и скрывают детали своей реализации, но дочерние модули могут видеть контекст, в котором они определены. Продолжая нашу метафору, представьте правила приватности как служебные помещения ресторана: то, что там происходит, скрыто от клиентов ресторана, но менеджеры офиса могут видеть и делать всё в ресторане, которым они управляют.</p>
+<p>Rust выбрал такую организацию модульной системы, чтобы сокрытие внутренних деталей реализации было поведением по умолчанию. Таким образом, вы знаете, какие части внутреннего кода можно изменять, не нарушая работу внешнего кода. Однако Rust даёт вам возможность открыть внутренние части кода дочерних модулей для внешних модулей-предков с помощью ключевого слова <code>pub</code>, чтобы сделать элемент публичным.</p>
+<h3 id="раскрытие-путей-с-помощью-ключевого-слова-pub"><a class="header" href="#раскрытие-путей-с-помощью-ключевого-слова-pub">Раскрытие путей с помощью ключевого слова <code>pub</code></a></h3>
+<p>Вернёмся к ошибке в листинге 7-4, которая сообщила нам, что модуль <code>hosting</code> является приватным. Мы хотим, чтобы функция <code>eat_at_restaurant</code> в родительском модуле имела доступ к функции <code>add_to_waitlist</code> в дочернем модуле, поэтому мы помечаем модуль <code>hosting</code> ключевым словом <code>pub</code>, как показано в листинге 7-5.</p>
+<figure class="listing" id="listing-7-5">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust ignore does_not_compile">mod front_of_house {
+    pub mod hosting {
+        fn add_to_waitlist() {}
+    }
+}
+
+// -- snip --
+<span class="boring">pub fn eat_at_restaurant() {
+</span><span class="boring">    // Абсолютный путь
+</span><span class="boring">    crate::front_of_house::hosting::add_to_waitlist();
+</span><span class="boring">
+</span><span class="boring">    // Относительный путь
+</span><span class="boring">    front_of_house::hosting::add_to_waitlist();
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-7-5">Listing 7-5</a>: Объявление модуля <code>hosting</code> как <code>pub</code> для использования его из <code>eat_at_restaurant</code></figcaption>
+</figure>
+<p>К сожалению, код в листинге 7-5 всё ещё приводит к ошибкам компиляции, как показано в листинге 7-6.</p>
+<figure class="listing" id="listing-7-6">
+<pre><code class="language-console">$ cargo build
+   Compiling restaurant v0.1.0 (file:///projects/restaurant)
+error[E0603]: function `add_to_waitlist` is private
+  --&gt; src/lib.rs:10:37
+   |
+10 |     crate::front_of_house::hosting::add_to_waitlist();
+   |                                     ^^^^^^^^^^^^^^^ private function
+   |
+note: the function `add_to_waitlist` is defined here
+  --&gt; src/lib.rs:3:9
+   |
+ 3 |         fn add_to_waitlist() {}
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+error[E0603]: function `add_to_waitlist` is private
+  --&gt; src/lib.rs:13:30
+   |
+13 |     front_of_house::hosting::add_to_waitlist();
+   |                              ^^^^^^^^^^^^^^^ private function
+   |
+note: the function `add_to_waitlist` is defined here
+  --&gt; src/lib.rs:3:9
+   |
+ 3 |         fn add_to_waitlist() {}
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `restaurant` (lib) due to 2 previous errors
+</code></pre>
+<figcaption><a href="#listing-7-6">Listing 7-6</a>: Ошибки компиляции при сборке кода из листинга 7-5</figcaption>
+</figure>
+<p>Что произошло? Добавление ключевого слова <code>pub</code> перед <code>mod hosting</code> делает модуль публичным. После этого изменения, если у нас есть доступ к <code>front_of_house</code>, мы можем получить доступ к <code>hosting</code>. Но <em>содержимое</em> <code>hosting</code> всё ещё остаётся приватным; то, что модуль становится публичным, не делает его содержимое публичным. Ключевое слово <code>pub</code> на модуле позволяет коду в его модулях-предках только ссылаться на него, но не получать доступ к его внутреннему коду. Поскольку модули являются контейнерами, мы не можем много сделать, просто сделав модуль публичным; нам нужно пойти дальше и сделать один или несколько элементов внутри модуля также публичными.</p>
+<p>Ошибки в листинге 7-6 говорят, что функция <code>add_to_waitlist</code> является приватной. Правила приватности применяются к структурам, перечислениям, функциям и методам, а также к модулям.</p>
+<p>Давайте также сделаем функцию <code>add_to_waitlist</code> публичной, добавив ключевое слово <code>pub</code> перед её определением, как в листинге 7-7.</p>
+<figure class="listing" id="listing-7-7">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground test_harness">mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+
+// -- snip --
+<span class="boring">pub fn eat_at_restaurant() {
+</span><span class="boring">    // Абсолютный путь
+</span><span class="boring">    crate::front_of_house::hosting::add_to_waitlist();
+</span><span class="boring">
+</span><span class="boring">    // Относительный путь
+</span><span class="boring">    front_of_house::hosting::add_to_waitlist();
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-7-7">Listing 7-7</a>: Добавление ключевого слова <code>pub</code> к <code>mod hosting</code> и <code>fn add_to_waitlist</code> позволяет нам вызывать функцию из <code>eat_at_restaurant</code></figcaption>
+</figure>
+<p>Теперь код скомпилируется! Чтобы понять, почему добавление ключевого слова <code>pub</code> позволяет нам использовать эти пути в <code>eat_at_restaurant</code> с учётом правил приватности, давайте рассмотрим абсолютный и относительный пути.</p>
+<p>В абсолютном пути мы начинаем с <code>crate</code> — корня дерева модулей нашего крейта. Модуль <code>front_of_house</code> определён в корне крейта. Хотя <code>front_of_house</code> не является публичным, поскольку функция <code>eat_at_restaurant</code> определена в том же модуле, что и <code>front_of_house</code> (то есть <code>eat_at_restaurant</code> и <code>front_of_house</code> являются родственными), мы можем ссылаться на <code>front_of_house</code> из <code>eat_at_restaurant</code>. Далее идёт модуль <code>hosting</code>, помеченный как <code>pub</code>. Мы можем получить доступ к родительскому модулю <code>hosting</code>, поэтому мы можем получить доступ к <code>hosting</code>. Наконец, функция <code>add_to_waitlist</code> помечена как <code>pub</code>, и мы можем получить доступ к её родительскому модулю, поэтому этот вызов функции работает!</p>
+<p>В относительном пути логика такая же, как и в абсолютном, за исключением первого шага: вместо начала от корня крейта путь начинается от <code>front_of_house</code>. Модуль <code>front_of_house</code> определён в том же модуле, что и <code>eat_at_restaurant</code>, поэтому относительный путь, начинающийся от модуля, в котором определена <code>eat_at_restaurant</code>, работает. Затем, поскольку <code>hosting</code> и <code>add_to_waitlist</code> помечены как <code>pub</code>, остальная часть пути работает, и этот вызов функции допустим!</p>
+<p>Если вы планируете делиться своим библиотечным крейтом, чтобы другие проекты могли использовать ваш код, ваш публичный API — это ваш контракт с пользователями вашего крейта, определяющий, как они могут взаимодействовать с вашим кодом. Существует множество соображений по управлению изменениями вашего публичного API, чтобы облегчить зависимость от вашего крейта. Эти соображения выходят за рамки данной книги; если вас интересует эта тема, смотрите <a href="https://rust-lang.github.io/api-guidelines/">The Rust API Guidelines</a>.</p>
+<section class="note" aria-role="note">
+<h4 id="лучшие-практики-для-пакетов-с-бинарным-и-библиотечным-крейтами"><a class="header" href="#лучшие-практики-для-пакетов-с-бинарным-и-библиотечным-крейтами">Лучшие практики для пакетов с бинарным и библиотечным крейтами</a></h4>
+<p>Мы упоминали, что пакет может содержать как корень бинарного крейта <em>src/main.rs</em>, так и корень библиотечного крейта <em>src/lib.rs</em>, и оба крейта по умолчанию будут иметь имя пакета. Обычно пакеты с таким шаблоном, содержащие как библиотечный, так и бинарный крейт, имеют достаточно кода в бинарном крейте для запуска исполняемого файла, который вызывает код, определённый в библиотечном крейте. Это позволяет другим проектам получить выгоду от большей части функциональности, предоставляемой пакетом, поскольку код библиотечного крейта может быть использован совместно.</p>
+<p>Дерево модулей должно быть определено в <em>src/lib.rs</em>. Затем любые публичные элементы могут быть использованы в бинарном крейте с помощью путей, начинающихся с имени пакета. Бинарный крейт становится пользователем библиотечного крейта точно так же, как полностью внешний крейт использовал бы библиотечный крейт: он может использовать только публичный API. Это помогает вам разработать хороший API; вы не только автор, но и клиент!</p>
+<p>В <a href="ch12-00-an-io-project.html">главе 12</a><!-- ignore --> мы продемонстрируем эту организационную практику на примере программы командной строки, которая будет содержать как бинарный, так и библиотечный крейты.</p>
+</section>
+<div class="quiz-placeholder" data-quiz-name="&quot;ch07-03-paths-sec1&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;Например, абсолютный путь к элементу `b` в модуле `a` будет `crate::a::b`.&#92;n&quot;,&quot;id&quot;:&quot;4e18f340-e336-43c5-9a95-79dec1f49945&quot;,&quot;type&quot;:&quot;ShortAnswer&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;crate&quot;},&quot;prompt&quot;:{&quot;prompt&quot;:&quot;Какое ключевое слово используется в начале абсолютного пути к элементу в текущем крейте?&quot;}},{&quot;context&quot;:&quot;`b` недоступен для `main`, потому что модуль `bar` не помечен как `pub`.&#92;n&quot;,&quot;id&quot;:&quot;256d0ce2-da89-4b44-94da-177634fc633a&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:9},&quot;prompt&quot;:{&quot;program&quot;:&quot;pub mod foo {&#92;n  fn a() { println!(&#92;&quot;a&#92;&quot;); }&#92;n  mod bar {&#92;n    pub fn b() { println!(&#92;&quot;b&#92;&quot;); }&#92;n  }&#92;n}&#92;n&#92;nfn main() {&#92;n  foo::bar::b();&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;Внутри `foo` допустимо использовать относительный путь для обращения к элементам внутри `bar`.&#92;n&quot;,&quot;id&quot;:&quot;5e78e2e4-81dc-42b2-8527-f08b5117982f&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:true,&quot;stdout&quot;:&quot;b&quot;},&quot;prompt&quot;:{&quot;program&quot;:&quot;pub mod foo {&#92;n  pub mod bar {&#92;n    pub fn b() { println!(&#92;&quot;b&#92;&quot;);  }&#92;n  }&#92;n  pub fn a() { bar::b(); }&#92;n}&#92;n&#92;nfn main() {&#92;n  foo::a();&#92;n}&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<h3 id="начало-относительных-путей-с-super"><a class="header" href="#начало-относительных-путей-с-super">Начало относительных путей с <code>super</code></a></h3>
+<p>Мы можем создавать относительные пути, которые начинаются в родительском модуле, а не в текущем модуле или корне крейта, используя <code>super</code> в начале пути. Это похоже на использование синтаксиса <code>..</code> в начале пути файловой системы, что означает переход в родительский каталог. Использование <code>super</code> позволяет нам ссылаться на элемент, который, как мы знаем, находится в родительском модуле, что может упростить перестановку дерева модулей, когда модуль тесно связан с родителем, но родитель может быть когда-нибудь перемещён в другое место дерева модулей.</p>
+<p>Рассмотрим код в листинге 7-8, который моделирует ситуацию, когда повар исправляет неправильный заказ и лично приносит его клиенту. Функция <code>fix_incorrect_order</code>, определённая в модуле <code>back_of_house</code>, вызывает функцию <code>deliver_order</code>, определённую в родительском модуле, указывая путь к <code>deliver_order</code>, начинающийся с <code>super</code>.</p>
+<figure class="listing" id="listing-7-8">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground test_harness">fn deliver_order() {}
+
+mod back_of_house {
+    fn fix_incorrect_order() {
+        cook_order();
+        super::deliver_order();
+    }
+
+    fn cook_order() {}
+}</code></pre>
+<figcaption><a href="#listing-7-8">Listing 7-8</a>: Вызов функции с использованием относительного пути, начинающегося с <code>super</code></figcaption>
+</figure>
+<p>Функция <code>fix_incorrect_order</code> находится в модуле <code>back_of_house</code>, поэтому мы можем использовать <code>super</code> для перехода к родительскому модулю <code>back_of_house</code>, которым в данном случае является <code>crate</code> — корень. Оттуда мы ищем <code>deliver_order</code> и находим его. Успех! Мы думаем, что модуль <code>back_of_house</code> и функция <code>deliver_order</code>, скорее всего, останутся в том же отношении друг к другу и будут перемещены вместе, если мы решим реорганизовать дерево модулей крейта. Поэтому мы использовали <code>super</code>, чтобы в будущем у нас было меньше мест для обновления кода, если этот код будет перемещён в другой модуль.</p>
+<h3 id="создание-публичных-структур-и-перечислений"><a class="header" href="#создание-публичных-структур-и-перечислений">Создание публичных структур и перечислений</a></h3>
+<p>Мы также можем использовать <code>pub</code> для обозначения структур и перечислений как публичных, но есть несколько дополнительных деталей использования <code>pub</code> со структурами и перечислениями. Если мы используем <code>pub</code> перед определением структуры, мы делаем структуру публичной, но поля структуры всё равно останутся приватными. Мы можем сделать каждое поле публичным или нет в каждом конкретном случае. В листинге 7-9 мы определили публичную структуру <code>back_of_house::Breakfast</code> с публичным полем <code>toast</code>, но приватным полем <code>seasonal_fruit</code>. Это моделирует ситуацию в ресторане, когда клиент может выбрать тип хлеба, который подаётся с блюдом, но шеф-повар решает, какие фрукты будут сопровождать блюдо, исходя из сезона и наличия. Доступные фрукты быстро меняются, поэтому клиенты не могут выбрать фрукты или даже увидеть, какие фрукты они получат.</p>
+<figure class="listing" id="listing-7-9">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground">mod back_of_house {
+    pub struct Breakfast {
+        pub toast: String,
+        seasonal_fruit: String,
+    }
+
+    impl Breakfast {
+        pub fn summer(toast: &amp;str) -&gt; Breakfast {
+            Breakfast {
+                toast: String::from(toast),
+                seasonal_fruit: String::from("peaches"),
+            }
+        }
+    }
+}
+
+pub fn eat_at_restaurant() {
+    // Заказываем завтрак летом с ржаным тостом.
+    let mut meal = back_of_house::Breakfast::summer("Rye");
+    // Меняем своё мнение о том, какой хлеб мы хотим.
+    meal.toast = String::from("Wheat");
+    println!("I'd like {} toast please", meal.toast);
+
+    // Следующая строка не скомпилируется, если мы её раскомментируем; нам не разрешено
+    // видеть или изменять сезонный фрукт, который идёт с блюдом.
+    // meal.seasonal_fruit = String::from("blueberries");
+}</code></pre>
+<figcaption><a href="#listing-7-9">Listing 7-9</a>: Структура с некоторыми публичными и некоторыми приватными полями</figcaption>
+</figure>
+<p>Поскольку поле <code>toast</code> в структуре <code>back_of_house::Breakfast</code> является публичным, в <code>eat_at_restaurant</code> мы можем записывать и читать поле <code>toast</code>, используя точечную нотацию. Обратите внимание, что мы не можем использовать поле <code>seasonal_fruit</code> в <code>eat_at_restaurant</code>, потому что <code>seasonal_fruit</code> является приватным. Попробуйте раскомментировать строку, изменяющую значение поля <code>seasonal_fruit</code>, чтобы увидеть, какую ошибку вы получите!</p>
+<p>Также обратите внимание, что поскольку <code>back_of_house::Breakfast</code> имеет приватное поле, структура должна предоставить публичную ассоциированную функцию, которая создаёт экземпляр <code>Breakfast</code> (мы назвали её <code>summer</code>). Если бы у <code>Breakfast</code> не было такой функции, мы не смогли бы создать экземпляр <code>Breakfast</code> в <code>eat_at_restaurant</code>, потому что не смогли бы установить значение приватного поля <code>seasonal_fruit</code> в <code>eat_at_restaurant</code>.</p>
+<p>В отличие от этого, если мы делаем перечисление публичным, все его варианты становятся публичными. Нам нужно только ключевое слово <code>pub</code> перед <code>enum</code>, как показано в листинге 7-10.</p>
+<figure class="listing" id="listing-7-10">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust noplayground">mod back_of_house {
+    pub enum Appetizer {
+        Soup,
+        Salad,
+    }
+}
+
+pub fn eat_at_restaurant() {
+    let order1 = back_of_house::Appetizer::Soup;
+    let order2 = back_of_house::Appetizer::Salad;
+}</code></pre>
+<figcaption><a href="#listing-7-10">Listing 7-10</a>: Обозначение перечисления как публичного делает все его варианты публичными</figcaption>
+</figure>
+<p>Поскольку мы сделали перечисление <code>Appetizer</code> публичным, мы можем использовать варианты <code>Soup</code> и <code>Salad</code> в <code>eat_at_restaurant</code>.</p>
+<p>Перечисления не очень полезны, если их варианты не являются публичными; было бы утомительно аннотировать все варианты перечислений <code>pub</code> в каждом случае, поэтому по умолчанию варианты перечислений являются публичными. Структуры часто полезны без публичных полей, поэтому поля структур следуют общему правилу: всё по умолчанию является приватным, если не аннотировано <code>pub</code>.</p>
+<p>Есть ещё одна ситуация с <code>pub</code>, которую мы не рассмотрели, и это последняя возможность нашей модульной системы: ключевое слово <code>use</code>. Мы сначала рассмотрим <code>use</code> само по себе, а затем покажем, как комбинировать <code>pub</code> и <code>use</code>.</p>
+<div class="quiz-placeholder" data-quiz-name="&quot;ch07-03-paths-sec2&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;`entry` использует путь `super::b::c::f`. `entry` находится внутри модуля `a`, поэтому `super` ссылается на родительский модуль `a`, который является корневым крейтом.&#92;nЗатем дочерний элемент `b` корня — это внешний модуль `b`, чей дочерний элемент `c` содержит функцию `f`, которая выводит `&#92;&quot;c2&#92;&quot;`.&#92;n&quot;,&quot;id&quot;:&quot;8ef2f170-71d9-4f17-a688-b99d8c8072a8&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:true,&quot;stdout&quot;:&quot;c2&quot;},&quot;prompt&quot;:{&quot;program&quot;:&quot;pub mod a {&#92;n  pub mod b {&#92;n    pub fn f() { println!(&#92;&quot;b1&#92;&quot;); }&#92;n    pub mod c {&#92;n      pub fn f() { println!(&#92;&quot;c1&#92;&quot;); }&#92;n    }&#92;n  }&#92;n  pub fn entry() { super::b::c::f(); }&#92;n}&#92;n&#92;npub mod b {&#92;n  pub fn f() { println!(&#92;&quot;b2&#92;&quot;); }&#92;n  pub mod c {&#92;n    pub fn f() { println!(&#92;&quot;c2&#92;&quot;); }&#92;n  }&#92;n}&#92;n&#92;nfn main() {&#92;n  crate::a::entry();&#92;n}&#92;n&quot;}},{&quot;context&quot;:&quot;Хотя структура `Point` и статический метод `origin` являются публичными, поле `i32` не помечено как pub. Поэтому прямой доступ к `p.0` вне&#92;nмодуля `point` не разрешён. Эта программа скомпилировалась бы, если бы строка 3 была изменена на `pub struct Point(pub i32, pub i32)`.&#92;n&quot;,&quot;id&quot;:&quot;153b12b3-4fbc-449c-99a6-7a2cd469df0f&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:12},&quot;prompt&quot;:{&quot;program&quot;:&quot;pub mod point {&#92;n  #[derive(Debug)]&#92;n  pub struct Point(i32, i32);&#92;n&#92;n  impl Point {&#92;n    pub fn origin() -&gt; Self { Point(0, 0) }&#92;n  }&#92;n}&#92;n&#92;nfn main() {&#92;n  let mut p = point::Point::origin();&#92;n  p.0 += 1;&#92;n  println!(&#92;&quot;{p:?}&#92;&quot;);&#92;n}&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch07-02-defining-modules-to-control-scope-and-privacy.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch07-04-bringing-paths-into-scope-with-the-use-keyword.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch07-02-defining-modules-to-control-scope-and-privacy.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch07-04-bringing-paths-into-scope-with-the-use-keyword.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+        <script src="js-extensions/packages/feedback/dist/index-acffa092.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

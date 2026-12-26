@@ -1,0 +1,577 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Подробный взгляд на трейты для Async - The Rust Programming Language</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="js-extensions/packages/feedback/dist/index-c9d186bd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-91bfe666.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-250c7d11.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Rust Programming Language</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/cognitive-engineering-lab/rust-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Old headings. Do not remove or links may break. -->
+<p><a id="digging-into-the-traits-for-async"></a></p>
+<h2 id="более-пристальный-взгляд-на-трейты-для-async"><a class="header" href="#более-пристальный-взгляд-на-трейты-для-async">Более пристальный взгляд на трейты для Async</a></h2>
+<p>На протяжении всей главы мы использовали трейты <code>Future</code>, <code>Stream</code> и <code>StreamExt</code> различными способами. До сих пор мы избегали углубляться в детали того, как они работают или как они сочетаются друг с другом, что в большинстве случаев нормально для вашей повседневной работы с Rust. Однако иногда вы будете сталкиваться с ситуациями, когда вам нужно понять немного больше деталей этих трейтов, наряду с типом <code>Pin</code> и трейтом <code>Unpin</code>. В этом разделе мы углубимся ровно настолько, чтобы помочь в таких сценариях, по-прежнему оставляя действительно глубокое погружение для другой документации.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="future"></a></p>
+<h3 id="трейт-future"><a class="header" href="#трейт-future">Трейт <code>Future</code></a></h3>
+<p>Давайте начнём с более пристального взгляда на то, как работает трейт <code>Future</code>. Вот как Rust определяет его:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::pin::Pin;
+use std::task::{Context, Poll};
+
+pub trait Future {
+    type Output;
+
+    fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
+}
+<span class="boring">}</span></code></pre>
+<p>Это определение трейта включает множество новых типов, а также некоторый синтаксис, который мы раньше не видели, поэтому давайте разберём определение по частям.</p>
+<p>Во-первых, ассоциированный тип <code>Output</code> трейта <code>Future</code> указывает, на что разрешается фьючерс. Это аналогично ассоциированному типу <code>Item</code> для трейта <code>Iterator</code>. Во-вторых, <code>Future</code> имеет метод <code>poll</code>, который принимает специальную ссылку <code>Pin</code> для своего параметра <code>self</code> и изменяемую ссылку на тип <code>Context</code> и возвращает <code>Poll&lt;Self::Output&gt;</code>. Мы поговорим о <code>Pin</code> и <code>Context</code> через минуту. А пока давайте сосредоточимся на том, что возвращает этот метод, — на типе <code>Poll</code>:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub enum Poll&lt;T&gt; {
+    Ready(T),
+    Pending,
+}
+<span class="boring">}</span></code></pre>
+<p>Тип <code>Poll</code> похож на <code>Option</code>. У него есть один вариант со значением, <code>Ready(T)</code>, и один без, <code>Pending</code>. Однако <code>Poll</code> означает нечто совсем другое, чем <code>Option</code>! Вариант <code>Pending</code> указывает, что фьючерсу ещё нужно работать, поэтому вызывающему коду нужно будет проверить снова позже. Вариант <code>Ready</code> указывает, что <code>Future</code> завершил свою работу и значение <code>T</code> доступно.</p>
+<blockquote>
+<p>Примечание: Редко требуется вызывать <code>poll</code> напрямую, но если вам это нужно, имейте в виду, что для большинства фьючерсов вызывающий код не должен вызывать <code>poll</code> снова после того, как фьючерс вернул <code>Ready</code>. Многие фьючерсы запаникуют, если их опросить снова после того, как они стали готовыми. Фьючерсы, которые безопасно опрашивать снова, будут явно указывать это в своей документации. Это похоже на поведение <code>Iterator::next</code>.</p>
+</blockquote>
+<p>Когда вы видите код, использующий <code>await</code>, Rust компилирует его под капотом в код, который вызывает <code>poll</code>. Если вы вернётесь к Листингу 17-4, где мы вывели заголовок страницы для одного URL после его разрешения, Rust компилирует его во что-то вроде (хотя и не точно) этого:</p>
+<pre><code class="language-rust ignore">match page_title(url).poll() {
+    Ready(page_title) =&gt; match page_title {
+        Some(title) =&gt; println!("The title for {url} was {title}"),
+        None =&gt; println!("{url} had no title"),
+    }
+    Pending =&gt; {
+        // Но что здесь написать?
+    }
+}</code></pre>
+<p>Что мы должны делать, когда фьючерс всё ещё <code>Pending</code>? Нам нужен способ пробовать снова, и снова, и снова, пока фьючерс наконец не будет готов. Другими словами, нам нужен цикл:</p>
+<pre><code class="language-rust ignore">let mut page_title_fut = page_title(url);
+loop {
+    match page_title_fut.poll() {
+        Ready(value) =&gt; match page_title {
+            Some(title) =&gt; println!("The title for {url} was {title}"),
+            None =&gt; println!("{url} had no title"),
+        }
+        Pending =&gt; {
+            // продолжить
+        }
+    }
+}</code></pre>
+<p>Если бы Rust компилировал это в точно такой код, то каждый <code>await</code> был бы блокирующим — прямо противоположно тому, к чему мы стремились! Вместо этого Rust гарантирует, что цикл может передать управление чему-то, что может приостановить работу над этим фьючерсом для выполнения других фьючерсов, а затем проверить этот снова позже. Как мы видели, это что-то является асинхронной средой выполнения, и эта работа по планированию и координации является одной из её основных задач.</p>
+<p>В разделе <a href="ch17-02-concurrency-with-async.html#%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85-%D0%BC%D0%B5%D0%B6%D0%B4%D1%83-%D0%B4%D0%B2%D1%83%D0%BC%D1%8F-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%D0%BC%D0%B8-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8-%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B9">«Отправка данных между двумя задачами с помощью передачи сообщений»</a> мы описали ожидание <code>rx.recv</code>. Вызов <code>recv</code> возвращает фьючерс, и ожидание фьючерса опрашивает его. Мы отметили, что среда выполнения приостановит фьючерс, пока он не будет готов с <code>Some(message)</code> или <code>None</code>, когда канал закроется. С нашим более глубоким пониманием трейта <code>Future</code> и, в частности, <code>Future::poll</code>, мы можем увидеть, как это работает. Среда выполнения знает, что фьючерс не готов, когда он возвращает <code>Poll::Pending</code>. И наоборот, среда выполнения знает, что фьючерс <em>готов</em>, и продвигает его, когда <code>poll</code> возвращает <code>Poll::Ready(Some(message))</code> или <code>Poll::Ready(None)</code>.</p>
+<p>Точные детали того, как среда выполнения делает это, выходят за рамки этой книги, но ключевым моментом является понимание базовой механики фьючерсов: среда выполнения <em>опрашивает (polls)</em> каждый фьючерс, за который она отвечает, отправляя фьючерс спать, когда он ещё не готов.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="pinning-and-the-pin-and-unpin-traits"></a>
+<a id="the-pin-and-unpin-traits"></a></p>
+<h3 id="тип-pin-и-трейт-unpin"><a class="header" href="#тип-pin-и-трейт-unpin">Тип <code>Pin</code> и трейт <code>Unpin</code></a></h3>
+<p>Вернёмся к Листингу 17-13, где мы использовали макрос <code>trpl::join!</code> для ожидания трёх фьючерсов. Однако часто бывает, что у нас есть коллекция, такая как вектор, содержащий некоторое количество фьючерсов, которые не будут известны до времени выполнения. Давайте изменим Листинг 17-13 на код в Листинге 17-23, который помещает три фьючерса в вектор и вызывает функцию <code>trpl::join_all</code>, который пока не скомпилируется.</p>
+<figure class="listing" id="listing-17-23">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // требуется для теста mdbook
+</span><span class="boring">
+</span><span class="boring">use std::time::Duration;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    trpl::block_on(async {
+</span><span class="boring">        let (tx, mut rx) = trpl::channel();
+</span><span class="boring">
+</span><span class="boring">        let tx1 = tx.clone();
+</span><span class="boring">        let tx1_fut = async move {
+</span><span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("hi"),
+</span><span class="boring">                String::from("from"),
+</span><span class="boring">                String::from("the"),
+</span><span class="boring">                String::from("future"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx1.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span><span class="boring">        };
+</span><span class="boring">
+</span><span class="boring">        let rx_fut = async {
+</span><span class="boring">            while let Some(value) = rx.recv().await {
+</span><span class="boring">                println!("received '{value}'");
+</span><span class="boring">            }
+</span><span class="boring">        };
+</span><span class="boring">
+</span>        let tx_fut = async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("more"),
+</span><span class="boring">                String::from("messages"),
+</span><span class="boring">                String::from("for"),
+</span><span class="boring">                String::from("you"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        };
+
+        let futures: Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt; =
+            vec![Box::new(tx1_fut), Box::new(rx_fut), Box::new(tx_fut)];
+
+        trpl::join_all(futures).await;
+<span class="boring">    });
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-17-23">Listing 17-23</a>: Ожидание фьючерсов в коллекции</figcaption>
+</figure>
+<p>Мы помещаем каждый фьючерс в <code>Box</code>, чтобы сделать их <em>объектами-трейтами</em>, как мы делали в разделе «Возврат ошибок из <code>run</code>» в Главе 12. (Мы подробно рассмотрим объекты-трейты в Главе 18.) Использование объектов-трейтов позволяет нам обрабатывать каждый из анонимных фьючерсов, созданных этими типами, как один и тот же тип, потому что все они реализуют трейт <code>Future</code>.</p>
+<p>Это может быть удивительно. В конце концов, ни один из async-блоков ничего не возвращает, поэтому каждый из них создаёт <code>Future&lt;Output = ()&gt;</code>. Однако помните, что <code>Future</code> — это трейт, и компилятор создаёт уникальное перечисление для каждого async-блока, даже если они имеют идентичные типы вывода. Так же, как вы не можете поместить две разные структуры, написанные вручную, в <code>Vec</code>, вы не можете смешивать созданные компилятором перечисления.</p>
+<p>Затем мы передаём коллекцию фьючерсов функции <code>trpl::join_all</code> и ожидаем результат. Однако это не компилируется; вот соответствующая часть сообщений об ошибках.</p>
+<!-- manual-regeneration
+cd listings/ch17-async-await/listing-17-23
+cargo build
+copy *only* the final `error` block from the errors
+-->
+<pre><code class="language-text">error[E0277]: `dyn Future&lt;Output = ()&gt;` cannot be unpinned
+  --&gt; src/main.rs:48:33
+   |
+48 |         trpl::join_all(futures).await;
+   |                                 ^^^^^ the trait `Unpin` is not implemented for `dyn Future&lt;Output = ()&gt;`
+   |
+   = note: consider using the `pin!` macro
+           consider using `Box::pin` if you need to access the pinned value outside of the current scope
+   = note: required for `Box&lt;dyn Future&lt;Output = ()&gt;&gt;` to implement `Future`
+note: required by a bound in `futures_util::future::join_all::JoinAll`
+  --&gt; file:///home/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.30/src/future/join_all.rs:29:8
+   |
+27 | pub struct JoinAll&lt;F&gt;
+   |            ------- required by a bound in this struct
+28 | where
+29 |     F: Future,
+   |        ^^^^^^ required by this bound in `JoinAll`
+</code></pre>
+<p>Примечание в этом сообщении об ошибке говорит нам, что мы должны использовать макрос <code>pin!</code>, чтобы <em>закрепить (pin)</em> значения, что означает помещение их внутрь типа <code>Pin</code>, который гарантирует, что значения не будут перемещены в памяти. Сообщение об ошибке говорит, что закрепление требуется, потому что <code>dyn Future&lt;Output = ()&gt;</code> должен реализовать трейт <code>Unpin</code>, а в настоящее время он этого не делает.</p>
+<p>Функция <code>trpl::join_all</code> возвращает структуру с именем <code>JoinAll</code>. Эта структура является обобщённой по типу <code>F</code>, который ограничен реализацией трейта <code>Future</code>. Прямое ожидание фьючерса с помощью <code>await</code> неявно закрепляет фьючерс. Вот почему нам не нужно использовать <code>pin!</code> везде, где мы хотим ожидать фьючерсы.</p>
+<p>Однако мы не ожидаем фьючерс напрямую. Вместо этого мы создаём новый фьючерс, <code>JoinAll</code>, передавая коллекцию фьючерсов функции <code>join_all</code>. Сигнатура <code>join_all</code> требует, чтобы типы элементов в коллекции реализовывали трейт <code>Future</code>, и <code>Box&lt;T&gt;</code> реализует <code>Future</code> только в том случае, если <code>T</code>, который он обёртывает, является фьючерсом, реализующим трейт <code>Unpin</code>.</p>
+<p>Это много для восприятия! Чтобы действительно понять это, давайте углубимся немного дальше в то, как на самом деле работает трейт <code>Future</code>, в частности в отношении закрепления. Взгляните ещё раз на определение трейта <code>Future</code>:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::pin::Pin;
+use std::task::{Context, Poll};
+
+pub trait Future {
+    type Output;
+
+    // Обязательный метод
+    fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
+}
+<span class="boring">}</span></code></pre>
+<p>Параметр <code>cx</code> и его тип <code>Context</code> являются ключом к тому, как среда выполнения узнаёт, когда проверять любой данный фьючерс, оставаясь при этом ленивой. Опять же, детали того, как это работает, выходят за рамки этой главы, и вам обычно нужно думать об этом только при написании пользовательской реализации <code>Future</code>. Мы сосредоточимся на типе для <code>self</code>, так как это первый раз, когда мы видим метод, где <code>self</code> имеет аннотацию типа. Аннотация типа для <code>self</code> работает как аннотации типов для других параметров функции, но с двумя ключевыми отличиями:</p>
+<ul>
+<li>Она сообщает Rust, какого типа <code>self</code> должен быть, чтобы метод мог быть вызван.</li>
+<li>Это не может быть любой тип. Он ограничен типом, на котором реализован метод, ссылкой или умным указателем на этот тип, или <code>Pin</code>, обёртывающим ссылку на этот тип.</li>
+</ul>
+<p>Мы увидим больше об этом синтаксисе в <a href="ch18-00-oop.html">Главе 18</a>. А пока достаточно знать, что если мы хотим опросить фьючерс, чтобы проверить, является ли он <code>Pending</code> или <code>Ready(Output)</code>, нам нужна закреплённая (<code>Pin</code>) изменяемая ссылка на тип.</p>
+<p><code>Pin</code> — это обёртка для типов, похожих на указатели, таких как <code>&amp;</code>, <code>&amp;mut</code>, <code>Box</code> и <code>Rc</code>. (Технически <code>Pin</code> работает с типами, реализующими трейты <code>Deref</code> или <code>DerefMut</code>, но это эффективно эквивалентно работе только со ссылками и умными указателями.) <code>Pin</code> сам по себе не является указателем и не имеет собственного поведения, как <code>Rc</code> и <code>Arc</code> с подсчётом ссылок; это чисто инструмент, который компилятор может использовать для применения ограничений к использованию указателей.</p>
+<p>Напоминание, что <code>await</code> реализован через вызовы <code>poll</code>, начинает объяснять сообщение об ошибке, которое мы видели ранее, но оно было в терминах <code>Unpin</code>, а не <code>Pin</code>. Так как именно <code>Pin</code> связан с <code>Unpin</code> и почему <code>Future</code> требует, чтобы <code>self</code> был в типе <code>Pin</code> для вызова <code>poll</code>?</p>
+<p>Помните из начала этой главы, что серия точек ожидания в фьючерсе компилируется в конечный автомат, и компилятор гарантирует, что этот конечный автомат соблюдает все обычные правила Rust в отношении безопасности, включая заимствование и владение. Чтобы это работало, Rust смотрит, какие данные необходимы между одной точкой ожидания и следующей точкой ожидания или концом async-блока. Затем он создаёт соответствующий вариант в скомпилированном конечном автомате. Каждый вариант получает доступ, необходимый ему к данным, которые будут использоваться в этом разделе исходного кода, либо путём взятия владения этими данными, либо путём получения изменяемой или неизменяемой ссылки на них.</p>
+<p>Пока всё хорошо: если мы что-то неправильно поняли в отношении владения или ссылок в данном async-блоке, borrow checker сообщит нам. Когда мы хотим перемещать фьючерс, соответствующий этому блоку — например, перемещая его в <code>Vec</code> для передачи в <code>join_all</code> — всё становится сложнее.</p>
+<p>Когда мы перемещаем фьючерс — будь то помещая его в структуру данных для использования в качестве итератора с <code>join_all</code> или возвращая его из функции — это фактически означает перемещение конечного автомата, который Rust создаёт для нас. И в отличие от большинства других типов в Rust, фьючерсы, которые Rust создаёт для async-блоков, могут содержать ссылки на самих себя в полях любого данного варианта, как показано в упрощённой иллюстрации на Рисунке 17-4.</p>
+<figure>
+<img alt="Таблица с одним столбцом и тремя строками, представляющая фьючерс fut1, который имеет значения данных 0 и 1 в первых двух строках и стрелку, указывающую из третьей строки обратно на вторую строку, представляющую внутреннюю ссылку внутри фьючерса." src="img/trpl17-04.svg" class="center" />
+<figcaption>Рисунок 17-4: Самоссылающийся тип данных</figcaption>
+</figure>
+<p>Однако по умолчанию любой объект, имеющий ссылку на самого себя, небезопасно перемещать, потому что ссылки всегда указывают на фактический адрес памяти того, на что они ссылаются (см. Рисунок 17-5). Если вы перемещаете саму структуру данных, эти внутренние ссылки будут указывать на старое местоположение. Однако это местоположение в памяти теперь недействительно. Во-первых, его значение не будет обновляться при внесении изменений в структуру данных. Во-вторых — что более важно — компьютер теперь может использовать эту память для других целей! Вы можете в конечном итоге читать совершенно не связанные данные позже.</p>
+<figure>
+<img alt="Две таблицы, изображающие два фьючерса, fut1 и fut2, каждая из которых имеет один столбец и три строки, представляющие результат перемещения фьючерса из fut1 в fut2. Первая, fut1, выделена серым, с вопросительным знаком в каждом индексе, представляющим неизвестную память. Вторая, fut2, имеет 0 и 1 в первой и второй строках и стрелку, указывающую из её третьей строки обратно на вторую строку fut1, представляющую указатель, который ссылается на старое местоположение в памяти фьючерса до его перемещения." src="img/trpl17-05.svg" class="center" />
+<figcaption>Рисунок 17-5: Небезопасный результат перемещения самоссылающегося типа данных</figcaption>
+</figure>
+<p>Теоретически компилятор Rust мог бы попытаться обновить каждую ссылку на объект всякий раз, когда он перемещается, но это может добавить много накладных расходов на производительность, особенно если нужно обновить целую сеть ссылок. Если бы мы могли вместо этого гарантировать, что соответствующая структура данных <em>не перемещается в памяти</em>, нам не пришлось бы обновлять никакие ссылки. Именно для этого и нужен borrow checker Rust: в безопасном коде он предотвращает перемещение любого элемента с активной ссылкой на него.</p>
+<p><code>Pin</code> основывается на этом, чтобы дать нам именно ту гарантию, которая нам нужна. Когда мы <em>закрепляем (pin)</em> значение, обёртывая указатель на это значение в <code>Pin</code>, оно больше не может перемещаться. Таким образом, если у вас есть <code>Pin&lt;Box&lt;SomeType&gt;&gt;</code>, вы на самом деле закрепляете значение <code>SomeType</code>, а <em>не</em> указатель <code>Box</code>. Рисунок 17-6 иллюстрирует этот процесс.</p>
+<figure>
+<img alt="Три рамки, расположенные рядом. Первая помечена как «Pin», вторая — «b1», а третья — «pinned». Внутри «pinned» находится таблица с меткой «fut» и одним столбцом; она представляет фьючерс с ячейками для каждой части структуры данных. Её первая ячейка имеет значение «0», из второй ячейки выходит стрелка, указывающая на четвёртую и последнюю ячейку, в которой находится значение «1», а третья ячейка имеет пунктирные линии и многоточие, указывающие на то, что могут быть другие части структуры данных. Вместе таблица «fut» представляет самоссылающийся фьючерс. Стрелка выходит из рамки с меткой «Pin», проходит через рамку с меткой «b1» и заканчивается внутри рамки «pinned» в таблице «fut»." src="img/trpl17-06.svg" class="center" />
+<figcaption>Рисунок 17-6: Закрепление `Box`, указывающего на самоссылающийся тип фьючерса</figcaption>
+</figure>
+<p>Фактически, указатель <code>Box</code> может свободно перемещаться. Помните: мы заботимся о том, чтобы данные, на которые в конечном счёте ссылаются, оставались на месте. Если указатель перемещается, <em>но данные, на которые он указывает</em>, находятся в том же месте, как на Рисунке 17-7, нет потенциальной проблемы. (В качестве самостоятельного упражнения посмотрите документацию типов, а также модуля <code>std::pin</code> и попробуйте понять, как бы вы сделали это с <code>Pin</code>, обёртывающим <code>Box</code>.) Ключевым моментом является то, что сам самоссылающийся тип не может перемещаться, потому что он всё ещё закреплён.</p>
+<figure>
+<img alt="Четыре рамки, расположенные в трёх грубых колонках, идентичные предыдущей диаграмме с изменением во второй колонке. Теперь во второй колонке две рамки, помеченные «b1» и «b2», «b1» выделена серым, и стрелка от «Pin» проходит через «b2» вместо «b1», указывая на то, что указатель переместился из «b1» в «b2», но данные в «pinned» не переместились." src="img/trpl17-07.svg" class="center" />
+<figcaption>Рисунок 17-7: Перемещение `Box`, указывающего на самоссылающийся тип фьючерса</figcaption>
+</figure>
+<p>Однако большинство типов совершенно безопасно перемещать, даже если они находятся за указателем <code>Pin</code>. Нам нужно думать о закреплении только тогда, когда элементы имеют внутренние ссылки. Примитивные значения, такие как числа и логические значения, безопасны, потому что они, очевидно, не имеют внутренних ссылок. Большинство типов, с которыми вы обычно работаете в Rust, тоже не имеют. Вы можете перемещать <code>Vec</code>, например, не беспокоясь. Учитывая то, что мы видели до сих пор, если у вас есть <code>Pin&lt;Vec&lt;String&gt;&gt;</code>, вам придётся делать всё через безопасные, но ограничительные API, предоставляемые <code>Pin</code>, даже если <code>Vec&lt;String&gt;</code> всегда безопасно перемещать, если нет других ссылок на него. Нам нужен способ сообщить компилятору, что в таких случаях перемещать элементы можно — и здесь в игру вступает <code>Unpin</code>.</p>
+<p><code>Unpin</code> — это маркерный трейт, похожий на трейты <code>Send</code> и <code>Sync</code>, которые мы видели в Главе 16, и, таким образом, не имеет собственной функциональности. Маркерные трейты существуют только для того, чтобы сообщить компилятору, что безопасно использовать тип, реализующий данный трейт, в определённом контексте. <code>Unpin</code> сообщает компилятору, что данный тип <em>не</em> должен поддерживать какие-либо гарантии относительно того, можно ли безопасно перемещать соответствующее значение.</p>
+<!--
+  The inline `<code>` in the next block is to allow the inline `<em>` inside it,
+  matching what NoStarch does style-wise, and emphasizing within the text here
+  that it is something distinct from a normal type.
+-->
+<p>Как и в случае с <code>Send</code> и <code>Sync</code>, компилятор автоматически реализует <code>Unpin</code> для всех типов, где он может доказать, что это безопасно. Особый случай, снова аналогичный <code>Send</code> и <code>Sync</code>, — это когда <code>Unpin</code> <em>не</em> реализован для типа. Обозначение для этого — <code>impl !Unpin for <em>SomeType</em></code>, где <code><em>SomeType</em></code> — это имя типа, который <em>должен</em> поддерживать эти гарантии для безопасности всякий раз, когда указатель на этот тип используется в <code>Pin</code>.</p>
+<p>Другими словами, есть две вещи, которые нужно помнить об отношениях между <code>Pin</code> и <code>Unpin</code>. Во-первых, <code>Unpin</code> — это «нормальный» случай, а <code>!Unpin</code> — особый случай. Во-вторых, реализует ли тип <code>Unpin</code> или <code>!Unpin</code>, имеет значение <em>только</em> тогда, когда вы используете закреплённый указатель на этот тип, например <code>Pin&lt;&amp;mut <em>SomeType</em>&gt;</code>.</p>
+<p>Чтобы сделать это конкретным, подумайте о <code>String</code>: у него есть длина и символы Unicode, из которых он состоит. Мы можем обернуть <code>String</code> в <code>Pin</code>, как показано на Рисунке 17-8. Однако <code>String</code> автоматически реализует <code>Unpin</code>, как и большинство других типов в Rust.</p>
+<figure>
+<img alt="Рамка с надписью «Pin» слева, от которой идёт стрелка к рамке с надписью «String» справа. Рамка «String» содержит данные 5usize, представляющие длину строки, и буквы «h», «e», «l», «l» и «o», представляющие символы строки «hello», хранящиеся в этом экземпляре String. Пунктирный прямоугольник окружает рамку «String» и её метку, но не рамку «Pin»." src="img/trpl17-08.svg" class="center" />
+<figcaption>Рисунок 17-8: Закрепление `String`; пунктирная линия указывает, что `String` реализует трейт `Unpin` и, следовательно, не закреплена</figcaption>
+</figure>
+<p>В результате мы можем делать то, что было бы незаконно, если бы <code>String</code> реализовывал <code>!Unpin</code>, например, заменять одну строку другой в том же самом месте в памяти, как на Рисунке 17-9. Это не нарушает контракт <code>Pin</code>, потому что <code>String</code> не имеет внутренних ссылок, которые делают его перемещение небезопасным. Именно поэтому он реализует <code>Unpin</code>, а не <code>!Unpin</code>.</p>
+<figure>
+<img alt="Те же данные строки «hello» из предыдущего примера, теперь помеченные как «s1» и выделенные серым. Рамка «Pin» из предыдущего примера теперь указывает на другой экземпляр String, помеченный как «s2», который действителен, имеет длину 7usize и содержит символы строки «goodbye». s2 окружён пунктирным прямоугольником, потому что он также реализует трейт Unpin." src="img/trpl17-09.svg" class="center" />
+<figcaption>Рисунок 17-9: Замена `String` на полностью другую `String` в памяти</figcaption>
+</figure>
+<p>Теперь мы знаем достаточно, чтобы понять ошибки, о которых сообщалось для вызова <code>join_all</code> из Листинга 17-23. Изначально мы пытались переместить фьючерсы, созданные async-блоками, в <code>Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt;</code>, но, как мы видели, эти фьючерсы могут иметь внутренние ссылки, поэтому они не автоматически реализуют <code>Unpin</code>. Как только мы их закрепим, мы можем передать полученный тип <code>Pin</code> в <code>Vec</code>, будучи уверенными, что базовые данные в фьючерсах <em>не</em> будут перемещены. Листинг 17-24 показывает, как исправить код, вызвав макрос <code>pin!</code> там, где определены каждый из трёх фьючерсов, и скорректировав тип объекта-трейта.</p>
+<figure class="listing" id="listing-17-24">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // требуется для теста mdbook
+</span><span class="boring">
+</span>use std::pin::{Pin, pin};
+
+// --snip--
+
+<span class="boring">use std::time::Duration;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    trpl::block_on(async {
+</span><span class="boring">        let (tx, mut rx) = trpl::channel();
+</span><span class="boring">
+</span><span class="boring">        let tx1 = tx.clone();
+</span>        let tx1_fut = pin!(async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("hi"),
+</span><span class="boring">                String::from("from"),
+</span><span class="boring">                String::from("the"),
+</span><span class="boring">                String::from("future"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx1.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        });
+
+        let rx_fut = pin!(async {
+            // --snip--
+<span class="boring">            while let Some(value) = rx.recv().await {
+</span><span class="boring">                println!("received '{value}'");
+</span><span class="boring">            }
+</span>        });
+
+        let tx_fut = pin!(async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("more"),
+</span><span class="boring">                String::from("messages"),
+</span><span class="boring">                String::from("for"),
+</span><span class="boring">                String::from("you"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        });
+
+        let futures: Vec&lt;Pin&lt;&amp;mut dyn Future&lt;Output = ()&gt;&gt;&gt; =
+            vec![tx1_fut, rx_fut, tx_fut];
+<span class="boring">
+</span><span class="boring">        trpl::join_all(futures).await;
+</span><span class="boring">    });
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-17-24">Listing 17-24</a>: Закрепление фьючерсов для возможности перемещения их в вектор</figcaption>
+</figure>
+<p>Теперь этот пример компилируется и работает, и мы можем добавлять или удалять фьючерсы из вектора во время выполнения и объединять их все.</p>
+<p><code>Pin</code> и <code>Unpin</code> в основном важны для создания низкоуровневых библиотек или при создании самой среды выполнения, а не для повседневного кода на Rust. Однако, когда вы видите эти трейты в сообщениях об ошибках, теперь у вас будет лучшее представление о том, как исправить ваш код!</p>
+<blockquote>
+<p>Примечание: Эта комбинация <code>Pin</code> и <code>Unpin</code> позволяет безопасно реализовать целый класс сложных типов в Rust, которые в противном случае оказались бы сложными, потому что они самоссылающиеся. Типы, требующие <code>Pin</code>, сегодня чаще всего встречаются в асинхронном Rust, но время от времени вы можете увидеть их и в других контекстах.</p>
+<p>Конкретные детали того, как работают <code>Pin</code> и <code>Unpin</code>, и правила, которые они должны соблюдать, подробно рассматриваются в документации API для <code>std::pin</code>, так что если вы заинтересованы в изучении большего, это отличное место для начала.</p>
+<p>Если вы хотите понять, как всё работает под капотом ещё более детально, смотрите Главы <a href="https://rust-lang.github.io/async-book/02_execution/01_chapter.html">2</a> и <a href="https://rust-lang.github.io/async-book/04_pinning/01_chapter.html">4</a> книги <a href="https://rust-lang.github.io/async-book/"><em>Asynchronous Programming in Rust</em></a>.</p>
+</blockquote>
+<h3 id="трейт-stream"><a class="header" href="#трейт-stream">Трейт <code>Stream</code></a></h3>
+<p>Теперь, когда у вас есть более глубокое понимание трейтов <code>Future</code>, <code>Pin</code> и <code>Unpin</code>, мы можем обратить наше внимание на трейт <code>Stream</code>. Как вы узнали ранее в этой главе, потоки похожи на асинхронные итераторы. Однако, в отличие от <code>Iterator</code> и <code>Future</code>, <code>Stream</code> не имеет определения в стандартной библиотеке на момент написания, но существует <em>очень</em> распространённое определение из крейта <code>futures</code>, используемое по всей экосистеме.</p>
+<p>Давайте рассмотрим определения трейтов <code>Iterator</code> и <code>Future</code>, прежде чем смотреть, как трейт <code>Stream</code> может объединять их. От <code>Iterator</code> у нас есть идея последовательности: его метод <code>next</code> предоставляет <code>Option&lt;Self::Item&gt;</code>. От <code>Future</code> у нас есть идея готовности во времени: его метод <code>poll</code> предоставляет <code>Poll&lt;Self::Output&gt;</code>. Чтобы представить последовательность элементов, которые становятся готовыми с течением времени, мы определяем трейт <code>Stream</code>, который объединяет эти функции вместе:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::pin::Pin;
+use std::task::{Context, Poll};
+
+trait Stream {
+    type Item;
+
+    fn poll_next(
+        self: Pin&lt;&amp;mut Self&gt;,
+        cx: &amp;mut Context&lt;'_&gt;
+    ) -&gt; Poll&lt;Option&lt;Self::Item&gt;&gt;;
+}
+<span class="boring">}</span></code></pre>
+<p>Трейт <code>Stream</code> определяет ассоциированный тип <code>Item</code> для типа элементов, производимых потоком. Это похоже на <code>Iterator</code>, где может быть от нуля до многих элементов, и в отличие от <code>Future</code>, где всегда есть один <code>Output</code>, даже если это единичный тип <code>()</code>.</p>
+<p><code>Stream</code> также определяет метод для получения этих элементов. Мы называем его <code>poll_next</code>, чтобы прояснить, что он опрашивает так же, как <code>Future::poll</code>, и создаёт последовательность элементов так же, как <code>Iterator::next</code>. Его тип возврата объединяет <code>Poll</code> с <code>Option</code>. Внешний тип — <code>Poll</code>, потому что его нужно проверять на готовность, как и фьючерс. Внутренний тип — <code>Option</code>, потому что ему нужно сигнализировать, есть ли ещё сообщения, как и итератору.</p>
+<p>Что-то очень похожее на это определение, вероятно, в конечном итоге станет частью стандартной библиотеки Rust. Тем временем это часть инструментария большинства сред выполнения, так что вы можете полагаться на это, и всё, что мы рассмотрим дальше, в целом применимо!</p>
+<p>Однако в примерах, которые мы видели в разделе <a href="ch17-04-streams.html">«Потоки: фьючерсы в последовательности»</a>, мы не использовали <code>poll_next</code> <em>или</em> <code>Stream</code>, а использовали <code>next</code> и <code>StreamExt</code>. Мы <em>могли</em> бы работать напрямую с API <code>poll_next</code>, написав вручную собственные конечные автоматы <code>Stream</code>, как мы <em>могли</em> бы работать с фьючерсами напрямую через их метод <code>poll</code>. Однако использование <code>await</code> гораздо удобнее, и трейт <code>StreamExt</code> предоставляет метод <code>next</code>, чтобы мы могли делать именно это:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">use std::pin::Pin;
+</span><span class="boring">use std::task::{Context, Poll};
+</span><span class="boring">
+</span><span class="boring">trait Stream {
+</span><span class="boring">    type Item;
+</span><span class="boring">    fn poll_next(
+</span><span class="boring">        self: Pin&lt;&amp;mut Self&gt;,
+</span><span class="boring">        cx: &amp;mut Context&lt;'_&gt;,
+</span><span class="boring">    ) -&gt; Poll&lt;Option&lt;Self::Item&gt;&gt;;
+</span><span class="boring">}
+</span><span class="boring">
+</span>trait StreamExt: Stream {
+    async fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;
+    where
+        Self: Unpin;
+
+    // другие методы...
+}
+<span class="boring">}</span></code></pre>
+<!--
+TODO: update this if/when tokio/etc. update their MSRV and switch to using async functions
+in traits, since the lack thereof is the reason they do not yet have this.
+-->
+<blockquote>
+<p>Примечание: Фактическое определение, которое мы использовали ранее в главе, выглядит немного иначе, чем это, потому что оно поддерживает версии Rust, которые ещё не поддерживают использование асинхронных функций в трейтах. В результате это выглядит так:</p>
+<pre><code class="language-rust ignore">fn next(&amp;mut self) -&gt; Next&lt;'_, Self&gt; where Self: Unpin;</code></pre>
+<p>Тип <code>Next</code> — это <code>struct</code>, реализующая <code>Future</code> и позволяющая нам именовать время жизни ссылки на <code>self</code> с помощью <code>Next&lt;'_, Self&gt;</code>, чтобы <code>await</code> мог работать с этим методом.</p>
+</blockquote>
+<p>Трейт <code>StreamExt</code> также является домом для всех интересных методов, доступных для использования с потоками. <code>StreamExt</code> автоматически реализуется для каждого типа, реализующего <code>Stream</code>, но эти трейты определены отдельно, чтобы позволить сообществу развивать удобные API, не затрагивая фундаментальный трейт.</p>
+<p>В версии <code>StreamExt</code>, используемой в крейте <code>trpl</code>, трейт не только определяет метод <code>next</code>, но и предоставляет реализацию <code>next</code> по умолчанию, которая правильно обрабатывает детали вызова <code>Stream::poll_next</code>. Это означает, что даже когда вам нужно написать свой собственный тип потоковых данных, вам <em>нужно</em> реализовать только <code>Stream</code>, и тогда любой, кто использует ваш тип данных, сможет автоматически использовать <code>StreamExt</code> и его методы с ним.</p>
+<p>Это всё, что мы собираемся рассмотреть в отношении низкоуровневых деталей этих трейтов. В завершение давайте подумаем о том, как фьючерсы (включая потоки), задачи и потоки работают вместе!</p>
+<div class="quiz-placeholder" data-quiz-name="&quot;async-05-traits-for-async&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;Rust использует модель на основе опроса для выполнения futures. Точка ожидания дешугарируется в цикл, который многократно вызывает `.poll()`,&#92;nи передаёт управление асинхронной среде выполнения после каждого неудачного опроса, чтобы позволить другому асинхронному коду выполняться. Среда выполнения может позже&#92;n«разбудить» код `f.await` для повторного опроса `f`.&#92;n&quot;,&quot;id&quot;:&quot;c4d90f3c-7286-4272-921c-241b266e9f91&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Вызывает `f.poll()` в цикле, выходя, если `f` готов, или возвращая управление асинхронной среде выполнения, если `f` не готов&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Вызывает `f.poll()` один раз, блокируясь на месте, пока `f` не будет готов&quot;,&quot;Вызывает `f.poll()` в цикле, выходя, если `f` готов, или немедленно опрашивая снова, если `f` не готов&quot;,&quot;Вызывает `f.push(...)` один раз, выполняя обратный вызов, содержащий оставшийся код после `f.await`, когда `f` будет готов&quot;],&quot;prompt&quot;:&quot;Дан future `f`, что из следующего лучше всего описывает, как работает `f.await`?&quot;}},{&quot;context&quot;:&quot;Основная проблема, решаемая закреплением — это само-ссылка, или future, который содержит указатель на самого себя.&#92;nЭто происходит, когда асинхронный блок содержит локальную переменную, которая ссылается на другую локальную переменную в future.&#92;nЗдесь это было бы `y = &amp;x`.&#92;n&quot;,&quot;id&quot;:&quot;bc8b4acb-d111-4fec-b89a-e5d1bc77c8f2&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;```rust&#92;nasync fn example(x: i32) -&gt; i32 {&#92;n    let y = &amp;x;&#92;n    sleep(Duration::from_secs(1)).await;&#92;n    *y&#92;n}&#92;n```&#92;n&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;```rust&#92;nasync fn example(x: &amp;i32) -&gt; i32 {&#92;n    sleep(Duration::from_secs(1)).await;&#92;n    *y&#92;n}&#92;n```&#92;n&quot;,&quot;```rust&#92;nasync fn example(x: Vec&lt;i32&gt;) -&gt; i32 {&#92;n    sleep(Duration::from_secs(1)).await;&#92;n    x[0]&#92;n}&#92;n```&#92;n&quot;,&quot;```rust&#92;nasync fn example() -&gt; i32 {&#92;n    let x = 0;&#92;n    sleep(Duration::from_secs(1)).await;&#92;n    x&#92;n}&#92;n```&#92;n&quot;],&quot;prompt&quot;:&quot;Представьте, что Rust не требовал, чтобы futures были закреплены (pinned) для опроса.&#92;nКакая из следующих асинхронных функций потенциально могла бы вызвать неопределённое поведение, если не закреплена?&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch17-04-streams.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch17-06-futures-tasks-threads.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch17-04-streams.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch17-06-futures-tasks-threads.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+        <script src="js-extensions/packages/feedback/dist/index-acffa092.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

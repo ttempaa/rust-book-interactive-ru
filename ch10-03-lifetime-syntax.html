@@ -1,0 +1,967 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Проверка ссылок с помощью времени жизни - The Rust Programming Language</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="js-extensions/packages/feedback/dist/index-c9d186bd.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-91bfe666.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-250c7d11.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Rust Programming Language</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/cognitive-engineering-lab/rust-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h2 id="проверка-ссылок-с-помощью-времён-жизни"><a class="header" href="#проверка-ссылок-с-помощью-времён-жизни">Проверка ссылок с помощью времён жизни</a></h2>
+<p>Времена жизни — это ещё один вид обобщений, которые мы уже использовали. Вместо
+того чтобы гарантировать, что тип имеет нужное нам поведение, времена жизни гарантируют,
+что ссылки действительны так долго, как нам нужно.</p>
+<p>Одна деталь, которую мы не обсуждали в разделе <a href="ch04-02-references-and-borrowing.html#%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8-%D0%B8-%D0%B7%D0%B0%D0%B8%D0%BC%D1%81%D1%82%D0%B2%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5">“Ссылки и
+заимствование”</a><!-- ignore --> Главы 4, заключается в том,
+что каждая ссылка в Rust имеет время жизни — область видимости, в течение которой
+эта ссылка действительна. Большую часть времени времена жизни неявны и выводятся,
+так же как большую часть времени выводятся типы. Нам нужно аннотировать
+типы только тогда, когда возможно несколько типов. Аналогичным образом мы должны
+аннотировать времена жизни, когда времена жизни ссылок могут быть связаны несколькими
+различными способами. Rust требует, чтобы мы аннотировали отношения, используя обобщённые
+параметры времени жизни, чтобы гарантировать, что фактические ссылки, используемые во время выполнения, будут
+определённо действительны.</p>
+<p>Аннотирование времён жизни — это даже не концепция, которая есть в большинстве других языков
+программирования, так что это будет казаться незнакомым. Хотя мы не будем рассматривать времена жизни во
+всей их полноте в этой главе, мы обсудим распространённые способы, которыми вы можете столкнуться
+с синтаксисом времени жизни, чтобы вы могли освоиться с этой концепцией.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="preventing-dangling-references-with-lifetimes"></a></p>
+<h3 id="повисшие-ссылки"><a class="header" href="#повисшие-ссылки">Повисшие ссылки</a></h3>
+<p>Основная цель времён жизни — предотвратить появление повисших ссылок, которые, если бы
+им было разрешено существовать, заставляли бы программу ссылаться на данные, отличные от тех,
+на которые она должна ссылаться. Рассмотрим программу в Листинге 10-16, которая
+имеет внешнюю область видимости и внутреннюю область видимости.</p>
+<!-- TODO(aquascope): support for nested scopes -->
+<figure class="listing" id="listing-10-16">
+<pre><code class="language-rust ignore does_not_compile">fn main() {
+    let r;
+
+    {
+        let x = 5;
+        r = &amp;x;
+    }
+
+    println!("r: {}", r);
+}</code></pre>
+<figcaption><a href="#listing-10-16">Listing 10-16</a>: Попытка использовать ссылку, значение которой вышло из области видимости</figcaption>
+</figure>
+<blockquote>
+<p>Примечание: Примеры в Листингах 10-16, 10-17 и 10-23 объявляют переменные
+без присвоения им начального значения, поэтому имя переменной существует во внешней
+области видимости. На первый взгляд это может показаться противоречащим отсутствию в Rust
+нулевых значений. Однако, если мы попытаемся использовать переменную перед присвоением ей значения,
+мы получим ошибку времени компиляции, что показывает, что Rust действительно не допускает
+нулевых значений.</p>
+</blockquote>
+<p>Внешняя область видимости объявляет переменную с именем <code>r</code> без начального значения, а
+внутренняя область видимости объявляет переменную с именем <code>x</code> с начальным значением <code>5</code>. Внутри
+внутренней области видимости мы пытаемся установить значение <code>r</code> как ссылку на <code>x</code>.
+Затем внутренняя область видимости заканчивается, и мы пытаемся вывести значение <code>r</code>. Этот код
+не скомпилируется, потому что значение, на которое ссылается <code>r</code>, вышло из области видимости
+прежде, чем мы попытались его использовать. Вот сообщение об ошибке:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling chapter10 v0.1.0 (file:///projects/chapter10)
+error[E0597]: `x` does not live long enough
+ --&gt; src/main.rs:6:13
+  |
+5 |         let x = 5;
+  |             - binding `x` declared here
+6 |         r = &amp;x;
+  |             ^^ borrowed value does not live long enough
+7 |     }
+  |     - `x` dropped here while still borrowed
+8 |
+9 |     println!("r: {r}");
+  |                   - borrow later used here
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
+</code></pre>
+<p>Сообщение об ошибке говорит, что переменная <code>x</code> “не живёт достаточно долго”. Причина
+в том, что <code>x</code> выйдет из области видимости, когда внутренняя область видимости закончится на строке 7.
+Но <code>r</code> всё ещё действительна для внешней области видимости; поскольку её область видимости больше, мы говорим,
+что она “живёт дольше”. Если бы Rust позволил этому коду работать, <code>r</code> ссылалась бы
+на память, которая была освобождена, когда <code>x</code> вышла из области видимости, и
+всё, что мы попытались бы сделать с <code>r</code>, не работало бы корректно. Итак, как Rust
+определяет, что этот код недействителен? Он использует borrow checker.</p>
+<h3 id="borrow-checker-гарантирует-что-данные-переживают-свои-ссылки"><a class="header" href="#borrow-checker-гарантирует-что-данные-переживают-свои-ссылки">Borrow checker гарантирует, что данные переживают свои ссылки</a></h3>
+<p>Компилятор Rust имеет <em>borrow checker</em>, который сравнивает области видимости, чтобы определить,
+являются ли все заимствования действительными. Листинг 10-17 показывает тот же код, что и Листинг
+10-16, но с аннотациями, показывающими времена жизни переменных.</p>
+<figure class="listing" id="listing-10-17">
+<pre><code class="language-rust ignore does_not_compile">fn main() {
+    let r;                // ---------+-- 'a
+                          //          |
+    {                     //          |
+        let x = 5;        // -+-- 'b  |
+        r = &amp;x;           //  |       |
+    }                     // -+       |
+                          //          |
+    println!("r: {r}");   //          |
+}                         // ---------+</code></pre>
+<figcaption><a href="#listing-10-17">Listing 10-17</a>: Аннотации времён жизни <code>r</code> и <code>x</code>, названных <code>'a</code> и <code>'b</code> соответственно</figcaption>
+</figure>
+<p>Здесь мы аннотировали время жизни <code>r</code> как <code>'a</code> и время жизни <code>x</code>
+как <code>'b</code>. Как вы можете видеть, внутренний блок <code>'b</code> намного меньше, чем внешний
+блок времени жизни <code>'a</code>. Во время компиляции Rust сравнивает размер двух
+времён жизни и видит, что <code>r</code> имеет время жизни <code>'a</code>, но ссылается на память
+с временем жизни <code>'b</code>. Программа отклоняется, потому что <code>'b</code> короче, чем
+<code>'a</code>: объект ссылки живёт не так долго, как ссылка.</p>
+<p>Листинг 10-18 исправляет код, так что в нём нет повисшей ссылки, и
+он компилируется без ошибок.</p>
+<figure class="listing" id="listing-10-18">
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    let x = 5;            // ----------+-- 'b
+                          //           |
+    let r = &amp;x;           // --+-- 'a  |
+                          //   |       |
+    println!("r: {r}");   //   |       |
+                          // --+       |
+}                         // ----------+</code></pre>
+<figcaption><a href="#listing-10-18">Listing 10-18</a>: Допустимая ссылка, потому что данные имеют более длительное время жизни, чем ссылка</figcaption>
+</figure>
+<p>Здесь <code>x</code> имеет время жизни <code>'b</code>, которое в этом случае больше, чем <code>'a</code>. Это
+означает, что <code>r</code> может ссылаться на <code>x</code>, потому что Rust знает, что ссылка в <code>r</code> будет
+всегда действительна, пока действительна <code>x</code>.</p>
+<p>Теперь, когда вы знаете, где находятся времена жизни ссылок и как Rust анализирует
+времена жизни, чтобы гарантировать, что ссылки всегда будут действительны, давайте рассмотрим обобщённые
+времена жизни в параметрах функций и возвращаемых значениях.</p>
+<h3 id="обобщённые-времена-жизни-в-функциях"><a class="header" href="#обобщённые-времена-жизни-в-функциях">Обобщённые времена жизни в функциях</a></h3>
+<p>Мы напишем функцию, которая возвращает более длинный из двух срезов строки. Эта
+функция будет принимать два среза строки и возвращать один срез строки. После
+того как мы реализуем функцию <code>longest</code>, код в Листинге 10-19 должен
+вывести <code>The longest string is abcd</code>.</p>
+<figure class="listing" id="listing-10-19">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore">fn main() {
+    let string1 = String::from("abcd");
+    let string2 = "xyz";
+
+    let result = longest(string1.as_str(), string2);
+    println!("The longest string is {result}");
+}</code></pre>
+<figcaption><a href="#listing-10-19">Listing 10-19</a>: Функция <code>main</code>, которая вызывает функцию <code>longest</code> для поиска более длинного из двух срезов строки</figcaption>
+</figure>
+<p>Обратите внимание, что мы хотим, чтобы функция принимала срезы строк, которые являются ссылками,
+а не строки, потому что мы не хотим, чтобы функция <code>longest</code> забирала
+владение своими параметрами. Обратитесь к разделу <a href="ch04-04-slices.html#%D1%81%D1%82%D1%80%D0%BE%D0%BA%D0%BE%D0%B2%D1%8B%D0%B5-%D1%81%D1%80%D0%B5%D0%B7%D1%8B-%D0%BA%D0%B0%D0%BA-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B">“Срезы строк как
+параметры”</a><!-- ignore --> Главы 4 для более
+подробного обсуждения того, почему параметры, которые мы используем в Листинге 10-19, являются теми,
+которые мы хотим.</p>
+<p>Если мы попытаемся реализовать функцию <code>longest</code>, как показано в Листинге 10-20, она
+не скомпилируется.</p>
+<figure class="listing" id="listing-10-20">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
+</span><span class="boring">    let string1 = String::from("abcd");
+</span><span class="boring">    let string2 = "xyz";
+</span><span class="boring">
+</span><span class="boring">    let result = longest(string1.as_str(), string2);
+</span><span class="boring">    println!("The longest string is {result}");
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {
+    if x.len() &gt; y.len() { x } else { y }
+}</code></pre>
+<figcaption><a href="#listing-10-20">Listing 10-20</a>: Реализация функции <code>longest</code>, которая возвращает более длинный из двух срезов строки, но пока не компилируется</figcaption>
+</figure>
+<p>Вместо этого мы получим следующую ошибку, которая говорит о временах жизни:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling chapter10 v0.1.0 (file:///projects/chapter10)
+error[E0106]: missing lifetime specifier
+ --&gt; src/main.rs:9:33
+  |
+9 | fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {
+  |               ----     ----     ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `x` or `y`
+help: consider introducing a named lifetime parameter
+  |
+9 | fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+  |           ++++     ++          ++          ++
+
+For more information about this error, try `rustc --explain E0106`.
+error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
+</code></pre>
+<p>Текст подсказки показывает, что типу возвращаемого значения нужен обобщённый параметр времени
+жизни, потому что Rust не может определить, относится ли возвращаемая ссылка к
+<code>x</code> или <code>y</code>. На самом деле, мы тоже не знаем, потому что блок <code>if</code> в теле
+этой функции возвращает ссылку на <code>x</code>, а блок <code>else</code> возвращает ссылку на <code>y</code>!</p>
+<p>Когда мы определяем эту функцию, мы не знаем конкретных значений, которые будут
+переданы в эту функцию, поэтому мы не знаем, будет ли выполняться случай <code>if</code> или
+<code>else</code>. Мы также не знаем конкретных времён жизни
+ссылок, которые будут переданы, поэтому мы не можем посмотреть на области видимости, как мы делали в
+Листингах 10-17 и 10-18, чтобы определить, будет ли возвращаемая нами ссылка
+всегда действительна. Borrow checker также не может этого определить, потому что он
+не знает, как времена жизни <code>x</code> и <code>y</code> соотносятся с временем жизни
+возвращаемого значения. Чтобы исправить эту ошибку, мы добавим обобщённые параметры времени жизни, которые
+определяют отношение между ссылками, чтобы borrow checker мог
+выполнить свой анализ.</p>
+<h3 id="синтаксис-аннотации-времени-жизни"><a class="header" href="#синтаксис-аннотации-времени-жизни">Синтаксис аннотации времени жизни</a></h3>
+<p>Аннотации времени жизни не меняют то, как долго живёт какая-либо из ссылок. Скорее,
+они описывают отношения времён жизни нескольких ссылок друг с
+другом, не влияя на времена жизни. Так же, как функции могут принимать любой тип,
+когда сигнатура указывает параметр обобщённого типа, функции могут принимать
+ссылки с любым временем жизни, указывая обобщённый параметр времени жизни.</p>
+<p>Аннотации времени жизни имеют несколько необычный синтаксис: имена параметров
+времени жизни должны начинаться с апострофа (<code>'</code>) и обычно пишутся строчными буквами
+и очень короткие, как обобщённые типы. Большинство людей используют имя <code>'a</code> для первой
+аннотации времени жизни. Мы помещаем аннотации параметров времени жизни после <code>&amp;</code> в
+ссылке, используя пробел для отделения аннотации от типа ссылки.</p>
+<p>Вот несколько примеров — ссылка на <code>i32</code> без параметра времени жизни,
+ссылка на <code>i32</code> с параметром времени жизни с именем <code>'a</code> и изменяемая
+ссылка на <code>i32</code>, которая также имеет время жизни <code>'a</code>:</p>
+<pre><code class="language-rust ignore">&amp;i32        // ссылка
+&amp;'a i32     // ссылка с явным временем жизни
+&amp;'a mut i32 // изменяемая ссылка с явным временем жизни</code></pre>
+<p>Одна аннотация времени жизни сама по себе не имеет большого значения, потому что
+аннотации предназначены для того, чтобы сообщить Rust, как обобщённые параметры времени жизни
+нескольких ссылок соотносятся друг с другом. Давайте рассмотрим, как аннотации времени жизни
+соотносятся друг с другом в контексте функции <code>longest</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="lifetime-annotations-in-function-signatures"></a></p>
+<h3 id="в-сигнатурах-функций"><a class="header" href="#в-сигнатурах-функций">В сигнатурах функций</a></h3>
+<p>Чтобы использовать аннотации времени жизни в сигнатурах функций, нам нужно объявить
+обобщённые параметры времени жизни в угловых скобках между именем функции и
+списком параметров, как мы делали с параметрами обобщённого типа.</p>
+<p>Мы хотим, чтобы сигнатура выражала следующее ограничение: возвращаемая
+ссылка будет действительна, пока действительны оба параметра. Это
+связь между временами жизни параметров и возвращаемого значения.
+Мы назовём время жизни <code>'a</code> и затем добавим его к каждой ссылке, как показано в
+Листинге 10-21.</p>
+<figure class="listing" id="listing-10-21">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    let string1 = String::from("abcd");
+</span><span class="boring">    let string2 = "xyz";
+</span><span class="boring">
+</span><span class="boring">    let result = longest(string1.as_str(), string2);
+</span><span class="boring">    println!("The longest string is {result}");
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() { x } else { y }
+}</code></pre>
+<figcaption><a href="#listing-10-21">Listing 10-21</a>: Определение функции <code>longest</code>, указывающее, что все ссылки в сигнатуре должны иметь одинаковое время жизни <code>'a</code></figcaption>
+</figure>
+<p>Этот код должен скомпилироваться и дать желаемый результат, когда мы используем его с
+функцией <code>main</code> в Листинге 10-19.</p>
+<p>Сигнатура функции теперь сообщает Rust, что для некоторого времени жизни <code>'a</code> функция
+принимает два параметра, оба из которых являются срезами строк, которые живут по меньшей мере
+так же долго, как время жизни <code>'a</code>. Сигнатура функции также сообщает Rust, что срез
+строки, возвращаемый функцией, будет жить по меньшей мере так же долго, как время жизни <code>'a</code>.
+На практике это означает, что время жизни ссылки, возвращаемой
+функцией <code>longest</code>, совпадает с меньшим из времён жизни значений,
+на которые ссылаются аргументы функции. Эти отношения — то, что мы хотим,
+чтобы Rust использовал при анализе этого кода.</p>
+<p>Помните, когда мы указываем параметры времени жизни в этой сигнатуре функции,
+мы не меняем времена жизни любых переданных или возвращённых значений. Скорее,
+мы указываем, что borrow checker должен отклонять любые значения, которые не
+соответствуют этим ограничениям. Обратите внимание, что функция <code>longest</code> не должна
+знать точно, как долго будут жить <code>x</code> и <code>y</code>, только то, что некоторая область видимости может быть
+подставлена для <code>'a</code>, которая будет удовлетворять этой сигнатуре.</p>
+<p>При аннотировании времён жизни в функциях аннотации помещаются в сигнатуру
+функции, а не в тело функции. Аннотации времени жизни становятся частью
+контракта функции, во многом как типы в сигнатуре. Наличие
+сигнатур функций, содержащих контракт времени жизни, означает, что анализ, который выполняет
+компилятор Rust, может быть проще. Если есть проблема с тем, как функция
+аннотирована или как она вызывается, ошибки компилятора могут указать на часть
+нашего кода и ограничения более точно. Если бы вместо этого компилятор Rust
+делал больше предположений о том, какие отношения времён жизни мы предполагали,
+компилятор мог бы только указать на использование нашего кода на много шагов
+дальше от причины проблемы.</p>
+<p>Когда мы передаём конкретные ссылки в <code>longest</code>, конкретное время жизни, которое
+подставляется для <code>'a</code>, — это часть области видимости <code>x</code>, которая перекрывается с
+областью видимости <code>y</code>. Другими словами, обобщённое время жизни <code>'a</code> получит конкретное
+время жизни, равное меньшему из времён жизни <code>x</code> и <code>y</code>. Поскольку
+мы аннотировали возвращаемую ссылку тем же параметром времени жизни <code>'a</code>,
+возвращаемая ссылка также будет действительна в течение меньшего из времён жизни <code>x</code> и <code>y</code>.</p>
+<p>Давайте посмотрим, как аннотации времени жизни ограничивают функцию <code>longest</code> с
+помощью передачи ссылок с разными конкретными временами жизни. Листинг 10-22 —
+это простой пример.</p>
+<figure class="listing" id="listing-10-22">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    let string1 = String::from("long string is long");
+
+    {
+        let string2 = String::from("xyz");
+        let result = longest(string1.as_str(), string2.as_str());
+        println!("The longest string is {result}");
+    }
+}
+<span class="boring">
+</span><span class="boring">fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+</span><span class="boring">    if x.len() &gt; y.len() { x } else { y }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-10-22">Listing 10-22</a>: Использование функции <code>longest</code> со ссылками на значения <code>String</code>, имеющими разные конкретные времена жизни</figcaption>
+</figure>
+<p>В этом примере <code>string1</code> действительна до конца внешней области видимости, <code>string2</code>
+действительна до конца внутренней области видимости, а <code>result</code> ссылается на что-то,
+что действительно до конца внутренней области видимости. Запустите этот код, и вы увидите,
+что borrow checker одобряет его; он скомпилируется и выведет <code>The longest string is long string is long</code>.</p>
+<p>Далее давайте попробуем пример, который показывает, что время жизни ссылки в
+<code>result</code> должно быть меньшим временем жизни из двух аргументов. Мы переместим
+объявление переменной <code>result</code> за пределы внутренней области видимости, но оставим
+присвоение значения переменной <code>result</code> внутри области видимости с
+<code>string2</code>. Затем мы переместим <code>println!</code>, который использует <code>result</code>, за пределы
+внутренней области видимости, после того как внутренняя область видимости закончилась. Код в Листинге 10-23
+не скомпилируется.</p>
+<figure class="listing" id="listing-10-23">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile">fn main() {
+    let string1 = String::from("long string is long");
+    let result;
+    {
+        let string2 = String::from("xyz");
+        result = longest(string1.as_str(), string2.as_str());
+    }
+    println!("The longest string is {result}");
+}
+<span class="boring">
+</span><span class="boring">fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+</span><span class="boring">    if x.len() &gt; y.len() { x } else { y }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-10-23">Listing 10-23</a>: Попытка использовать <code>result</code> после того, как <code>string2</code> вышла из области видимости</figcaption>
+</figure>
+<p>Когда мы пытаемся скомпилировать этот код, мы получаем эту ошибку:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling chapter10 v0.1.0 (file:///projects/chapter10)
+error[E0597]: `string2` does not live long enough
+ --&gt; src/main.rs:6:44
+  |
+5 |         let string2 = String::from("xyz");
+  |             ------- binding `string2` declared here
+6 |         result = longest(string1.as_str(), string2.as_str());
+  |                                            ^^^^^^^ borrowed value does not live long enough
+7 |     }
+  |     - `string2` dropped here while still borrowed
+8 |     println!("The longest string is {result}");
+  |                                      ------ borrow later used here
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
+</code></pre>
+<p>Ошибка показывает, что для того, чтобы <code>result</code> был действителен для инструкции <code>println!</code>,
+<code>string2</code> должна быть действительна до конца внешней области видимости. Rust знает
+это, потому что мы аннотировали времена жизни параметров функции и возвращаемых
+значений, используя один и тот же параметр времени жизни <code>'a</code>.</p>
+<p>Будучи людьми, мы можем посмотреть на этот код и увидеть, что <code>string1</code> длиннее, чем
+<code>string2</code>, и, следовательно, <code>result</code> будет содержать ссылку на <code>string1</code>.
+Поскольку <code>string1</code> ещё не вышла из области видимости, ссылка на <code>string1</code> будет
+всё ещё действительна для инструкции <code>println!</code>. Однако компилятор не может
+увидеть, что ссылка действительна в этом случае. Мы сказали Rust, что время жизни
+ссылки, возвращаемой функцией <code>longest</code>, совпадает с меньшим из
+времён жизни переданных ссылок. Поэтому borrow checker
+запрещает код в Листинге 10-23 как возможно содержащий недействительную ссылку.</p>
+<p>Попробуйте придумать больше экспериментов, которые варьируют значения и времена жизни
+ссылок, передаваемых в функцию <code>longest</code>, и то, как используется возвращаемая ссылка.
+Сделайте предположения о том, пройдут ли ваши эксперименты
+проверку заимствований перед компиляцией; затем проверьте, правы ли вы!</p>
+<div class="quiz-placeholder" data-quiz-name="&quot;ch10-03-lifetimes-sec1&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;Времена жизни помогают определить, как долго объект «жив» и не переживают ли ссылки на этот объект сам объект.&#92;n&quot;,&quot;id&quot;:&quot;8b7f93c3-efb0-44e2-a0ca-b45e35620b30&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Использование ссылки на объект после того, как его память была освобождена&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Использование результата ошибочного вычисления до проверки возможности ошибки&quot;,&quot;Индексация за пределами массива (переполнение буфера)&quot;,&quot;Недостаточное выделение памяти для объекта&quot;],&quot;prompt&quot;:&quot;Какого рода ошибку программирования призваны предотвращать времена жизни?&quot;}},{&quot;context&quot;:&quot;Если сигнатура типа говорит, что функция должна возвращать ссылку с временем жизни `&#39;a`, то было бы недопустимо возвращать&#92;nссылку с другим временем жизни `&#39;b`, то есть `y` здесь.&#92;n&quot;,&quot;id&quot;:&quot;77cf924a-ece1-4119-a762-f5f03536b4e1&quot;,&quot;type&quot;:&quot;Tracing&quot;,&quot;answer&quot;:{&quot;doesCompile&quot;:false,&quot;lineNumber&quot;:5},&quot;prompt&quot;:{&quot;program&quot;:&quot;fn shortest&lt;&#39;a, &#39;b&gt;(x: &amp;&#39;a str, y: &amp;&#39;b str) -&gt; &amp;&#39;a str {&#92;n  if x.len() &lt; y.len() {&#92;n    x&#92;n  } else {&#92;n    y&#92;n  }&#92;n}&#92;n&#92;nfn main() {&#92;n  println!(&#92;&quot;{}&#92;&quot;, shortest(&#92;&quot;hello&#92;&quot;, &#92;&quot;rust&#92;&quot;));&#92;n}&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="thinking-in-terms-of-lifetimes"></a></p>
+<h3 id="отношения"><a class="header" href="#отношения">Отношения</a></h3>
+<p>Способ, которым вам нужно указывать параметры времени жизни, зависит от того, что делает ваша
+функция. Например, если мы изменим реализацию функции
+<code>longest</code> так, чтобы она всегда возвращала первый параметр, а не самый длинный
+срез строки, нам не нужно указывать время жизни для параметра <code>y</code>. Следующий
+код скомпилируется:</p>
+<figure class="listing">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    let string1 = String::from("abcd");
+</span><span class="boring">    let string2 = "efghijklmnopqrstuvwxyz";
+</span><span class="boring">
+</span><span class="boring">    let result = longest(string1.as_str(), string2);
+</span><span class="boring">    println!("The longest string is {result}");
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;str) -&gt; &amp;'a str {
+    x
+}</code></pre>
+</figure>
+<p>Мы указали параметр времени жизни <code>'a</code> для параметра <code>x</code> и возвращаемого
+типа, но не для параметра <code>y</code>, потому что время жизни <code>y</code> не имеет
+никакого отношения к времени жизни <code>x</code> или возвращаемого значения.</p>
+<p>При возврате ссылки из функции параметр времени жизни для
+типа возвращаемого значения должен соответствовать параметру времени жизни одного из параметров. Если
+возвращаемая ссылка <em>не</em> ссылается на один из параметров, она должна ссылаться
+на значение, созданное внутри этой функции. Однако это была бы повисшая
+ссылка, потому что значение выйдет из области видимости в конце функции.
+Рассмотрим эту попытку реализации функции <code>longest</code>, которая не
+скомпилируется:</p>
+<figure class="listing">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
+</span><span class="boring">    let string1 = String::from("abcd");
+</span><span class="boring">    let string2 = "xyz";
+</span><span class="boring">
+</span><span class="boring">    let result = longest(string1.as_str(), string2);
+</span><span class="boring">    println!("The longest string is {result}");
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn longest&lt;'a&gt;(x: &amp;str, y: &amp;str) -&gt; &amp;'a str {
+    let result = String::from("really long string");
+    result.as_str()
+}</code></pre>
+</figure>
+<p>Здесь, даже несмотря на то, что мы указали параметр времени жизни <code>'a</code> для возвращаемого
+типа, эта реализация не скомпилируется, потому что время жизни возвращаемого значения
+вообще не связано с временем жизни параметров. Вот сообщение об ошибке,
+которое мы получаем:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling chapter10 v0.1.0 (file:///projects/chapter10)
+error[E0515]: cannot return value referencing local variable `result`
+  --&gt; src/main.rs:11:5
+   |
+11 |     result.as_str()
+   |     ------^^^^^^^^^
+   |     |
+   |     returns a value referencing data owned by the current function
+   |     `result` is borrowed here
+
+For more information about this error, try `rustc --explain E0515`.
+error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
+</code></pre>
+<p>Проблема в том, что <code>result</code> выходит из области видимости и очищается в конце
+функции <code>longest</code>. Мы также пытаемся вернуть ссылку на <code>result</code>
+из функции. Нет способа указать параметры времени жизни, которые
+изменили бы повисшую ссылку, и Rust не позволит нам создать повисшую
+ссылку. В этом случае лучшим решением было бы вернуть владеющий тип данных,
+а не ссылку, чтобы вызывающая функция затем отвечала за
+очистку значения.</p>
+<p>В конечном счёте, синтаксис времени жизни посвящён соединению времён жизни различных
+параметров и возвращаемых значений функций. Как только они соединены, Rust имеет
+достаточно информации, чтобы разрешать безопасные операции с памятью и запрещать операции, которые
+создадут повисшие указатели или иным образом нарушат безопасность памяти.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="lifetime-annotations-in-struct-definitions"></a></p>
+<h3 id="в-определениях-структур"><a class="header" href="#в-определениях-структур">В определениях структур</a></h3>
+<p>До сих пор все структуры, которые мы определили, содержали владеющие типы. Мы можем определить структуры,
+чтобы они содержали ссылки, но в этом случае нам нужно добавить аннотацию
+времени жизни для каждой ссылки в определении структуры. В Листинге 10-24 есть
+структура с именем <code>ImportantExcerpt</code>, которая содержит срез строки.</p>
+<figure class="listing" id="listing-10-24">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">struct ImportantExcerpt&lt;'a&gt; {
+    part: &amp;'a str,
+}
+
+fn main() {
+    let novel = String::from("Call me Ishmael. Some years ago...");
+    let first_sentence = novel.split('.').next().unwrap();
+    let i = ImportantExcerpt {
+        part: first_sentence,
+    };
+}</code></pre>
+<figcaption><a href="#listing-10-24">Listing 10-24</a>: Структура, содержащая ссылку, требует аннотации времени жизни</figcaption>
+</figure>
+<p>Эта структура имеет одно поле <code>part</code>, которое содержит срез строки, являющийся
+ссылкой. Как и в случае с обобщёнными типами данных, мы объявляем имя обобщённого
+параметра времени жизни в угловых скобках после имени структуры, чтобы
+мы могли использовать параметр времени жизни в теле определения структуры. Эта
+аннотация означает, что экземпляр <code>ImportantExcerpt</code> не может пережить ссылку,
+которую он содержит в своём поле <code>part</code>.</p>
+<p>Функция <code>main</code> здесь создаёт экземпляр структуры <code>ImportantExcerpt</code>,
+который содержит ссылку на первое предложение <code>String</code>, принадлежащей
+переменной <code>novel</code>. Данные в <code>novel</code> существуют до того, как экземпляр <code>ImportantExcerpt</code>
+создан. Кроме того, <code>novel</code> не выходит из области видимости до тех пор, пока
+<code>ImportantExcerpt</code> не выйдет из области видимости, поэтому ссылка в
+экземпляре <code>ImportantExcerpt</code> действительна.</p>
+<h3 id="неявное-выведение-времени-жизни"><a class="header" href="#неявное-выведение-времени-жизни">Неявное выведение времени жизни</a></h3>
+<p>Вы узнали, что каждая ссылка имеет время жизни и что вам нужно указывать
+параметры времени жизни для функций или структур, которые используют ссылки. Однако у нас
+была функция в Листинге 4-9, снова показанная в Листинге 10-25, которая компилировалась
+без аннотаций времени жизни.</p>
+<figure class="listing" id="listing-10-25">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn first_word(s: &amp;str) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &amp;s[0..i];
+        }
+    }
+
+    &amp;s[..]
+}
+<span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let my_string = String::from("hello world");
+</span><span class="boring">
+</span><span class="boring">    // first_word работает со срезами `String`
+</span><span class="boring">    let word = first_word(&amp;my_string[..]);
+</span><span class="boring">
+</span><span class="boring">    let my_string_literal = "hello world";
+</span><span class="boring">
+</span><span class="boring">    // first_word работает со срезами строковых литералов
+</span><span class="boring">    let word = first_word(&amp;my_string_literal[..]);
+</span><span class="boring">
+</span><span class="boring">    // Поскольку строковые литералы *уже* являются строковыми срезами,
+</span><span class="boring">    // это тоже работает, без синтаксиса срезов!
+</span><span class="boring">    let word = first_word(my_string_literal);
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-10-25">Listing 10-25</a>: Функция, которую мы определили в Листинге 4-9, которая компилировалась без аннотаций времени жизни, хотя параметр и тип возвращаемого значения являются ссылками</figcaption>
+</figure>
+<p>Причина, по которой эта функция компилируется без аннотаций времени жизни, историческая:
+в ранних версиях (до 1.0) Rust этот код не скомпилировался бы, потому что
+каждая ссылка требовала явного времени жизни. В то время сигнатура функции
+была бы написана так:</p>
+<pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str {</code></pre>
+<p>После написания большого количества кода на Rust команда Rust обнаружила, что программисты Rust
+снова и снова вводили одни и те же аннотации времени жизни в определённых
+ситуациях. Эти ситуации были предсказуемы и следовали нескольким детерминированным
+шаблонам. Разработчики запрограммировали эти шаблоны в код компилятора, так
+что borrow checker мог выводить времена жизни в этих ситуациях и
+не нуждался в явных аннотациях.</p>
+<p>Эта часть истории Rust актуальна, потому что возможно, что появятся
+больше детерминированных шаблонов и будут добавлены в компилятор. В будущем
+может потребоваться ещё меньше аннотаций времени жизни.</p>
+<p>Шаблоны, запрограммированные в анализ ссылок Rust, называются
+<em>правилами неявного выведения времени жизни (lifetime elision rules)</em>. Это не правила для программистов; это
+набор определённых случаев, которые компилятор будет рассматривать, и если ваш код
+соответствует этим случаям, вам не нужно писать времена жизни явно.</p>
+<p>Правила неявного выведения не обеспечивают полного вывода. Если после применения правил Rust
+всё ещё остаётся неоднозначность относительно того, какие времена жизни имеют ссылки,
+компилятор не будет угадывать, каким должно быть время жизни оставшихся ссылок.
+Вместо угадывания компилятор выдаст вам ошибку, которую вы можете разрешить,
+добавив аннотации времени жизни.</p>
+<p>Времена жизни в параметрах функций или методов называются <em>входными временами жизни (input lifetimes)</em>,
+а времена жизни возвращаемых значений называются <em>выходными временами жизни (output lifetimes)</em>.</p>
+<p>Компилятор использует три правила, чтобы выяснить времена жизни ссылок,
+когда нет явных аннотаций. Первое правило применяется к входным
+временам жизни, а второе и третье правила применяются к выходным временам жизни. Если
+компилятор доходит до конца трёх правил, и всё ещё есть ссылки, для
+которых он не может выяснить времена жизни, компилятор остановится с ошибкой.
+Эти правила применяются к определениям <code>fn</code>, а также к блокам <code>impl</code>.</p>
+<!-- BEGIN INTERVENTION: d03748df-8dcf-4ec8-bd30-341927544665 -->
+<p>Первое правило заключается в том, что компилятор назначает другой параметр времени жизни каждому времени жизни в каждом входном типе. Ссылки, такие как <code>&amp;'_ i32</code>, нуждаются в параметре времени жизни, и структуры, такие как <code>ImportantExcerpt&lt;'_&gt;</code>, нуждаются в параметре времени жизни. Например:</p>
+<ul>
+<li>Функция <code>fn foo(x: &amp;i32)</code> получит один параметр времени жизни и станет <code>fn foo&lt;'a&gt;(x: &amp;'a i32)</code>.</li>
+<li>Функция <code>fn foo(x: &amp;i32, y: &amp;i32)</code> получит два параметра времени жизни и станет <code>fn foo&lt;'a, 'b&gt;(x: &amp;'a i32, y: &amp;'b i32)</code>.</li>
+<li>Функция <code>fn foo(x: &amp;ImportantExcerpt)</code> получит два параметра времени жизни и станет <code>fn foo&lt;'a, 'b&gt;(x: &amp;'a ImportantExcerpt&lt;'b&gt;)</code>.</li>
+</ul>
+<!-- END INTERVENTION -->
+<p>Второе правило заключается в том, что если есть ровно один входной параметр времени жизни, то это
+время жизни назначается всем выходным параметрам времени жизни: <code>fn foo&lt;'a&gt;(x: &amp;'a i32) -&gt; &amp;'a i32</code>.</p>
+<p>Третье правило заключается в том, что если есть несколько входных параметров времени жизни,
+но один из них — <code>&amp;self</code> или <code>&amp;mut self</code>, потому что это метод, то время жизни
+<code>self</code> назначается всем выходным параметрам времени жизни. Это третье правило делает
+методы гораздо более приятными для чтения и написания, потому что требуется меньше символов.</p>
+<p>Давайте представим, что мы компилятор. Мы применим эти правила, чтобы выяснить
+времена жизни ссылок в сигнатуре функции <code>first_word</code> в
+Листинге 10-25. Сигнатура начинается без каких-либо времён жизни, связанных с
+ссылками:</p>
+<pre><code class="language-rust ignore">fn first_word(s: &amp;str) -&gt; &amp;str {</code></pre>
+<p>Затем компилятор применяет первое правило, которое указывает, что каждый параметр
+получает своё собственное время жизни. Мы назовём его <code>'a</code> как обычно, так что теперь сигнатура
+такова:</p>
+<pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;str {</code></pre>
+<p>Второе правило применяется, потому что есть ровно одно входное время жизни. Второе
+правило указывает, что время жизни одного входного параметра назначается
+выходному времени жизни, поэтому сигнатура теперь такова:</p>
+<pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str {</code></pre>
+<p>Теперь все ссылки в этой сигнатуре функции имеют времена жизни, и
+компилятор может продолжить свой анализ без необходимости для программиста аннотировать
+времена жизни в этой сигнатуре функции.</p>
+<p>Давайте посмотрим на другой пример, на этот раз с функцией <code>longest</code>, у которой
+не было параметров времени жизни, когда мы начали работать с ней в Листинге 10-20:</p>
+<pre><code class="language-rust ignore">fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {</code></pre>
+<p>Давайте применим первое правило: каждый параметр получает своё собственное время жизни. На этот раз
+у нас два параметра вместо одного, поэтому у нас два времени жизни:</p>
+<pre><code class="language-rust ignore">fn longest&lt;'a, 'b&gt;(x: &amp;'a str, y: &amp;'b str) -&gt; &amp;str {</code></pre>
+<p>Вы можете видеть, что второе правило не применяется, потому что есть более одного
+входного времени жизни. Третье правило также не применяется, потому что <code>longest</code> — это
+функция, а не метод, поэтому ни один из параметров не является <code>self</code>. После
+применения всех трёх правил мы всё ещё не выяснили, каково время жизни
+типа возвращаемого значения. Вот почему мы получили ошибку при попытке скомпилировать код в
+Листинге 10-20: компилятор прошёл по правилам неявного выведения времени жизни, но всё ещё
+не мог выяснить все времена жизни ссылок в сигнатуре.</p>
+<p>Поскольку третье правило действительно применяется только в сигнатурах методов, мы рассмотрим
+времена жизни в этом контексте далее, чтобы увидеть, почему третье правило означает, что нам не нужно
+аннотировать времена жизни в сигнатурах методов очень часто.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="lifetime-annotations-in-method-definitions"></a></p>
+<h3 id="в-определениях-методов"><a class="header" href="#в-определениях-методов">В определениях методов</a></h3>
+<p>Когда мы реализуем методы для структуры с временами жизни, мы используем тот же синтаксис, что
+и для параметров обобщённого типа, как показано в Листинге 10-11. Где мы объявляем
+и используем параметры времени жизни, зависит от того, относятся ли они к
+полям структуры или к параметрам метода и возвращаемым значениям.</p>
+<p>Имена времён жизни для полей структуры всегда должны быть объявлены после ключевого слова <code>impl</code>
+и затем использованы после имени структуры, потому что эти времена жизни являются частью
+типа структуры.</p>
+<p>В сигнатурах методов внутри блока <code>impl</code> ссылки могут быть привязаны к
+времени жизни ссылок в полях структуры, или они могут быть независимыми. Кроме
+того, правила неявного выведения времени жизни часто делают так, что аннотации времени жизни
+не нужны в сигнатурах методов. Давайте рассмотрим несколько примеров с использованием
+структуры с именем <code>ImportantExcerpt</code>, которую мы определили в Листинге 10-24.</p>
+<p>Сначала мы используем метод с именем <code>level</code>, единственный параметр которого — ссылка на
+<code>self</code> и чьё возвращаемое значение — <code>i32</code>, которое не является ссылкой на что-либо:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">struct ImportantExcerpt&lt;'a&gt; {
+</span><span class="boring">    part: &amp;'a str,
+</span><span class="boring">}
+</span><span class="boring">
+</span>impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+    fn level(&amp;self) -&gt; i32 {
+        3
+    }
+}
+<span class="boring">
+</span><span class="boring">impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+</span><span class="boring">    fn announce_and_return_part(&amp;self, announcement: &amp;str) -&gt; &amp;str {
+</span><span class="boring">        println!("Attention please: {announcement}");
+</span><span class="boring">        self.part
+</span><span class="boring">    }
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let novel = String::from("Call me Ishmael. Some years ago...");
+</span><span class="boring">    let first_sentence = novel.split('.').next().unwrap();
+</span><span class="boring">    let i = ImportantExcerpt {
+</span><span class="boring">        part: first_sentence,
+</span><span class="boring">    };
+</span><span class="boring">}</span></code></pre>
+<p>Объявление параметра времени жизни после <code>impl</code> и его использование после имени типа
+обязательны, но из-за первого правила неявного выведения нам не нужно
+аннотировать время жизни ссылки на <code>self</code>.</p>
+<p>Вот пример, где применяется третье правило неявного выведения времени жизни:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">struct ImportantExcerpt&lt;'a&gt; {
+</span><span class="boring">    part: &amp;'a str,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+</span><span class="boring">    fn level(&amp;self) -&gt; i32 {
+</span><span class="boring">        3
+</span><span class="boring">    }
+</span><span class="boring">}
+</span><span class="boring">
+</span>impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+    fn announce_and_return_part(&amp;self, announcement: &amp;str) -&gt; &amp;str {
+        println!("Attention please: {announcement}");
+        self.part
+    }
+}
+<span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let novel = String::from("Call me Ishmael. Some years ago...");
+</span><span class="boring">    let first_sentence = novel.split('.').next().unwrap();
+</span><span class="boring">    let i = ImportantExcerpt {
+</span><span class="boring">        part: first_sentence,
+</span><span class="boring">    };
+</span><span class="boring">}</span></code></pre>
+<p>Есть два входных времени жизни, поэтому Rust применяет первое правило неявного выведения времени жизни
+и присваивает как <code>&amp;self</code>, так и <code>announcement</code> их собственные времена жизни. Затем, поскольку
+один из параметров — <code>&amp;self</code>, возвращаемый тип получает время жизни <code>&amp;self</code>,
+и все времена жизни учтены.</p>
+<h3 id="статическое-время-жизни"><a class="header" href="#статическое-время-жизни">Статическое время жизни</a></h3>
+<p>Одно особенное время жизни, которое нам нужно обсудить, — это <code>'static</code>, которое обозначает, что
+затронутая ссылка <em>может</em> жить в течение всего времени выполнения программы. Все
+строковые литералы имеют время жизни <code>'static</code>, которое мы можем аннотировать следующим образом:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let s: &amp;'static str = "I have a static lifetime.";
+<span class="boring">}</span></code></pre>
+<p>Текст этой строки хранится непосредственно в двоичном файле программы, который
+всегда доступен. Следовательно, время жизни всех строковых литералов — <code>'static</code>.</p>
+<p>Вы можете увидеть предложения в сообщениях об ошибках использовать время жизни <code>'static</code>. Но
+прежде чем указывать <code>'static</code> в качестве времени жизни для ссылки, подумайте,
+действительно ли ссылка, которую вы имеете, живёт в течение всего времени жизни
+вашей программы, и хотите ли вы этого. Большую часть времени сообщение об ошибке,
+предлагающее время жизни <code>'static</code>, возникает из-за попытки создать повисшую
+ссылку или несоответствия доступных времён жизни. В таких случаях решение
+состоит в том, чтобы исправить эти проблемы, а не указывать время жизни <code>'static</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a></p>
+<h2 id="параметры-обобщённого-типа-ограничения-трейтов-и-времена-жизни-вместе"><a class="header" href="#параметры-обобщённого-типа-ограничения-трейтов-и-времена-жизни-вместе">Параметры обобщённого типа, ограничения трейтов и времена жизни вместе</a></h2>
+<p>Давайте кратко рассмотрим синтаксис указания параметров обобщённого типа, ограничений
+трейтов и времён жизни вместе в одной функции!</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    let string1 = String::from("abcd");
+</span><span class="boring">    let string2 = "xyz";
+</span><span class="boring">
+</span><span class="boring">    let result = longest_with_an_announcement(
+</span><span class="boring">        string1.as_str(),
+</span><span class="boring">        string2,
+</span><span class="boring">        "Today is someone's birthday!",
+</span><span class="boring">    );
+</span><span class="boring">    println!("The longest string is {result}");
+</span><span class="boring">}
+</span><span class="boring">
+</span>use std::fmt::Display;
+
+fn longest_with_an_announcement&lt;'a, T&gt;(
+    x: &amp;'a str,
+    y: &amp;'a str,
+    ann: T,
+) -&gt; &amp;'a str
+where
+    T: Display,
+{
+    println!("Announcement! {ann}");
+    if x.len() &gt; y.len() { x } else { y }
+}</code></pre>
+<p>Это функция <code>longest</code> из Листинга 10-21, которая возвращает более длинный из
+двух срезов строки. Но теперь у неё есть дополнительный параметр с именем <code>ann</code> обобщённого
+типа <code>T</code>, который может быть заполнен любым типом, реализующим трейт
+<code>Display</code>, как указано в предложении <code>where</code>. Этот дополнительный параметр будет выведен
+с использованием <code>{}</code>, поэтому ограничение трейта <code>Display</code> необходимо. Поскольку
+времена жизни являются разновидностью обобщений, объявления параметра времени жизни
+<code>'a</code> и параметра обобщённого типа <code>T</code> находятся в одном списке внутри угловых
+скобок после имени функции.</p>
+<div class="quiz-placeholder" data-quiz-name="&quot;ch10-03-lifetimes-sec2&quot;" data-quiz-questions="{&quot;questions&quot;:[{&quot;context&quot;:&quot;`&#39;static` означает «живёт всю программу», поэтому данные под статической ссылкой никогда не должны освобождаться. Хотя на практике `&#39;static` ссылки&#92;nобычно не являются изменяемыми, значение времени жизни `&#39;static` не связано напрямую с изменяемостью.&#92;n&quot;,&quot;id&quot;:&quot;a91417cd-cd6d-416b-b72d-4af6b3fb2fd6&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Данные под ссылкой никогда не освобождаются&quot;},&quot;prompt&quot;:{&quot;distractors&quot;:[&quot;Данные под ссылкой нельзя изменять&quot;,&quot;Данные под ссылкой находятся в статической области памяти&quot;,&quot;Данные под ссылкой не являются динамическими&quot;],&quot;prompt&quot;:&quot;Если ссылка имеет время жизни `&#39;static`, то это означает:&#92;n&quot;}},{&quot;context&quot;:&quot;Структура принимает один параметр времени жизни, и выходные данные имеют одно время жизни, поэтому Rust предполагает, что они совпадают.&#92;n&quot;,&quot;id&quot;:&quot;e521409a-6cbd-48f5-bee0-7fa7f17cc562&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;```&#92;nfn baz&lt;&#39;a&gt;(f: Foo&lt;&#39;a&gt;) -&gt; &amp;&#39;a i32&#92;n```&#92;n  &quot;},&quot;prompt&quot;:{&quot;answerIndex&quot;:4,&quot;distractors&quot;:[&quot;Rust отклонит эту сигнатуру функции&quot;,&quot;```&#92;nfn baz(f: Foo) -&gt; &amp;i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a&gt;(f: Foo&lt;&#39;a&gt;) -&gt; &amp;i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a&gt;(f: Foo) -&gt; &amp;&#39;a i32&#92;n```&#92;n  &quot;],&quot;prompt&quot;:&quot;Рассмотрим следующую сигнатуру функции без аннотаций.&#92;n&#92;n```&#92;nstruct Foo&lt;&#39;a&gt; {&#92;n  bar: &amp;&#39;a i32&#92;n}&#92;n&#92;nfn baz(f: Foo) -&gt; &amp;i32 { /* ... */ }&#92;n```&#92;n&#92;nПримет ли Rust эту сигнатуру функции? Если да, какие времена жизни он выведет?&#92;n&quot;}},{&quot;context&quot;:&quot;Rust не скомпилирует эту программу, потому что неоднозначно, связано ли время жизни выходных данных с&#92;nвременем жизни `&amp;Foo` или со ссылкой `Foo.bar`.&#92;n&quot;,&quot;id&quot;:&quot;d03748df-8dcf-4ec8-bd30-341927544665&quot;,&quot;type&quot;:&quot;MultipleChoice&quot;,&quot;answer&quot;:{&quot;answer&quot;:&quot;Rust отклонит эту сигнатуру функции&quot;},&quot;prompt&quot;:{&quot;answerIndex&quot;:0,&quot;distractors&quot;:[&quot;```&#92;nfn baz(f: &amp;Foo) -&gt; &amp;i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a&gt;(f: &amp;Foo&lt;&#39;a&gt;) -&gt; &amp;&#39;a i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a&gt;(f: &amp;&#39;a Foo) -&gt; &amp;&#39;a i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a, &#39;b&gt;(f: &amp;&#39;a Foo&lt;&#39;b&gt;) -&gt; &amp;&#39;a i32&#92;n```&#92;n  &quot;,&quot;```&#92;nfn baz&lt;&#39;a, &#39;b&gt;(f: &amp;&#39;a Foo&lt;&#39;b&gt;) -&gt; &amp;&#39;b i32&#92;n```&#92;n  &quot;],&quot;prompt&quot;:&quot;Рассмотрим следующую сигнатуру функции без аннотаций.&#92;n&#92;n```&#92;nstruct Foo&lt;&#39;a&gt; {&#92;n  bar: &amp;&#39;a i32&#92;n}&#92;n&#92;n// Foo изменён на &amp;Foo&#92;nfn baz(f: &amp;Foo) -&gt; &amp;i32 { /* ... */ }&#92;n```&#92;n&#92;nПримет ли Rust эту сигнатуру функции? Если да, какие времена жизни он выведет?&#92;n&quot;}}]}" data-quiz-fullscreen="true"></div>
+
+<h3 id="итоги"><a class="header" href="#итоги">Итоги</a></h3>
+<p>Мы многое рассмотрели в этой главе! Теперь, когда вы знаете о параметрах обобщённого
+типа, трейтах и ограничениях трейтов, а также об обобщённых параметрах времени жизни, вы
+готовы писать код без повторений, который работает во многих различных ситуациях.
+Параметры обобщённого типа позволяют вам применять код к разным типам. Трейты и
+ограничения трейтов гарантируют, что даже если типы обобщённые, они будут иметь
+поведение, необходимое коду. Вы узнали, как использовать аннотации времени жизни, чтобы гарантировать,
+что этот гибкий код не будет иметь повисших ссылок. И весь этот
+анализ происходит во время компиляции, что не влияет на производительность во время выполнения!</p>
+<p>Верите или нет, но есть ещё много чему поучиться по темам, которые мы обсуждали в этой
+главе: Глава 18 обсуждает объекты трейтов, которые являются ещё одним способом использования
+трейтов. Также есть более сложные сценарии, связанные с аннотациями времени жизни,
+которые вам понадобятся только в очень сложных сценариях; для этого вам следует прочитать
+<a href="https://doc.rust-lang.org/reference/trait-bounds.html">Rust Reference</a>. Но далее вы узнаете, как писать тесты на
+Rust, чтобы убедиться, что ваш код работает так, как должен.</p>
+<script type="text/javascript" src="quiz/quiz-embed.iife.js"></script><link rel="stylesheet" type="text/css" href="quiz/style.css">
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch10-02-traits.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch10-04-inventory.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch10-02-traits.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch10-04-inventory.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+        <script src="js-extensions/packages/feedback/dist/index-acffa092.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
