@@ -47,6 +47,7 @@ Rust автоматически вызывал `drop` в момент выход
 ```
 
 </Listing>
+
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-15/output.txt}}
 ```
