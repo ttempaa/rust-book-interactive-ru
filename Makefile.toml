@@ -21,7 +21,7 @@ script = "pnpm init-repo"
 cwd = "js-extensions"
 
 [tasks.build-mdbook]
-script = "mdbook build && python3 scripts/localize-quiz-ui.py"
+script = "mdbook build && python3 scripts/localize.py"
 
 [tasks.build]
 dependencies = ["build-js", "build-mdbook"]

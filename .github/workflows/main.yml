@@ -120,7 +120,7 @@ jobs:
     - name: Build mdbook
       run: |
         mdbook build
-        python3 scripts/localize-quiz-ui.py
+        python3 scripts/localize.py
 
     - name: Deploy to Github Pages
       if: ${{ github.ref == 'refs/heads/main' }}
