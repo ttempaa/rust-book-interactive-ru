@@ -168,4 +168,4 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
 {{#quiz ../quizzes/ch09-01-panic.toml}}
 
-[to-panic-or-not-to-panic]: ch09-03-to-panic-or-not-to-panic.html#to-panic-or-not-to-panic
+[to-panic-or-not-to-panic]: ch09-03-to-panic-or-not-to-panic.html#panic-%D0%B8%D0%BB%D0%B8-%D0%BD%D0%B5-panic

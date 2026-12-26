@@ -145,7 +145,7 @@ _Пул потоков_ — это группа порождённых пото�
 {{#include ../listings/ch21-web-server/no-listing-02-impl-threadpool-new/output.txt}}
 ```
 
-Теперь ошибка возникает, потому что у нас нет метода `execute` у `ThreadPool`. Вспомните из раздела ["Создание конечного количества потоков"](#creating-a-finite-number-of-threads)<!-- ignore -->, что мы решили, что наш пул потоков должен иметь интерфейс, похожий на `thread::spawn`. Кроме того, мы реализуем функцию `execute` так, чтобы она принимала замыкание и передавала его свободному потоку в пуле для выполнения.
+Теперь ошибка возникает, потому что у нас нет метода `execute` у `ThreadPool`. Вспомните из раздела ["Создание конечного количества потоков"](#%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BA%D0%BE%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%B0-%D0%BF%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%B2)<!-- ignore -->, что мы решили, что наш пул потоков должен иметь интерфейс, похожий на `thread::spawn`. Кроме того, мы реализуем функцию `execute` так, чтобы она принимала замыкание и передавала его свободному потоку в пуле для выполнения.
 
 Мы определим метод `execute` у `ThreadPool`, принимающий замыкание в качестве параметра. Вспомните из раздела ["Перемещение захваченных значений из замыканий"][moving-out-of-closures]<!-- ignore --> главы 13, что мы можем принимать замыкания в качестве параметров с тремя различными трейтами: `Fn`, `FnMut` и `FnOnce`. Нам нужно решить, какой тип замыкания использовать здесь. Мы знаем, что в итоге мы сделаем что-то похожее на реализацию стандартной библиотеки `thread::spawn`, поэтому мы можем посмотреть, какие ограничения накладывает сигнатура `thread::spawn` на свой параметр. Документация показывает нам следующее:
 
@@ -432,8 +432,8 @@ Worker 2 got a job; executing.
 
 Код в листинге 21-20, использующий `let job = receiver.lock().unwrap().recv().unwrap();`, работает, потому что с `let` любые временные значения, используемые в выражении в правой части знака равенства, немедленно удаляются после завершения инструкции `let`. Однако `while let` (и `if let`, и `match`) не удаляет временные значения до конца связанного блока. В листинге 21-21 блокировка остаётся удерживаемой на время вызова `job()`, что означает, что другие экземпляры `Worker` не могут получать задания.
 
-[type-aliases]: ch20-03-advanced-types.html#type-synonyms-and-type-aliases
-[integer-types]: ch03-02-data-types.html#integer-types
-[moving-out-of-closures]: ch13-01-closures.html#moving-captured-values-out-of-closures
+[type-aliases]: ch20-03-advanced-types.html#%D1%81%D0%B8%D0%BD%D0%BE%D0%BD%D0%B8%D0%BC%D1%8B-%D1%82%D0%B8%D0%BF%D0%BE%D0%B2-%D0%B8-%D0%BF%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%BD%D0%B8%D0%BC%D1%8B-%D1%82%D0%B8%D0%BF%D0%BE%D0%B2
+[integer-types]: ch03-02-data-types.html#%D1%86%D0%B5%D0%BB%D0%BE%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5-%D1%82%D0%B8%D0%BF%D1%8B
+[moving-out-of-closures]: ch13-01-closures.html#%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D0%B5-%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%87%D0%B5%D0%BD%D0%BD%D1%8B%D1%85-%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B9-%D0%B8%D0%B7-%D0%B7%D0%B0%D0%BC%D1%8B%D0%BA%D0%B0%D0%BD%D0%B8%D0%B9-%D0%B8-%D1%82%D1%80%D0%B5%D0%B9%D1%82%D1%8B-fn
 [builder]: https://doc.rust-lang.org/std/thread/struct.Builder.html
 [builder-spawn]: https://doc.rust-lang.org/std/thread/struct.Builder.html#method.spawn

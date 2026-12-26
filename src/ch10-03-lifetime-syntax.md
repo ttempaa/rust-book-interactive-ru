@@ -649,7 +649,7 @@ let s: &'static str = "I have a static lifetime.";
 [Rust Reference][reference]. Но далее вы узнаете, как писать тесты на
 Rust, чтобы убедиться, что ваш код работает так, как должен.
 
-[references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
-[lifetime-permissions]: ch04-02-references-and-borrowing.html#permissions-are-returned-at-the-end-of-a-references-lifetime
-[string-slices-as-parameters]: ch04-04-slices.html#string-slices-as-parameters
+[references-and-borrowing]: ch04-02-references-and-borrowing.html#%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8-%D0%B8-%D0%B7%D0%B0%D0%B8%D0%BC%D1%81%D1%82%D0%B2%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5
+[lifetime-permissions]: ch04-02-references-and-borrowing.html#%D1%80%D0%B0%D0%B7%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B0%D1%8E%D1%82%D1%81%D1%8F-%D0%B2-%D0%BA%D0%BE%D0%BD%D1%86%D0%B5-%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%B8-%D0%B6%D0%B8%D0%B7%D0%BD%D0%B8-%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8
+[string-slices-as-parameters]: ch04-04-slices.html#%D1%81%D1%82%D1%80%D0%BE%D0%BA%D0%BE%D0%B2%D1%8B%D0%B5-%D1%81%D1%80%D0%B5%D0%B7%D1%8B-%D0%BA%D0%B0%D0%BA-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B
 [reference]: https://doc.rust-lang.org/reference/trait-bounds.html

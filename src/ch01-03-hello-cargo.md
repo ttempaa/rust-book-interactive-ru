@@ -164,7 +164,7 @@ $ cargo build
 
 Это отличное время для создания более существенной программы, чтобы привыкнуть читать и писать код на Rust. Поэтому в Главе 2 мы создадим игру по угадыванию чисел. Если вы предпочитаете начать с изучения общих концепций программирования в Rust, см. Главу 3, а затем вернитесь к Главе 2.
 
-[installation]: ch01-01-installation.html#installation
+[installation]: ch01-01-installation.html#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0
 [toml]: https://toml.io
 [appendix-e]: appendix-05-editions.html
 [cargo]: https://doc.rust-lang.org/cargo/

@@ -156,7 +156,7 @@ Rust _действительно_ включает функциональнос�
 
 {{#quiz ../quizzes/ch05-02-example-structs.toml}}
 
-[the-tuple-type]: ch03-02-data-types.html#the-tuple-type
+[the-tuple-type]: ch03-02-data-types.html#%D1%82%D0%B8%D0%BF-%D0%BA%D0%BE%D1%80%D1%82%D0%B5%D0%B6%D0%B0
 [app-c]: appendix-03-derivable-traits.md
 [println]: https://doc.rust-lang.org/std/macro.println.html
 [dbg]: https://doc.rust-lang.org/std/macro.dbg.html

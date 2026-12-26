@@ -209,6 +209,6 @@ Rust «протолкнёт» ссылку из внешнего перечис�
 
 {{#quiz ../quizzes/ch06-02-match.toml}}
 
-[tuples]: ch03-02-data-types.html#the-tuple-type
+[tuples]: ch03-02-data-types.html#%D1%82%D0%B8%D0%BF-%D0%BA%D0%BE%D1%80%D1%82%D0%B5%D0%B6%D0%B0
 
 [ch19-00-patterns]: ch19-00-patterns.html

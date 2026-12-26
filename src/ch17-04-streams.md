@@ -71,4 +71,4 @@ help: there is a method `try_next` with a similar name
 {{#quiz ../quizzes/async-04-streams.toml}}
 
 [17-02-messages]: ch17-02-concurrency-with-async.html#message-passing
-[iterator-trait]: ch13-02-iterators.html#the-iterator-trait-and-the-next-method
+[iterator-trait]: ch13-02-iterators.html#%D1%82%D1%80%D0%B5%D0%B9%D1%82-iterator-%D0%B8-%D0%BC%D0%B5%D1%82%D0%BE%D0%B4-next

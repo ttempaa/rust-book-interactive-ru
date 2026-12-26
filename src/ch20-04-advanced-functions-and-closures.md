@@ -106,8 +106,8 @@
 
 {{#quiz ../quizzes/ch19-05-advanced-functions-and-closures.toml}}
 
-[advanced-traits]: ch20-02-advanced-traits.html#advanced-traits
-[enum-values]: ch06-01-defining-an-enum.html#enum-values
+[advanced-traits]: ch20-02-advanced-traits.html#%D0%BF%D1%80%D0%BE%D0%B4%D0%B2%D0%B8%D0%BD%D1%83%D1%82%D1%8B%D0%B5-%D1%82%D1%80%D0%B5%D0%B9%D1%82%D1%8B
+[enum-values]: ch06-01-defining-an-enum.html#%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%BF%D0%B5%D1%80%D0%B5%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F
 [closure-types]: ch13-01-closures.html#closure-type-inference-and-annotation
 [future-types]: ch17-03-more-futures.html
 [trait-objects]: ch18-02-trait-objects.html

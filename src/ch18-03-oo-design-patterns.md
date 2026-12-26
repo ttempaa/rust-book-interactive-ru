@@ -280,4 +280,4 @@ _Шаблон «Состояние» (state pattern)_ — это объектн�
 {{#quiz ../quizzes/ch17-03-oo-design-patterns.toml}}
 
 [more-info-than-rustc]: ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler
-[macros]: ch20-05-macros.html#macros
+[macros]: ch20-05-macros.html#%D0%BC%D0%B0%D0%BA%D1%80%D0%BE%D1%81%D1%8B

@@ -217,7 +217,7 @@ enum Either<A, B> {
 
 [impl-trait]: ch10-02-traits.html#traits-as-parameters
 [iterators-lazy]: ch13-02-iterators.html
-[thread-spawn]: ch16-01-threads.html#creating-a-new-thread-with-spawn
+[thread-spawn]: ch16-01-threads.html#%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE-%D0%BF%D0%BE%D1%82%D0%BE%D0%BA%D0%B0-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E--spawn
 [cli-args]: ch12-01-accepting-command-line-arguments.html
 
 <!-- TODO: map source link version to version of Rust? -->

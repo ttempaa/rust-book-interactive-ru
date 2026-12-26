@@ -296,10 +296,10 @@ Miri не ловит всё, что вы можете сделать непра�
 
 {{#quiz ../quizzes/ch19-01-unsafe-rust.toml}}
 
-[permission-violations]: ch04-02-references-and-borrowing.html#the-borrow-checker-finds-permission-violations
+[permission-violations]: ch04-02-references-and-borrowing.html#borrow-checker-%D0%BD%D0%B0%D1%85%D0%BE%D0%B4%D0%B8%D1%82-%D0%BD%D0%B0%D1%80%D1%83%D1%88%D0%B5%D0%BD%D0%B8%D1%8F-%D1%80%D0%B0%D0%B7%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B9
 [ABI]: https://doc.rust-lang.org/reference/items/external-blocks.html#abi
-[the-slice-type]: ch04-04-slices.html#the-slice-type
-[constants]: ch03-01-variables-and-mutability.html#declaring-constants
+[the-slice-type]: ch04-04-slices.html#%D1%82%D0%B8%D0%BF-%D1%81%D1%80%D0%B5%D0%B7
+[constants]: ch03-01-variables-and-mutability.html#%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BA%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82
 [send-and-sync]: ch16-04-extensible-concurrency-sync-and-send.html
 [unions]: https://doc.rust-lang.org/reference/items/unions.html
 [miri]: https://github.com/rust-lang/miri

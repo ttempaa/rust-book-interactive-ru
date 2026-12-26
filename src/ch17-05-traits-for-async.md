@@ -310,11 +310,11 @@ in traits, since the lack thereof is the reason they do not yet have this.
 
 {{#quiz ../quizzes/async-05-traits-for-async.toml}}
 
-[message-passing]: ch17-02-concurrency-with-async.md#sending-data-between-two-tasks-using-message-passing
+[message-passing]: ch17-02-concurrency-with-async.md#%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85-%D0%BC%D0%B5%D0%B6%D0%B4%D1%83-%D0%B4%D0%B2%D1%83%D0%BC%D1%8F-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%D0%BC%D0%B8-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8-%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B9
 [ch-18]: ch18-00-oop.html
 [async-book]: https://rust-lang.github.io/async-book/
 [under-the-hood]: https://rust-lang.github.io/async-book/02_execution/01_chapter.html
 [pinning]: https://rust-lang.github.io/async-book/04_pinning/01_chapter.html
-[first-async]: ch17-01-futures-and-syntax.html#our-first-async-program
+[first-async]: ch17-01-futures-and-syntax.html#%D0%BD%D0%B0%D1%88%D0%B0-%D0%BF%D0%B5%D1%80%D0%B2%D0%B0%D1%8F-%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B0
 [any-number-futures]: ch17-03-more-futures.html#working-with-any-number-of-futures
 [streams]: ch17-04-streams.html
