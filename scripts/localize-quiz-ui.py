@@ -11,7 +11,10 @@ This script patches the built book in place:
 * quiz UI strings -> Russian, in `book/quiz/quiz-embed.iife.js` and `book/quiz/style.css`;
 * aquascope memory headers Stack/Heap -> Стек/Куча, in `book/aquascope/embed.iife.js`;
 * interpreter mark positions recomputed as character indices, on every
-  `book/*.html` page that embeds aquascope with non-ASCII code.
+  `book/*.html` page that embeds aquascope with non-ASCII code;
+* search index rebuilt with Russian words, which mdBook drops on the way,
+  and search UI strings -> Russian, in `book/searchindex-*.js`,
+  `book/searcher-*.js` and on every `book/*.html` page.
 
 The book is regenerated on every build, so this must run every time.
 """
@@ -20,6 +23,8 @@ import html
 import json
 import re
 import sys
+import unicodedata
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +32,8 @@ BOOK = ROOT / "book"
 QUIZ_BUNDLE = BOOK / "quiz" / "quiz-embed.iife.js"
 QUIZ_STYLES = BOOK / "quiz" / "style.css"
 AQUASCOPE_BUNDLE = BOOK / "aquascope" / "embed.iife.js"
+SEARCH_INDEX_GLOB = "searchindex-*.js"
+SEARCHER_GLOB = "searcher-*.js"
 
 NBSP = "\xa0"
 
@@ -154,7 +161,96 @@ AQUASCOPE_REPLACEMENTS = [
     ),
 ]
 
+SEARCH_PAGE_REPLACEMENTS = [
+    ('placeholder="Search this book ..."', 'placeholder="Поиск по книге…"', 1),
+    ('title="Search (`/`)"', 'title="Поиск (`/`)"', 1),
+    ('aria-label="Toggle Searchbar"', 'aria-label="Показать или скрыть поиск"', 1),
+    ('<h2 class="mdbook-help-title">Keyboard shortcuts</h2>',
+     '<h2 class="mdbook-help-title">Горячие клавиши</h2>', 1),
+    ('<p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>',
+     '<p>Нажмите <kbd>←</kbd> или <kbd>→</kbd>, чтобы перейти к соседней главе</p>', 1),
+    ('<p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>',
+     '<p>Нажмите <kbd>S</kbd> или <kbd>/</kbd> для поиска по книге</p>', 1),
+    ('<p>Press <kbd>?</kbd> to show this help</p>',
+     '<p>Нажмите <kbd>?</kbd>, чтобы показать эту справку</p>', 1),
+    ('<p>Press <kbd>Esc</kbd> to hide this help</p>',
+     '<p>Нажмите <kbd>Esc</kbd>, чтобы скрыть эту справку</p>', 1),
+]
+
+# Search is configured with `use-boolean-and`, so a query like "что такое
+# владение" finds nothing unless the function words are dropped.
+RUSSIAN_STOPWORDS = [
+    "а", "без", "более", "бы", "был", "была", "были", "было", "быть", "в",
+    "вам", "вас", "весь", "во", "вот", "все", "всё", "вы", "да", "для",
+    "до", "его", "ее", "её", "ей", "ему", "если", "же", "за", "и", "из",
+    "или", "им", "их", "к", "как", "когда", "ко", "кто", "ли", "либо", "на",
+    "нам", "нас", "не", "него", "ней", "нет", "ни", "но", "ну", "о", "об",
+    "он", "она", "они", "оно", "от", "по", "под", "при", "про", "с", "сам",
+    "со", "так", "также", "те", "тем", "то", "того", "той", "том", "тот",
+    "ту", "ты", "у", "уже", "хотя", "чего", "чем", "что", "чтобы", "это",
+    "эти", "этим", "этот", "эту", "я",
+]
+
+# elasticlunr (the search engine behind mdBook) is made for English: its
+# trimmer cuts a token down to nothing unless it begins and ends with an
+# ASCII letter, and its stopword list knows no Russian.
+# elasticlunr (the search engine behind mdBook) is made for English: its
+# trimmer cuts a token down to nothing unless it begins and ends with an
+# ASCII letter, and its stopword list knows no Russian.
+SEARCHER_INIT = "        searchindex = elasticlunr.Index.load(config.index);"
+SEARCHER_INIT_RU = (
+    "        elasticlunr.addStopWords("
+    + json.dumps(RUSSIAN_STOPWORDS, ensure_ascii=False)
+    + ");\n"
+    + """        function unicodeTrimmer(token) {
+            return token.replace(/^[^\\p{L}\\p{N}_]+/u, "").replace(/[^\\p{L}\\p{N}_]+$/u, "");
+        }
+        elasticlunr.Pipeline.registerFunction(unicodeTrimmer, "unicodeTrimmer");
+        searchindex = elasticlunr.Index.load(config.index);
+        searchindex.pipeline.reset();
+        searchindex.pipeline.add(unicodeTrimmer, elasticlunr.stopWordFilter, elasticlunr.stemmer);"""
+)
+
+SEARCHER_REPLACEMENTS = [
+    (SEARCHER_INIT, SEARCHER_INIT_RU, 1),
+    (
+        """    function formatSearchMetric(count, searchterm) {
+        if (count === 1) {
+            return count + ' search result for \\'' + searchterm + '\\':';
+        } else if (count === 0) {
+            return 'No search results for \\'' + searchterm + '\\'.';
+        } else {
+            return count + ' search results for \\'' + searchterm + '\\':';
+        }
+    }""",
+        """    function formatSearchMetric(count, searchterm) {
+        const last = count % 10;
+        const noun = count === 1 ? 'результат'
+            : last >= 2 && last <= 4 && (count < 12 || count > 14) ? 'результата' : 'результатов';
+        if (count === 0) {
+            return 'Ничего не найдено по запросу «' + searchterm + '».';
+        }
+        return count + ' ' + noun + ' по запросу «' + searchterm + '»:';
+    }""",
+        1,
+    ),
+    ('aria-label="Search Result Teaser"', 'aria-label="Фрагмент страницы"', 1),
+    # `e.key` is layout-dependent: on a Russian layout the same keys give "ы" and ".".
+    (
+        "        } else if (!hasFocus() && (e.key === 's' || e.key === '/')) {",
+        "        } else if (!hasFocus() && (e.key === 's' || e.key === '/'\n"
+        "                               || e.code === 'KeyS' || e.code === 'Slash')) {",
+        1,
+    ),
+]
+
 AQUASCOPE_EMBED = re.compile(r'<div class="aquascope-embed" ([^>]*)>')
+
+# What elasticlunr's trimmer keeps: ASCII letters, digits and the underscore.
+ASCII_TRIM = re.compile(r"^[^0-9A-Za-z_]+|[^0-9A-Za-z_]+$")
+SEARCH_INDEX_FIELDS = ("body", "breadcrumbs", "title")
+SECTION_HEADING_TAGS = ("h1", "h2", "h3")
+IGNORED_TAGS = ("script", "style", "noscript")
 
 
 def rewrite_file(path: Path, replacements, note: str) -> bool:
@@ -214,6 +310,160 @@ def fix_state_locations(text: str, fname: str) -> tuple[str, int]:
     return "".join(out), changed
 
 
+def load_search_index(text: str) -> dict:
+    prefix = "JSON.parse('"
+    start = text.index(prefix) + len(prefix)
+    literal = text[start : text.rindex("')")]
+    escapes = {m.group(1) for m in re.finditer(r"\\(.)", literal)}
+    if escapes - set("\\'\""):
+        raise ValueError(f"unexpected escapes in the search index literal: {escapes}")
+    return json.loads(re.sub(r"\\(.)", r"\1", literal))
+
+
+def dump_search_index(data: dict, original: str) -> str:
+    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    # Same escaping as mdBook's own: the literal is single-quoted, so double
+    # quotes go in as they are.
+    for ch in ("\\", "'"):
+        encoded = encoded.replace(ch, "\\" + ch)
+    head = original[: original.index("JSON.parse('") + len("JSON.parse('")]
+    return head + encoded + "'));"
+
+
+def is_word_char(ch: str) -> bool:
+    return ch == "_" or unicodedata.category(ch)[0] in "LN"
+
+
+def trim_token(token: str) -> str:
+    start, end = 0, len(token)
+    while start < end and not is_word_char(token[start]):
+        start += 1
+    while end > start and not is_word_char(token[end - 1]):
+        end -= 1
+    return token[start:end]
+
+
+def russian_tokens(text: str) -> list[str]:
+    """Tokens that the English pipeline dropped: no ASCII letter at either end."""
+    kept = []
+    for token in text.lower().replace("-", " ").split():
+        if ASCII_TRIM.sub("", token):
+            continue
+        token = trim_token(token)
+        if token and token not in RUSSIAN_STOPWORDS:
+            kept.append(token)
+    return kept
+
+
+class SectionText(HTMLParser):
+    """Collects the text of every heading section on a page, keyed by the
+    heading id. mdBook makes a document for each heading down to level 3, with
+    everything up to the next such heading; deeper headings belong to it too."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.sections: dict[str, list[str]] = {}
+        self.anchor = ""
+        self.ignored = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in IGNORED_TAGS:
+            self.ignored += 1
+        elif tag in SECTION_HEADING_TAGS and "id" in dict(attrs):
+            self.anchor = dict(attrs)["id"]
+            self.sections.setdefault(self.anchor, [])
+
+    def handle_endtag(self, tag):
+        if tag in IGNORED_TAGS:
+            self.ignored -= 1
+
+    def handle_data(self, data):
+        if self.anchor and not self.ignored:
+            self.sections[self.anchor].append(data)
+
+
+def section_bodies(data: dict, pages) -> list[str]:
+    """Full section text for every search document, in index order. The index
+    itself stores only a teaser of each section."""
+    sections: dict[str, str] = {}
+    # `print.html` carries the whole book and is not among the documents.
+    wanted = {url.partition("#")[0] for url in data["doc_urls"]}
+    for page in pages:
+        if page.name not in wanted:
+            continue
+        html_text = page.read_text(encoding="utf-8")
+        parser = SectionText()
+        parser.feed(html_text[html_text.index("<main>") : html_text.index("</main>")])
+        for anchor, chunks in parser.sections.items():
+            sections[f"{page.name}#{anchor}"] = " ".join(chunks)
+    missing = []
+    bodies = []
+    for url in data["doc_urls"]:
+        if url in sections:
+            bodies.append(sections[url])
+        else:
+            bodies.append("")
+            missing.append(url)
+    if missing:
+        print(f"warning: no section text for {missing}", file=sys.stderr)
+    return bodies
+
+
+def rebuild_search_index(data: dict, pages) -> tuple[dict, int]:
+    """Add the dropped Russian words to the inverted index, keeping every term
+    that is already there."""
+    index = data["index"]
+    docs = index["documentStore"]["docs"]
+    bodies = section_bodies(data, pages)
+    added = 0
+    for field in SEARCH_INDEX_FIELDS:
+        # term -> {doc ref -> term frequency}
+        terms: dict[str, dict[str, int]] = {}
+
+        def collect(node, prefix):
+            for key, child in node.items():
+                if key == "docs":
+                    if prefix:
+                        terms[prefix] = dict(child)
+                elif key != "df":
+                    collect(child, prefix + key)
+
+        collect(index["index"][field]["root"], "")
+        existing = len(terms)
+        for ref, doc in docs.items():
+            text = bodies[int(ref)] if field == "body" else doc[field]
+            new = russian_tokens(text)
+            index["documentStore"]["docInfo"][ref][field] += len(new)
+            for token in new:
+                hits = terms.setdefault(token, {})
+                hits[ref] = hits.get(ref, 0) + 1
+        added += len(terms) - existing
+        root = {"df": 0, "docs": {}}
+        for term, hits in sorted(terms.items()):
+            node = root
+            for ch in term:
+                node = node.setdefault(ch, {})
+                if "df" not in node:
+                    node.update(df=0, docs={})
+            node["df"] = len(hits)
+            node["docs"] = hits
+        index["index"][field]["root"] = root
+    return data, added
+
+
+def localize_search(text: str):
+    if 'placeholder="Search this book ..."' not in text:
+        return text, []
+    failed = []
+    for old, new, expected in SEARCH_PAGE_REPLACEMENTS:
+        count = text.count(old)
+        if count != expected:
+            failed.append((old[:80], expected, count))
+            continue
+        text = text.replace(old, new)
+    return text, failed
+
+
 def main() -> int:
     if not QUIZ_BUNDLE.exists():
         print(f"error: {QUIZ_BUNDLE} not found. Run `mdbook build` first.", file=sys.stderr)
@@ -222,6 +472,12 @@ def main() -> int:
     ok = rewrite_file(QUIZ_BUNDLE, REPLACEMENTS, "quiz UI strings")
     ok = rewrite_file(QUIZ_STYLES, QUIZ_CSS_REPLACEMENTS, "quiz styles") and ok
     ok = rewrite_file(AQUASCOPE_BUNDLE, AQUASCOPE_REPLACEMENTS, "aquascope memory headers") and ok
+    searchers = sorted(BOOK.glob(SEARCHER_GLOB))
+    search_indexes = sorted(BOOK.glob(SEARCH_INDEX_GLOB))
+    if len(searchers) != 1 or len(search_indexes) != 1:
+        print(f"error: expected one {SEARCHER_GLOB} and one {SEARCH_INDEX_GLOB} in {BOOK}", file=sys.stderr)
+        return 1
+    ok = rewrite_file(searchers[0], SEARCHER_REPLACEMENTS, "search UI strings") and ok
     if not ok:
         # The page fixups below are not idempotent, so they must only run on a
         # book that has not been patched yet.
@@ -229,15 +485,32 @@ def main() -> int:
 
     pages = 0
     embeds = 0
+    search_pages = 0
     for page in sorted(BOOK.glob("*.html")):
-        text, changed = fix_state_locations(page.read_text(encoding="utf-8"), page.name)
-        if changed:
-            page.write_text(text, encoding="utf-8")
-            pages += 1
-            embeds += changed
+        text = page.read_text(encoding="utf-8")
+        fixed, changed = fix_state_locations(text, page.name)
+        localized, failed = localize_search(fixed)
+        if failed:
+            print(f"FAILED to localize search UI in {page.name} (expected/actual):", file=sys.stderr)
+            for old, exp, act in failed:
+                print(f"  expected {exp}, got {act}: {old!r}", file=sys.stderr)
+            ok = False
+        if changed or localized != text:
+            page.write_text(localized, encoding="utf-8")
+        pages += bool(changed)
+        embeds += changed
+        search_pages += localized != fixed
     print(f"aquascope mark positions: fixed {embeds} embeds on {pages} pages")
+    print(f"search UI strings: localized on {search_pages} pages")
+    if not ok:
+        return 1
 
-    return 0 if ok else 1
+    original = search_indexes[0].read_text(encoding="utf-8")
+    data, added = rebuild_search_index(load_search_index(original), sorted(BOOK.glob("*.html")))
+    search_indexes[0].write_text(dump_search_index(data, original), encoding="utf-8")
+    print(f"search index: added {added} Russian terms in {search_indexes[0].name}")
+
+    return 0
 
 
 if __name__ == "__main__":
